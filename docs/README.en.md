@@ -32,47 +32,111 @@ The project is organized into four main parts:
 ## Preview
 
 <p align="center">
-  <img src="../assets/store/promo-marquee-1400x560.png" alt="TransFlow banner" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/store/promo-marquee-dark-1400x560.png" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/store/promo-marquee-1400x560.png" />
+    <img src="../assets/store/promo-marquee-1400x560.png" alt="TransFlow banner" />
+  </picture>
 </p>
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="../assets/store/screenshot-01-popup.png" alt="Quick Settings Popup" /><br />
+    <td colspan="2" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-01-popup.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-01-popup.png" />
+        <img src="../assets/store/screenshot-01-popup.png" alt="Quick Settings Popup" />
+      </picture><br />
       <strong>Quick Settings Popup</strong><br />Switch engines, target languages, and key features in one place
     </td>
+  </tr>
+  <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-02-engines.png" alt="Multi-Engine & Custom LLM Adapters" /><br />
-      <strong>Multi-Engine &amp; Custom LLM</strong><br />Built-in providers plus quick templates for OpenAI, Claude, Gemini, and more
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-02-engines.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-02-engines.png" />
+        <img src="../assets/store/screenshot-02-engines.png" alt="Multi-Engine & Custom LLM Adapters" />
+      </picture><br />
+      <strong>Multi-Engine &amp; Custom LLM</strong><br />Built-in providers plus quick templates for OpenAI, Claude, Gemini, DeepSeek, and more
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-03-text-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-03-text-translate.png" />
+        <img src="../assets/store/screenshot-03-text-translate.png" alt="Selection Translation Settings" />
+      </picture><br />
+      <strong>Selection Translation</strong><br />Customize floating icon, auto-translate, hotkey, and hover triggers
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-03-text-translate.png" alt="Selection Translation Settings" /><br />
-      <strong>Selection Translation</strong><br />Customize auto-translate, hotkey, and hover triggers
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-04-page-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-04-page-translate.png" />
+        <img src="../assets/store/screenshot-04-page-translate.png" alt="Page Translation Settings" />
+      </picture><br />
+      <strong>Page Translation &amp; Whitelist</strong><br />Choose Translated-only or Compare-with-original mode and site rules
     </td>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-04-languages.png" alt="Target Languages & Rules" /><br />
-      <strong>Language Preferences</strong><br />Configure separate target languages for page, selection, and input translation
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-05-input-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-05-input-translate.png" />
+        <img src="../assets/store/screenshot-05-input-translate.png" alt="Input Field Translation Settings" />
+      </picture><br />
+      <strong>Input Field Translation</strong><br />Configure automatic or hotkey triggers and excluded CSS selectors
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-05-general.png" alt="General & Theme Settings" /><br />
-      <strong>General Settings</strong><br />Manage UI language, light/dark theme, and config backup
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-06-speech.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-06-speech.png" />
+        <img src="../assets/store/screenshot-06-speech.png" alt="Speech Synthesis Settings" />
+      </picture><br />
+      <strong>Speech Synthesis (TTS)</strong><br />Adjust speed, pitch, volume, voice, and auto-play playback behavior
     </td>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-06-favorites.png" alt="Favorites Management" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-07-languages.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-07-languages.png" />
+        <img src="../assets/store/screenshot-07-languages.png" alt="Target Languages & Rules" />
+      </picture><br />
+      <strong>Language Preferences</strong><br />Configure separate target languages and always/never translation rules
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-08-general.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-08-general.png" />
+        <img src="../assets/store/screenshot-08-general.png" alt="General & Theme Settings" />
+      </picture><br />
+      <strong>General Settings</strong><br />Manage UI language, light/dark/auto theme, and JSON config backup
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-09-favorites.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-09-favorites.png" />
+        <img src="../assets/store/screenshot-09-favorites.png" alt="Favorites Management" />
+      </picture><br />
       <strong>Favorites</strong><br />Search, export, import, and organize saved words and phrases
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-07-cache.png" alt="Local Translation Cache" /><br />
-      <strong>Translation Cache</strong><br />Monitor hit rate and local storage usage to speed up repeated lookups
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-10-cache.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-10-cache.png" />
+        <img src="../assets/store/screenshot-10-cache.png" alt="Local Translation Cache" />
+      </picture><br />
+      <strong>Translation Cache</strong><br />Monitor local IndexedDB storage usage, TTL, and entry limits
     </td>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-08-shortcuts.png" alt="Keyboard Shortcuts" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-11-shortcuts.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-11-shortcuts.png" />
+        <img src="../assets/store/screenshot-11-shortcuts.png" alt="Keyboard Shortcuts" />
+      </picture><br />
       <strong>Keyboard Shortcuts</strong><br />Opt in and customize key bindings for quick translation actions
     </td>
   </tr>

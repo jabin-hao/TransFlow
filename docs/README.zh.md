@@ -32,47 +32,111 @@
 ## 项目预览
 
 <p align="center">
-  <img src="../assets/store/promo-marquee-1400x560.png" alt="TransFlow 宣传横幅" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/store/promo-marquee-dark-1400x560.png" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/store/promo-marquee-1400x560.png" />
+    <img src="../assets/store/promo-marquee-1400x560.png" alt="TransFlow 宣传横幅" />
+  </picture>
 </p>
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="../assets/store/screenshot-01-popup.png" alt="快捷设置弹窗" /><br />
+    <td colspan="2" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-01-popup.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-01-popup.png" />
+        <img src="../assets/store/screenshot-01-popup.png" alt="快捷设置弹窗" />
+      </picture><br />
       <strong>快捷设置弹窗</strong><br />快速切换翻译引擎、目标语言和常用开关
     </td>
+  </tr>
+  <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-02-engines.png" alt="引擎与自定义 LLM 适配器" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-02-engines.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-02-engines.png" />
+        <img src="../assets/store/screenshot-02-engines.png" alt="引擎与自定义 LLM 适配器" />
+      </picture><br />
       <strong>引擎设置与自定义 LLM</strong><br />内置多翻译引擎与主流大模型快捷模板
     </td>
-  </tr>
-  <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-03-text-translate.png" alt="划词翻译设置" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-03-text-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-03-text-translate.png" />
+        <img src="../assets/store/screenshot-03-text-translate.png" alt="划词翻译设置" />
+      </picture><br />
       <strong>划词翻译设置</strong><br />灵活控制划词、快捷键及悬停触发策略
     </td>
+  </tr>
+  <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-04-languages.png" alt="目标语言与偏好规则" /><br />
-      <strong>语言设置</strong><br />分别配置网页、划词与输入框翻译目标语言
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-04-page-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-04-page-translate.png" />
+        <img src="../assets/store/screenshot-04-page-translate.png" alt="网页翻译与站点白名单" />
+      </picture><br />
+      <strong>网页翻译与白名单</strong><br />支持仅译文/双语对照模式与域名自动翻译
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-05-input-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-05-input-translate.png" />
+        <img src="../assets/store/screenshot-05-input-translate.png" alt="输入框翻译设置" />
+      </picture><br />
+      <strong>输入框翻译设置</strong><br />支持自动/快捷键触发、直替与 CSS 排除规则
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-05-general.png" alt="通用与外观设置" /><br />
-      <strong>通用设置</strong><br />双语界面、浅深色主题与配置导入导出
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-06-speech.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-06-speech.png" />
+        <img src="../assets/store/screenshot-06-speech.png" alt="语音朗读设置" />
+      </picture><br />
+      <strong>语音朗读设置</strong><br />精细调节语速、音调、音量与译后自动朗读
     </td>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-06-favorites.png" alt="收藏夹管理" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-07-languages.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-07-languages.png" />
+        <img src="../assets/store/screenshot-07-languages.png" alt="目标语言与偏好规则" />
+      </picture><br />
+      <strong>语言设置</strong><br />分别配置网页、划词与输入框翻译目标语言及偏好规则
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-08-general.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-08-general.png" />
+        <img src="../assets/store/screenshot-08-general.png" alt="通用与外观设置" />
+      </picture><br />
+      <strong>通用设置</strong><br />双语界面、浅深色/自适应主题与 JSON 配置迁移
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-09-favorites.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-09-favorites.png" />
+        <img src="../assets/store/screenshot-09-favorites.png" alt="收藏夹管理" />
+      </picture><br />
       <strong>收藏夹</strong><br />搜索、导入导出并管理常用词汇与译文
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-07-cache.png" alt="本地翻译缓存" /><br />
-      <strong>缓存设置</strong><br />查看命中率与本地缓存占用，加速重复翻译
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-10-cache.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-10-cache.png" />
+        <img src="../assets/store/screenshot-10-cache.png" alt="本地翻译缓存" />
+      </picture><br />
+      <strong>缓存设置</strong><br />查看本地 IndexedDB 占用、过期时间与条目上限
     </td>
     <td width="50%" align="center">
-      <img src="../assets/store/screenshot-08-shortcuts.png" alt="全局快捷键设置" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/store/dark/screenshot-11-shortcuts.png" />
+        <source media="(prefers-color-scheme: light)" srcset="../assets/store/screenshot-11-shortcuts.png" />
+        <img src="../assets/store/screenshot-11-shortcuts.png" alt="全局快捷键设置" />
+      </picture><br />
       <strong>快捷键设置</strong><br />按需启用并自定义各类翻译快捷组合键
     </td>
   </tr>

@@ -82,47 +82,111 @@
 ## Preview
 
 <p align="center">
-  <img src="./assets/store/promo-marquee-1400x560.png" alt="TransFlow banner" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/store/promo-marquee-dark-1400x560.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/store/promo-marquee-1400x560.png" />
+    <img src="./assets/store/promo-marquee-1400x560.png" alt="TransFlow banner" />
+  </picture>
 </p>
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="./assets/store/screenshot-01-popup.png" alt="Quick Settings Popup" /><br />
+    <td colspan="2" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-01-popup.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-01-popup.png" />
+        <img src="./assets/store/screenshot-01-popup.png" alt="Quick Settings Popup" />
+      </picture><br />
       <strong>Quick Settings Popup</strong>
-    </td>
-    <td width="50%" align="center">
-      <img src="./assets/store/screenshot-02-engines.png" alt="Multi-Engine & Custom LLM Adapters" /><br />
-      <strong>Multi-Engine &amp; Custom LLM Adapters</strong>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="./assets/store/screenshot-03-text-translate.png" alt="Selection Translation Settings" /><br />
-      <strong>Selection Translation Settings</strong>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-02-engines.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-02-engines.png" />
+        <img src="./assets/store/screenshot-02-engines.png" alt="Multi-Engine & Custom LLM Adapters" />
+      </picture><br />
+      <strong>Multi-Engine &amp; Custom LLM Adapters</strong>
     </td>
     <td width="50%" align="center">
-      <img src="./assets/store/screenshot-04-languages.png" alt="Target Languages & Rules" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-03-text-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-03-text-translate.png" />
+        <img src="./assets/store/screenshot-03-text-translate.png" alt="Selection Translation Settings" />
+      </picture><br />
+      <strong>Selection Translation Settings</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-04-page-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-04-page-translate.png" />
+        <img src="./assets/store/screenshot-04-page-translate.png" alt="Page Translation & Site Whitelist" />
+      </picture><br />
+      <strong>Page Translation &amp; Whitelist</strong>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-05-input-translate.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-05-input-translate.png" />
+        <img src="./assets/store/screenshot-05-input-translate.png" alt="Input Field Translation Settings" />
+      </picture><br />
+      <strong>Input Field Translation</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-06-speech.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-06-speech.png" />
+        <img src="./assets/store/screenshot-06-speech.png" alt="Speech Synthesis Settings" />
+      </picture><br />
+      <strong>Speech Synthesis (TTS)</strong>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-07-languages.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-07-languages.png" />
+        <img src="./assets/store/screenshot-07-languages.png" alt="Target Languages & Rules" />
+      </picture><br />
       <strong>Target Languages &amp; Rules</strong>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="./assets/store/screenshot-05-general.png" alt="General & Theme Settings" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-08-general.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-08-general.png" />
+        <img src="./assets/store/screenshot-08-general.png" alt="General & Theme Settings" />
+      </picture><br />
       <strong>General &amp; Theme Settings</strong>
     </td>
     <td width="50%" align="center">
-      <img src="./assets/store/screenshot-06-favorites.png" alt="Favorites Management" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-09-favorites.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-09-favorites.png" />
+        <img src="./assets/store/screenshot-09-favorites.png" alt="Favorites Management" />
+      </picture><br />
       <strong>Favorites Management</strong>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="./assets/store/screenshot-07-cache.png" alt="Local Translation Cache" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-10-cache.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-10-cache.png" />
+        <img src="./assets/store/screenshot-10-cache.png" alt="Local Translation Cache" />
+      </picture><br />
       <strong>Local Translation Cache</strong>
     </td>
     <td width="50%" align="center">
-      <img src="./assets/store/screenshot-08-shortcuts.png" alt="Keyboard Shortcuts" /><br />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./assets/store/dark/screenshot-11-shortcuts.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./assets/store/screenshot-11-shortcuts.png" />
+        <img src="./assets/store/screenshot-11-shortcuts.png" alt="Keyboard Shortcuts" />
+      </picture><br />
       <strong>Keyboard Shortcuts</strong>
     </td>
   </tr>
