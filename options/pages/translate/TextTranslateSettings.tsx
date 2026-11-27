@@ -1,8 +1,8 @@
 import React from 'react';
-import { Switch } from 'antd';
+import { Switch, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
-import { useTextTranslateSettings } from '~lib/settings/settings';
+import { useShortcutSettings, useTextTranslateSettings } from '~lib/settings/settings';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
@@ -12,6 +12,7 @@ type ToggleSettingKey = 'selectTranslate' | 'pressKeyTranslate' | 'quickTranslat
 const TextTranslateSettings: React.FC = () => {
   const { t } = useTranslation();
   const { textTranslateSettings, setTriggerMode, toggleEnabled } = useTextTranslateSettings();
+  const { shortcutSettings } = useShortcutSettings();
 
   const handleSwitchChange = async (key: ToggleSettingKey, checked: boolean) => {
     await setTriggerMode(key, checked);
@@ -47,10 +48,17 @@ const TextTranslateSettings: React.FC = () => {
             label={t('Translate with hotkey')}
             description={t('Translate selected text only after pressing the shortcut')}
           >
-            <Switch
-              checked={textTranslateSettings.pressKeyTranslate}
-              onChange={(checked) => void handleSwitchChange('pressKeyTranslate', checked)}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+              <Switch
+                checked={textTranslateSettings.pressKeyTranslate}
+                onChange={(checked) => void handleSwitchChange('pressKeyTranslate', checked)}
+              />
+              {!shortcutSettings.enabled && (
+                <Typography.Text type="warning" style={{ fontSize: 12 }}>
+                  {t('Enable global shortcuts in Shortcut settings to take effect')}
+                </Typography.Text>
+              )}
+            </div>
           </SettingsItem>
 
           <SettingsItem

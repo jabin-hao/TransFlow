@@ -1,9 +1,9 @@
 import React from 'react';
-import { Input, InputNumber, Radio, Select, Space, Switch, Tag, message } from 'antd';
+import { Input, InputNumber, Radio, Select, Space, Switch, Tag, Typography, message } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import { appendUniqueItem, removeItem } from '~lib/settings/hooks/settingArrayUtils';
-import { useInputTranslateSettings } from '~lib/settings/settings';
+import { useInputTranslateSettings, useShortcutSettings } from '~lib/settings/settings';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
@@ -22,6 +22,7 @@ const supportedInputTypes = [
 const InputTranslateSettings: React.FC = () => {
   const { t } = useTranslation();
   const { inputTranslateSettings, updateInputTranslate } = useInputTranslateSettings();
+  const { shortcutSettings } = useShortcutSettings();
 
   const handleToggleEnabled = async (enabled: boolean) => {
     await updateInputTranslate({ enabled });
@@ -93,13 +94,20 @@ const InputTranslateSettings: React.FC = () => {
             label={t('Trigger mode')}
             description={t('Choose how input translation starts')}
           >
-            <Radio.Group
-              value={inputTranslateSettings.triggerMode}
-              onChange={(event) => handleTriggerModeChange(event.target.value)}
-            >
-              <Radio value="auto">{t('Automatic')}</Radio>
-              <Radio value="hotkey">{t('Hotkey')}</Radio>
-            </Radio.Group>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+              <Radio.Group
+                value={inputTranslateSettings.triggerMode}
+                onChange={(event) => handleTriggerModeChange(event.target.value)}
+              >
+                <Radio value="auto">{t('Automatic')}</Radio>
+                <Radio value="hotkey">{t('Hotkey')}</Radio>
+              </Radio.Group>
+              {inputTranslateSettings.triggerMode === 'hotkey' && !shortcutSettings.enabled && (
+                <Typography.Text type="warning" style={{ fontSize: 12 }}>
+                  {t('Enable global shortcuts in Shortcut settings to take effect')}
+                </Typography.Text>
+              )}
+            </div>
           </SettingsItem>
 
           {inputTranslateSettings.triggerMode === 'auto' && (

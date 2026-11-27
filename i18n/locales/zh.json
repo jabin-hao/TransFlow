@@ -347,6 +347,7 @@
   "Translate immediately after selecting text": "选中文本后立即翻译",
   "Translate with hotkey": "通过快捷键翻译",
   "Translate selected text only after pressing the shortcut": "按下快捷键后才翻译选中文本",
+  "Enable global shortcuts in Shortcut settings to take effect": "需先在「快捷键设置」中开启快捷键后生效",
   "Quick translate": "快速翻译",
   "Show translation quickly after hover or selection": "悬停或选中后快速显示翻译",
   "Quick settings": "快捷设置",

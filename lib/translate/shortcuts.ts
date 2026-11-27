@@ -2,7 +2,13 @@ import { isInputElement } from '../utils/domUtil';
 
 export const setupShortcutHandler = (
   _triggerTranslation: (text: string, rect: DOMRect) => void,
-  isTextTranslateEnabled: boolean = true,
+  gates: {
+    textTranslateEnabled: boolean;
+    inputTranslateEnabled: boolean;
+  } = {
+    textTranslateEnabled: false,
+    inputTranslateEnabled: false,
+  },
   shortcutSettings: {
     enabled: boolean;
     toggleTranslate?: string;
@@ -55,10 +61,12 @@ export const setupShortcutHandler = (
     }
 
     const activeElement = document.activeElement;
-    const isInInputElement = activeElement && isInputElement(activeElement);
+    const isInInputElement = Boolean(activeElement && isInputElement(activeElement));
     const currentCombination = getCurrentKeyCombination(event);
 
     if (
+      isInInputElement &&
+      gates.inputTranslateEnabled &&
       shortcutSettings.inputTranslate &&
       currentCombination === shortcutSettings.inputTranslate
     ) {
@@ -83,7 +91,7 @@ export const setupShortcutHandler = (
     }
 
     if (
-      isTextTranslateEnabled &&
+      gates.textTranslateEnabled &&
       shortcutSettings.textTranslate &&
       currentCombination === shortcutSettings.textTranslate
     ) {

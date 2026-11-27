@@ -186,6 +186,15 @@ const ContentScript = () => {
   const alwaysTranslateLanguages = languageSettings.always;
   const neverTranslateLanguages = languageSettings.never;
 
+  const isTextHotkeyActive =
+    shortcutSettings.enabled &&
+    textTranslateSettings.enabled &&
+    textTranslateSettings.pressKeyTranslate;
+  const isInputHotkeyActive =
+    shortcutSettings.enabled &&
+    inputTranslateSettings.enabled &&
+    inputTranslateSettings.triggerMode === 'hotkey';
+
   const openResult = useCallback((text: string, rect: DOMRect) => {
     setResult({
       ...getOverlayPosition(rect, RESULT_SIZE),
@@ -214,7 +223,7 @@ const ContentScript = () => {
         return;
       }
 
-      if (textTranslateSettings.pressKeyTranslate && !forceTranslate) {
+      if (isTextHotkeyActive && !forceTranslate) {
         return;
       }
 
@@ -226,10 +235,10 @@ const ContentScript = () => {
       openIcon(text, rect);
     },
     [
+      isTextHotkeyActive,
       openIcon,
       openResult,
       result,
-      textTranslateSettings.pressKeyTranslate,
       textTranslateSettings.selectTranslate,
     ]
   );
@@ -293,7 +302,10 @@ const ContentScript = () => {
     // stays generic and this file owns the actual content-script side effects.
     return setupShortcutHandler(
       () => {},
-      shortcutSettings.enabled,
+      {
+        textTranslateEnabled: isTextHotkeyActive,
+        inputTranslateEnabled: isInputHotkeyActive,
+      },
       {
         enabled: shortcutSettings.enabled,
         toggleTranslate: shortcutSettings.toggleTranslate,
@@ -306,12 +318,12 @@ const ContentScript = () => {
           toggleTextTranslateEnabled();
         },
         textTranslate: () => {
-          if (textTranslateSettings.enabled && textTranslateSettings.pressKeyTranslate) {
+          if (isTextHotkeyActive) {
             triggerTranslation();
           }
         },
         inputTranslate: () => {
-          if (inputTranslateSettings.enabled && triggerInputTranslateRef.current) {
+          if (isInputHotkeyActive && triggerInputTranslateRef.current) {
             triggerInputTranslateRef.current();
           }
         },
@@ -320,10 +332,9 @@ const ContentScript = () => {
     );
   }, [
     handlePageTranslate,
-    inputTranslateSettings.enabled,
+    isInputHotkeyActive,
+    isTextHotkeyActive,
     shortcutSettings,
-    textTranslateSettings.enabled,
-    textTranslateSettings.pressKeyTranslate,
     toggleTextTranslateEnabled,
     triggerTranslation,
   ]);
