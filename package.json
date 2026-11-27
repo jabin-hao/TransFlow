@@ -7,7 +7,14 @@
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build",
+    "build:chrome": "plasmo build --target=chrome-mv3",
+    "build:edge": "plasmo build --target=edge-mv3",
+    "build:firefox": "plasmo build --target=firefox-mv3 && node scripts/patch-firefox-manifest.mjs",
     "package": "plasmo package",
+    "package:chrome": "plasmo package --target=chrome-mv3",
+    "package:edge": "plasmo package --target=edge-mv3",
+    "package:firefox": "node scripts/package-firefox.mjs",
+    "package:all": "pnpm build:chrome && pnpm package:chrome && pnpm build:edge && pnpm package:edge && pnpm build:firefox && pnpm package:firefox",
     "changelog": "git-cliff --offline -o CHANGELOG.md",
     "changelog:preview": "git-cliff --offline"
   },

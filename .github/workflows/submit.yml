@@ -1,4 +1,4 @@
-name: Publish to Chrome Web Store
+name: Publish to Browser Stores
 
 on:
   push:
@@ -6,21 +6,34 @@ on:
       - "v*"
   workflow_dispatch:
     inputs:
+      targets:
+        description: "Store targets to build and publish"
+        type: choice
+        options:
+          - all
+          - chrome
+          - edge
+          - firefox
+        default: all
       publish:
-        description: "Submit for review & publish automatically (uncheck to upload draft only)"
+        description: "Submit for review & publish automatically (uncheck for draft / lint check)"
         type: boolean
         default: true
 
 concurrency:
-  group: chrome-web-store-publish
+  group: browser-stores-publish
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  build-and-publish:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      build_chrome: ${{ steps.targets.outputs.chrome }}
+      build_edge: ${{ steps.targets.outputs.edge }}
+      build_firefox: ${{ steps.targets.outputs.firefox }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,6 +47,21 @@ jobs:
           if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
             echo "::error::Git tag ($GITHUB_REF_NAME) does not match package.json version ($PKG_VERSION)."
             exit 1
+          fi
+
+      - name: Determine targets
+        id: targets
+        shell: bash
+        run: |
+          TARGET="${{ github.event_name == 'workflow_dispatch' && inputs.targets || 'all' }}"
+          if [ "$TARGET" = "all" ]; then
+            echo "chrome=true" >> "$GITHUB_OUTPUT"
+            echo "edge=true" >> "$GITHUB_OUTPUT"
+            echo "firefox=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "chrome=$([ "$TARGET" = "chrome" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+            echo "edge=$([ "$TARGET" = "edge" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+            echo "firefox=$([ "$TARGET" = "firefox" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Setup pnpm
@@ -53,29 +81,64 @@ jobs:
       - name: Typecheck
         run: pnpm exec tsc --noEmit
 
-      - name: Build extension
-        run: pnpm build
+      - name: Build and package Chrome MV3
+        if: steps.targets.outputs.chrome == 'true'
+        run: pnpm build:chrome && pnpm package:chrome && test -f build/chrome-mv3-prod.zip
 
-      - name: Package extension
-        run: pnpm package
+      - name: Build and package Edge MV3
+        if: steps.targets.outputs.edge == 'true'
+        run: pnpm build:edge && pnpm package:edge && test -f build/edge-mv3-prod.zip
 
-      - name: Verify zip package exists
+      - name: Build and package Firefox MV3
+        if: steps.targets.outputs.firefox == 'true'
         shell: bash
         run: |
-          if [ ! -f build/chrome-mv3-prod.zip ]; then
-            echo "::error::Expected build/chrome-mv3-prod.zip was not generated."
-            ls -la build/ || true
-            exit 1
-          fi
+          pnpm build:firefox
+          pnpm package:firefox
+          test -f build/firefox-mv3-prod.zip
+          test -f build/transflow-source.zip
+          node -e "const m = require('./build/firefox-mv3-prod/manifest.json'); if (!m.browser_specific_settings?.gecko?.id) process.exit(1);"
 
-      - name: Upload build artifact
+      - name: Upload Chrome artifact
+        if: steps.targets.outputs.chrome == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: transflow-chrome-mv3-${{ github.ref_name }}
+          name: transflow-chrome-mv3
           path: build/chrome-mv3-prod.zip
           retention-days: 30
 
-      - name: Validate Chrome Web Store secrets
+      - name: Upload Edge artifact
+        if: steps.targets.outputs.edge == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: transflow-edge-mv3
+          path: build/edge-mv3-prod.zip
+          retention-days: 30
+
+      - name: Upload Firefox artifacts
+        if: steps.targets.outputs.firefox == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: transflow-firefox-mv3
+          path: |
+            build/firefox-mv3-prod/
+            build/firefox-mv3-prod.zip
+            build/transflow-source.zip
+          retention-days: 30
+
+  publish-chrome:
+    needs: build
+    if: needs.build.outputs.build_chrome == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Chrome artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: transflow-chrome-mv3
+          path: build
+
+      - name: Check Chrome Web Store secrets
+        id: check
         shell: bash
         env:
           CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
@@ -91,11 +154,18 @@ jobs:
             fi
           done
           if [ ${#missing[@]} -ne 0 ]; then
-            echo "::error::Missing required repository secrets: ${missing[*]}"
-            exit 1
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.targets }}" = "chrome" ]; then
+              echo "::error::Missing required Chrome Web Store secrets: ${missing[*]}"
+              exit 1
+            fi
+            echo "::warning::Skipping Chrome Web Store publish; missing secrets: ${missing[*]}"
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Upload and publish to Chrome Web Store
+        if: steps.check.outputs.should_publish == 'true'
         uses: mnao305/chrome-extension-upload@v7
         with:
           file-path: build/chrome-mv3-prod.zip
@@ -105,3 +175,106 @@ jobs:
           client-secret: ${{ secrets.CHROME_CLIENT_SECRET }}
           refresh-token: ${{ secrets.CHROME_REFRESH_TOKEN }}
           publish: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
+
+  publish-edge:
+    needs: build
+    if: needs.build.outputs.build_edge == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Edge artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: transflow-edge-mv3
+          path: build
+
+      - name: Check Edge Add-ons secrets
+        id: check
+        shell: bash
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          missing=()
+          for var in EDGE_PRODUCT_ID EDGE_CLIENT_ID EDGE_API_KEY; do
+            if [ -z "${!var}" ]; then
+              missing+=("$var")
+            fi
+          done
+          if [ ${#missing[@]} -ne 0 ]; then
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.targets }}" = "edge" ]; then
+              echo "::error::Missing required Edge Add-ons secrets: ${missing[*]}"
+              exit 1
+            fi
+            echo "::warning::Skipping Edge Add-ons publish; missing secrets: ${missing[*]}"
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload and publish to Microsoft Edge Add-ons
+        if: steps.check.outputs.should_publish == 'true'
+        uses: wdzeng/edge-addon@v2
+        with:
+          product-id: ${{ secrets.EDGE_PRODUCT_ID }}
+          client-id: ${{ secrets.EDGE_CLIENT_ID }}
+          api-key: ${{ secrets.EDGE_API_KEY }}
+          zip-path: build/edge-mv3-prod.zip
+          upload-only: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+          notes-for-certification: "Automated release build from GitHub Actions (${{ github.ref_name }}). See SOURCE_BUILD.md and PRIVACY for details."
+
+  publish-firefox:
+    needs: build
+    if: needs.build.outputs.build_firefox == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Firefox artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: transflow-firefox-mv3
+          path: build
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check Firefox AMO secrets
+        id: check
+        shell: bash
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          missing=()
+          for var in AMO_JWT_ISSUER AMO_JWT_SECRET; do
+            if [ -z "${!var}" ]; then
+              missing+=("$var")
+            fi
+          done
+          if [ ${#missing[@]} -ne 0 ]; then
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.targets }}" = "firefox" ]; then
+              echo "::error::Missing required Firefox AMO secrets: ${missing[*]}"
+              exit 1
+            fi
+            echo "::warning::Skipping Firefox AMO publish; missing secrets: ${missing[*]}"
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint Firefox MV3 package (dry-run)
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish
+        run: npx --yes web-ext@8 lint --source-dir=build/firefox-mv3-prod
+
+      - name: Sign and submit to Firefox AMO
+        if: steps.check.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+        run: |
+          npx --yes web-ext@8 sign \
+            --source-dir=build/firefox-mv3-prod \
+            --channel=listed \
+            --upload-source-code=build/transflow-source.zip \
+            --api-key="${{ secrets.AMO_JWT_ISSUER }}" \
+            --api-secret="${{ secrets.AMO_JWT_SECRET }}" \
+            --approval-notes="See SOURCE_BUILD.md in transflow-source.zip (Node 22 + pnpm 11: pnpm install --frozen-lockfile && pnpm build:firefox)." \
+            --artifacts-dir=build/firefox-signed

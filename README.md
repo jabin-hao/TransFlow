@@ -36,7 +36,7 @@
   <a href="#getting-started">Getting Started</a> ·
   <a href="#custom-translation-api-protocol">Custom API</a> ·
   <a href="#project-architecture">Architecture</a> ·
-  <a href="#automated-chrome-web-store-release">Release Workflow</a>
+  <a href="#automated-store-release">Release Workflow</a>
 </p>
 
 ---
@@ -237,12 +237,20 @@ Load the development build in your browser:
 # Typecheck
 pnpm exec tsc --noEmit
 
-# Build production bundle (output: build/chrome-mv3-prod)
-pnpm build
+# Build & package Chrome (default), Edge, or Firefox
+pnpm build:chrome && pnpm package:chrome
+pnpm build:edge && pnpm package:edge
+pnpm build:firefox && pnpm package:firefox
 
-# Package distributable archive (output: build/chrome-mv3-prod.zip)
-pnpm package
+# Or build & package all 3 browsers + Firefox AMO source archive at once
+pnpm package:all
 ```
+
+Generated archives in `build/`:
+- `build/chrome-mv3-prod.zip` — Chrome Web Store
+- `build/edge-mv3-prod.zip` — Microsoft Edge Add-ons
+- `build/firefox-mv3-prod.zip` — Firefox Add-ons (AMO, includes `browser_specific_settings.gecko`)
+- `build/transflow-source.zip` — Clean source archive for AMO code review (see [SOURCE_BUILD.md](./SOURCE_BUILD.md))
 
 ---
 
@@ -306,22 +314,24 @@ TransFlow/
 
 ---
 
-## Automated Chrome Web Store Release
+## Automated Store Release
 
-This repository includes [submit.yml](./.github/workflows/submit.yml), which builds, typechecks, packages `build/chrome-mv3-prod.zip`, archives the build artifact, and publishes updates via **Chrome Web Store API v2** (`mnao305/chrome-extension-upload@v7`).
+This repository includes [submit.yml](./.github/workflows/submit.yml), which typechecks, builds, packages all three browser targets, archives artifacts, and publishes updates to:
+
+- **Chrome Web Store** via Chrome Web Store API v2 (`mnao305/chrome-extension-upload@v7`)
+- **Microsoft Edge Add-ons** via Partner Center API v1.1 (`wdzeng/edge-addon@v2`)
+- **Firefox Add-ons (AMO)** via AMO API v5 (`web-ext sign` with `build/transflow-source.zip`)
 
 ### Triggers
-- **Tag push (`v*`)**: Verifies the git tag matches `version` in `package.json` and automatically submits the package.
-- **Manual dispatch (`workflow_dispatch`)**: Allows publishing immediately or uploading as a draft only.
+- **Tag push (`v*`)**: Verifies the git tag matches `version` in `package.json` and submits to every store whose secrets are configured.
+- **Manual dispatch (`workflow_dispatch`)**: Choose target (`all`, `chrome`, `edge`, or `firefox`) and whether to submit for review immediately or run draft / lint validation.
 
 ### Required Repository Secrets
 
-Configure these under **Settings → Secrets and variables → Actions**:
-- `CHROME_EXTENSION_ID`
-- `CHROME_PUBLISHER_ID`
-- `CHROME_CLIENT_ID`
-- `CHROME_CLIENT_SECRET`
-- `CHROME_REFRESH_TOKEN`
+Configure under **Settings → Secrets and variables → Actions**:
+- **Chrome Web Store**: `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`, `CHROME_CLIENT_ID`, `CHROME_CLIENT_SECRET`, `CHROME_REFRESH_TOKEN`
+- **Microsoft Edge Add-ons**: `EDGE_PRODUCT_ID`, `EDGE_CLIENT_ID`, `EDGE_API_KEY`
+- **Firefox Add-ons (AMO)**: `AMO_JWT_ISSUER`, `AMO_JWT_SECRET`
 
 ---
 
