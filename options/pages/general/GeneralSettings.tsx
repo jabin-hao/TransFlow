@@ -68,7 +68,7 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'translator-config.json';
+    anchor.download = 'transflow-config.json';
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);

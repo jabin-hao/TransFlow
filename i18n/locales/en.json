@@ -1,5 +1,5 @@
 {
-  "Translator": "Translator",
+  "Translator": "TransFlow",
   "Open GitHub project": "Open GitHub project",
   "Current theme": "Current theme",
   "Auto": "Auto",
@@ -389,7 +389,8 @@
   "插件信息和开发者信息": "Plugin and developer information",
   "插件信息": "Plugin information",
   "插件名称": "Plugin name",
-  "网页翻译插件": "Web Translator Extension",
+  "网页翻译插件": "TransFlow",
+  "Web Translator Extension": "TransFlow",
   "插件功能": "Plugin features",
   "本插件用于网页划词翻译，支持多语言切换和自动翻译。": "This extension supports selection translation, language switching, and automatic translation.",
   "版本": "Version",

@@ -158,7 +158,7 @@ const OptionsInner = () => {
                 size="large"
                 icon={<Icon name="brand-github" size={20} />}
                 onClick={() =>
-                  window.open('https://github.com/jabin-hao/translator', '_blank')
+                  window.open('https://github.com/jabin-hao/TransFlow', '_blank')
                 }
                 style={{
                   color: isDark ? '#a6a6a6' : '#666666',

@@ -1,5 +1,5 @@
 {
-  "Translator": "翻译器",
+  "Translator": "译流 TransFlow",
   "Open GitHub project": "打开 GitHub 项目",
   "Open settings page": "打开设置页面",
   "Current theme": "当前主题",
@@ -396,7 +396,7 @@
   "Extension and developer information": "扩展和开发者信息",
   "Extension information": "扩展信息",
   "Extension name": "扩展名称",
-  "Web Translator Extension": "网页翻译扩展",
+  "Web Translator Extension": "译流 TransFlow",
   "Extension features": "扩展功能",
   "This extension supports selection translation, language switching, and automatic translation.": "该扩展支持划词翻译、语言切换和自动翻译。",
   "Version": "版本",

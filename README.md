@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="./assets/logo.png" alt="Translator logo" width="160" />
+  <img src="./assets/logo.png" alt="TransFlow logo" width="160" />
 </p>
 
-# Translator
+# TransFlow（译流）
 
 <p align="center">
   <strong>一个面向浏览器的多引擎网页翻译扩展</strong><br />
@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bugbyebyebye/translator/stargazers"><img src="https://img.shields.io/github/stars/Bugbyebyebye/translator?style=flat-square" alt="GitHub stars" /></a>
-  <a href="https://github.com/Bugbyebyebye/translator/network/members"><img src="https://img.shields.io/github/forks/Bugbyebyebye/translator?style=flat-square" alt="GitHub forks" /></a>
-  <a href="https://github.com/Bugbyebyebye/translator/issues"><img src="https://img.shields.io/github/issues/Bugbyebyebye/translator?style=flat-square" alt="GitHub issues" /></a>
-  <a href="https://github.com/Bugbyebyebye/translator/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Bugbyebyebye/translator?style=flat-square" alt="License" /></a>
-  <a href="https://github.com/Bugbyebyebye/translator/commits/main"><img src="https://img.shields.io/github/last-commit/Bugbyebyebye/translator?style=flat-square" alt="Last commit" /></a>
+  <a href="https://github.com/jabin-hao/TransFlow/stargazers"><img src="https://img.shields.io/github/stars/jabin-hao/TransFlow?style=flat-square" alt="GitHub stars" /></a>
+  <a href="https://github.com/jabin-hao/TransFlow/network/members"><img src="https://img.shields.io/github/forks/jabin-hao/TransFlow?style=flat-square" alt="GitHub forks" /></a>
+  <a href="https://github.com/jabin-hao/TransFlow/issues"><img src="https://img.shields.io/github/issues/jabin-hao/TransFlow?style=flat-square" alt="GitHub issues" /></a>
+  <a href="https://github.com/jabin-hao/TransFlow/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jabin-hao/TransFlow?style=flat-square" alt="License" /></a>
+  <a href="https://github.com/jabin-hao/TransFlow/commits/main"><img src="https://img.shields.io/github/last-commit/jabin-hao/TransFlow?style=flat-square" alt="Last commit" /></a>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
 
 ## 项目简介
 
-`Translator` 是一个基于 `Plasmo + React + TypeScript` 构建的浏览器扩展，专注网页翻译场景，支持划词翻译、整页翻译、输入框翻译、语音朗读、缓存、收藏、快捷键和多翻译引擎切换。
+`TransFlow（译流）` 是一个基于 `Plasmo + React + TypeScript` 构建的浏览器扩展，专注网页翻译场景，支持划词翻译、整页翻译、输入框翻译、语音朗读、缓存、收藏、快捷键和多翻译引擎切换。
 
 ## 快速预览
 

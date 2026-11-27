@@ -34,12 +34,12 @@ const About: React.FC = () => {
 
         <SettingsItem label={t('Repository')}>
           <a
-            href="https://github.com/jabin-hao/translator"
+            href="https://github.com/jabin-hao/TransFlow"
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: 'var(--ant-color-primary)' }}
           >
-            https://github.com/jabin-hao/translator
+            https://github.com/jabin-hao/TransFlow
           </a>
         </SettingsItem>
       </SettingsGroup>

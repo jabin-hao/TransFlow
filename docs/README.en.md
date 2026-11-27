@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../assets/logo.png" alt="Translator logo" width="160" />
+  <img src="../assets/logo.png" alt="TransFlow logo" width="160" />
 </p>
 
-# Translator
+# TransFlow
 
 <p align="center">
   <strong>A multi-engine browser translation extension for the modern web</strong><br />
@@ -11,7 +11,7 @@
 
 ## Overview
 
-`Translator` is a browser extension built with `Plasmo + React + TypeScript`, focused on practical web translation workflows. It covers selection translation, full-page translation, input translation, speech playback, caching, favorites, shortcuts, and multiple translation engines in a lightweight but extensible architecture.
+`TransFlow` is a browser extension built with `Plasmo + React + TypeScript`, focused on practical web translation workflows. It covers selection translation, full-page translation, input translation, speech playback, caching, favorites, shortcuts, and multiple translation engines in a lightweight but extensible architecture.
 
 The project is organized into four main parts:
 

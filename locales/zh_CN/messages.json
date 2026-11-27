@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "译流 TransFlow - 多引擎网页与划词翻译",
+    "description": "显示在浏览器和商店中的扩展名称"
+  },
+  "extensionDescription": {
+    "message": "轻量多引擎网页翻译扩展，支持划词翻译、整页翻译、输入框翻译、语音朗读、缓存、收藏与自定义引擎。",
+    "description": "显示在浏览器和商店中的扩展简介"
+  }
+}

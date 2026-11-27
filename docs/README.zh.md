@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="../assets/logo.png" alt="Translator logo" width="160" />
+  <img src="../assets/logo.png" alt="TransFlow logo" width="160" />
 </p>
 
-# Translator
+# TransFlow（译流）
 
 <p align="center">
   <strong>一个面向浏览器的多引擎网页翻译扩展</strong><br />
@@ -11,7 +11,7 @@
 
 ## 项目简介
 
-`Translator` 是一个基于 `Plasmo + React + TypeScript` 构建的浏览器扩展，专注网页翻译场景。它覆盖划词翻译、整页翻译、输入框翻译、语音朗读、缓存、收藏、快捷键和多翻译引擎切换，目标是提供一个轻量、直接、可扩展的沉浸式翻译工具。
+`TransFlow（译流）` 是一个基于 `Plasmo + React + TypeScript` 构建的浏览器扩展，专注网页翻译场景。它覆盖划词翻译、整页翻译、输入框翻译、语音朗读、缓存、收藏、快捷键和多翻译引擎切换，目标是提供一个轻量、直接、可扩展的沉浸式翻译工具。
 
 当前项目主要由四个部分组成：
 

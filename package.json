@@ -1,8 +1,8 @@
 {
-  "name": "translator",
-  "displayName": "Translator",
+  "name": "transflow",
+  "displayName": "__MSG_extensionName__",
   "version": "0.0.1",
-  "description": "a great web translator",
+  "description": "__MSG_extensionDescription__",
   "author": "haojianbin",
   "scripts": {
     "dev": "plasmo dev",
@@ -39,6 +39,7 @@
     "typescript": "5.3.3"
   },
   "manifest": {
+    "default_locale": "en",
     "permissions": [
       "storage"
     ],
