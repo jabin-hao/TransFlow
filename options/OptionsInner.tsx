@@ -1,6 +1,7 @@
 import 'antd/dist/reset.css';
 import React, { useEffect, useState } from 'react';
-import { App, Avatar, Button, Layout, Menu, Space, Tooltip, Typography } from 'antd';
+import { App, Button, Layout, Menu, Space, Tooltip, Typography } from 'antd';
+import logoUrl from 'data-base64:~assets/logo.png';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '~lib/components/Icon';
@@ -125,15 +126,15 @@ const OptionsInner = () => {
           }}
         >
           <Space align="center" size={12}>
-            <Avatar
-              size={36}
+            <img
+              src={logoUrl}
+              alt="TransFlow"
               style={{
-                background: 'transparent',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                width: 36,
+                height: 36,
+                display: 'block',
+                objectFit: 'contain',
               }}
-              icon={<Icon name="translate" size={32} style={{ color: '#2386e1' }} />}
             />
             <Title
               level={3}

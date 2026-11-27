@@ -2,11 +2,10 @@
   <img src="./assets/logo.png" alt="TransFlow logo" width="160" />
 </p>
 
-# TransFlow（译流）
+# TransFlow
 
 <p align="center">
-  <strong>一个面向浏览器的多引擎网页翻译扩展</strong><br />
-  <strong>A multi-engine browser translation extension for the modern web</strong>
+  <strong>A modern, multi-engine browser translation extension for seamless web reading and writing</strong>
 </p>
 
 <p align="center">
@@ -19,41 +18,258 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Plasmo-Extension-blue?style=flat-square" alt="Plasmo" />
-  <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square" alt="React 18" />
+  <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.x-3178c6?style=flat-square" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Ant%20Design-6.x-1677ff?style=flat-square" alt="Ant Design" />
   <img src="https://img.shields.io/badge/i18n-i18next-26a69a?style=flat-square" alt="i18n" />
 </p>
 
 <p align="center">
-  <a href="./docs/README.zh.md">中文文档</a> | <a href="./docs/README.en.md">English Docs</a>
+  <a href="./docs/README.en.md">English Docs</a> | <a href="./docs/README.zh.md">中文文档</a>
 </p>
 
-## 项目简介
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#key-features">Features</a> ·
+  <a href="#preview">Preview</a> ·
+  <a href="#supported-engines">Engines</a> ·
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#custom-translation-api-protocol">Custom API</a> ·
+  <a href="#project-architecture">Architecture</a> ·
+  <a href="#automated-chrome-web-store-release">Release Workflow</a>
+</p>
 
-`TransFlow（译流）` 是一个基于 `Plasmo + React + TypeScript` 构建的浏览器扩展，专注网页翻译场景，支持划词翻译、整页翻译、输入框翻译、语音朗读、缓存、收藏、快捷键和多翻译引擎切换。
+---
 
-## 快速预览
+## Overview
+
+`TransFlow` is an open-source Chrome/Chromium Manifest V3 browser extension built with **Plasmo + React 19 + TypeScript + Ant Design 6**. Designed for fast, distraction-free web reading and bilingual writing, it brings together built-in machine translation engines, custom LLM adapters, full-page bilingual comparison, input field translation, neural text-to-speech, local caching, and favorites inside an isolated Shadow DOM UI.
+
+### Why TransFlow?
+
+- **All-in-one translation workflow**: Selection popup, full-page translation, input box assistant, and TTS playback without juggling multiple extensions.
+- **Bring your own AI or API**: Switch effortlessly between Google, Bing, DeepL, Yandex, 9 ready-to-use LLM provider templates, or your own custom HTTP endpoint.
+- **Privacy-first local architecture**: No intermediary TransFlow backend. Settings, caches, favorites, and site dictionaries live locally in `chrome.storage` and `IndexedDB`; text is sent only to the translation provider you select.
+- **Clean, isolated UI**: Content scripts mount in a dedicated Shadow DOM container (`translator-csui`) with adaptive Light / Dark / Auto theme detection.
+
+---
+
+## Key Features
+
+### Multi-Scenario Translation
+- **Selection Translation**: Select text on any webpage to trigger a floating trigger button, instant translation popup, hover quick-translate, or hotkey translation.
+- **Full-Page Translation**: One-click full-page translation with **Translated only** or **Compare with original** modes and instant restore-to-original support.
+- **Input Field Translation**: Translate directly inside `<input>`, `<textarea>`, and `contenteditable` fields, either via preview card or automatic replacement.
+- **Site Whitelists & Custom Dictionaries**: Automatically translate matched domains and define site-specific glossary overrides for consistent terminology.
+
+### Multi-Engine & Custom LLM Support
+- **Built-in Web Engines**: Out-of-the-box support for Google, Bing, DeepL, and Yandex.
+- **9 Built-in LLM Templates**: Quick-add presets for OpenAI GPT, Anthropic Claude, Google Gemini, DeepSeek, Moonshot AI, Qwen, Mistral, xAI Grok, and Ollama.
+- **Custom HTTP API**: Connect any REST translation service or self-hosted gateway with customizable POST JSON headers and live in-form test translation.
+
+### Speech Playback (TTS)
+- **Three Speech Backends**: Google TTS, Microsoft Edge TTS (21 neural voices across 9 languages), and native Browser Web Speech API.
+- **Playback Controls**: Configurable speed, pitch, volume, preferred voice, and optional auto-play after translation.
+
+### Caching, Favorites & Productivity
+- **Local Translation Cache**: IndexedDB-backed caching with configurable TTL, max entry cap, storage size estimation, and hit-rate metrics.
+- **Favorites Manager**: Save useful words and phrases from translation results, search history, and export/import as JSON.
+- **Opt-in Keyboard Shortcuts**: Customizable global shortcuts for toggling selection translation, translating selected text, translating focused inputs, and translating full pages (disabled by default to avoid unexpected conflicts with browser or site hotkeys).
+- **Bilingual UI & Backup**: Full English and Simplified Chinese interface (`_locales` + `i18next`), adaptive themes, and one-click settings export/import/reset.
+
+---
+
+## Preview
+
+<p align="center">
+  <img src="./assets/store/promo-marquee-1400x560.png" alt="TransFlow banner" />
+</p>
 
 <table>
   <tr>
-    <td width="50%">
-      <img src="./assets/Snipaste_2026-03-13_10-28-07.png" alt="中文弹窗预览" />
+    <td width="50%" align="center">
+      <img src="./assets/store/screenshot-01-popup.png" alt="Quick Settings Popup" /><br />
+      <strong>Quick Settings Popup</strong>
     </td>
-    <td width="50%">
-      <img src="./assets/Snipaste_2026-03-13_10-29-05.png" alt="English settings preview" />
+    <td width="50%" align="center">
+      <img src="./assets/store/screenshot-02-engines.png" alt="Multi-Engine & Custom LLM Adapters" /><br />
+      <strong>Multi-Engine &amp; Custom LLM Adapters</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/store/screenshot-03-text-translate.png" alt="Selection Translation Settings" /><br />
+      <strong>Selection Translation Settings</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="./assets/store/screenshot-04-languages.png" alt="Target Languages & Rules" /><br />
+      <strong>Target Languages &amp; Rules</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/store/screenshot-05-general.png" alt="General & Theme Settings" /><br />
+      <strong>General &amp; Theme Settings</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="./assets/store/screenshot-06-favorites.png" alt="Favorites Management" /><br />
+      <strong>Favorites Management</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/store/screenshot-07-cache.png" alt="Local Translation Cache" /><br />
+      <strong>Local Translation Cache</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="./assets/store/screenshot-08-shortcuts.png" alt="Keyboard Shortcuts" /><br />
+      <strong>Keyboard Shortcuts</strong>
     </td>
   </tr>
 </table>
 
-## 开发
+---
+
+## Supported Engines
+
+| Category | Providers / Adapters | Notes |
+| :--- | :--- | :--- |
+| **Built-in Engines** | `Google`, `Bing`, `DeepL`, `Yandex` | Ready to use; optional API key support for Bing, DeepL, and Yandex |
+| **Built-in LLM Templates** | `OpenAI GPT`, `Anthropic Claude`, `Google Gemini`, `DeepSeek`, `Moonshot AI`, `Qwen`, `Mistral`, `xAI Grok`, `Ollama` | Uses native chat/messages/`generateContent` protocols with customizable prompts & headers |
+| **Custom HTTP API** | Any `POST` JSON endpoint | Fixed JSON contract with live connection testing in Options |
+| **Speech Engines (TTS)** | `Google TTS`, `Edge TTS`, `Browser TTS` | Edge TTS includes 21 neural voices across `zh-CN`, `en`, `ja`, `ko`, `fr`, `de`, `es`, `ru`, `pt` |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** `>= 20` (CI uses Node 22)
+- **pnpm** `>= 10` (CI uses pnpm 11)
+- A Chromium-based browser (Chrome, Edge, Brave, etc.)
+
+### Local Development
 
 ```bash
+# 1. Clone the repository
+git clone https://github.com/jabin-hao/TransFlow.git
+cd TransFlow
+
+# 2. Install dependencies
 pnpm install
+
+# 3. Start Plasmo dev server with hot reload
 pnpm dev
-pnpm build
 ```
+
+Load the development build in your browser:
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Click **Load unpacked** and select `build/chrome-mv3-dev`.
+
+### Production Build & Packaging
+
+```bash
+# Typecheck
+pnpm exec tsc --noEmit
+
+# Build production bundle (output: build/chrome-mv3-prod)
+pnpm build
+
+# Package distributable archive (output: build/chrome-mv3-prod.zip)
+pnpm package
+```
+
+---
+
+## Custom Translation API Protocol
+
+### Prompt Placeholders (LLM Engines)
+
+Custom prompts support three template variables:
+- `{text}` — Source text to translate
+- `{sourceLang}` — Source language code
+- `{targetLang}` — Target language code
+
+### Custom API Contract (`POST` JSON)
+
+When configuring a `Custom API` engine, TransFlow sends a `POST` request with JSON body:
+
+```json
+{
+  "text": "Hello, world!",
+  "sourceLang": "auto",
+  "targetLang": "zh-CN",
+  "from": "auto",
+  "to": "zh-CN"
+}
+```
+
+Your endpoint should return a JSON object containing either `translation` or `translatedText`:
+
+```json
+{
+  "translation": "你好，世界！"
+}
+```
+
+---
+
+## Project Architecture
+
+```text
+TransFlow/
+├── .github/workflows/   # CI/CD workflows (Chrome Web Store API v2 publish)
+├── assets/              # Brand logo, screenshots, and Chrome Web Store assets
+├── background/          # MV3 service worker: translate engines, speech, cache, messaging
+├── contents/            # Shadow DOM content UI, selection overlay, input translation
+├── docs/                # Detailed bilingual documentation (English / 中文)
+├── i18n/                # Runtime UI localization resources (en / zh)
+├── lib/                 # Shared types, constants, settings hooks, storage, page translation
+├── locales/             # Chrome extension manifest _locales (en / zh_CN)
+├── options/             # Full settings & management center
+├── popup/               # Extension toolbar quick-settings popup
+└── package.json         # Plasmo manifest config, dependencies, and scripts
+```
+
+### Tech Stack
+
+- **Extension Framework**: [Plasmo](https://www.plasmo.com/) (Manifest V3)
+- **UI**: React 19 + Ant Design 6 + Tabler / LobeHub Icons
+- **Language**: TypeScript 5
+- **i18n**: `i18next` + `react-i18next` + Chrome `_locales`
+- **Storage**: `chrome.storage` (`@plasmohq/storage`) + `IndexedDB`
+
+---
+
+## Automated Chrome Web Store Release
+
+This repository includes [submit.yml](./.github/workflows/submit.yml), which builds, typechecks, packages `build/chrome-mv3-prod.zip`, archives the build artifact, and publishes updates via **Chrome Web Store API v2** (`mnao305/chrome-extension-upload@v7`).
+
+### Triggers
+- **Tag push (`v*`)**: Verifies the git tag matches `version` in `package.json` and automatically submits the package.
+- **Manual dispatch (`workflow_dispatch`)**: Allows publishing immediately or uploading as a draft only.
+
+### Required Repository Secrets
+
+Configure these under **Settings → Secrets and variables → Actions**:
+- `CHROME_EXTENSION_ID`
+- `CHROME_PUBLISHER_ID`
+- `CHROME_CLIENT_ID`
+- `CHROME_CLIENT_SECRET`
+- `CHROME_REFRESH_TOKEN`
+
+---
+
+## Contributing
+
+Contributions are welcome via [Issues](https://github.com/jabin-hao/TransFlow/issues) and Pull Requests:
+
+- New translation or speech engine integrations
+- Full-page translation parsing and layout improvements
+- UI/UX refinements and additional localizations
+- Bug reports and documentation updates
 
 ## License
 
-本项目基于 [Apache-2.0](./LICENSE) 开源。
+This project is licensed under the [Apache-2.0](./LICENSE) license.

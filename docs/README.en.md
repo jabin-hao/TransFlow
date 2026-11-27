@@ -31,18 +31,50 @@ The project is organized into four main parts:
 
 ## Preview
 
+<p align="center">
+  <img src="../assets/store/promo-marquee-1400x560.png" alt="TransFlow banner" />
+</p>
+
 <table>
   <tr>
-    <td width="50%">
-      <img src="../assets/Snipaste_2026-03-13_10-28-58.png" alt="English quick settings preview" />
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-01-popup.png" alt="Quick Settings Popup" /><br />
+      <strong>Quick Settings Popup</strong><br />Switch engines, target languages, and key features in one place
     </td>
-    <td width="50%">
-      <img src="../assets/Snipaste_2026-03-13_10-29-05.png" alt="English settings page preview" />
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-02-engines.png" alt="Multi-Engine & Custom LLM Adapters" /><br />
+      <strong>Multi-Engine &amp; Custom LLM</strong><br />Built-in providers plus quick templates for OpenAI, Claude, Gemini, and more
     </td>
   </tr>
   <tr>
-    <td align="center"><strong>Quick Settings</strong><br />Switch engines, target languages, and key features in one place</td>
-    <td align="center"><strong>Settings Page</strong><br />Manage appearance, language, cache, shortcuts, and translation modules</td>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-03-text-translate.png" alt="Selection Translation Settings" /><br />
+      <strong>Selection Translation</strong><br />Customize auto-translate, hotkey, and hover triggers
+    </td>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-04-languages.png" alt="Target Languages & Rules" /><br />
+      <strong>Language Preferences</strong><br />Configure separate target languages for page, selection, and input translation
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-05-general.png" alt="General & Theme Settings" /><br />
+      <strong>General Settings</strong><br />Manage UI language, light/dark theme, and config backup
+    </td>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-06-favorites.png" alt="Favorites Management" /><br />
+      <strong>Favorites</strong><br />Search, export, import, and organize saved words and phrases
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-07-cache.png" alt="Local Translation Cache" /><br />
+      <strong>Translation Cache</strong><br />Monitor hit rate and local storage usage to speed up repeated lookups
+    </td>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-08-shortcuts.png" alt="Keyboard Shortcuts" /><br />
+      <strong>Keyboard Shortcuts</strong><br />Opt in and customize key bindings for quick translation actions
+    </td>
   </tr>
 </table>
 
@@ -61,7 +93,7 @@ The project is organized into four main parts:
 ## Tech Stack
 
 - Framework: `Plasmo`
-- UI: `React 18` + `Ant Design`
+- UI: `React 19` + `Ant Design`
 - Language: `TypeScript`
 - i18n: `i18next` + `react-i18next`
 - Storage: `chrome.storage` + `IndexedDB`

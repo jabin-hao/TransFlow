@@ -1,6 +1,6 @@
 import React from 'react';
 import '../styles/index.css';
-import Icon from '~lib/components/Icon';
+import logoUrl from 'data-base64:~assets/logo.png';
 import { useTheme } from '~lib/theme/theme';
 
 interface TranslatorIconProps {
@@ -51,7 +51,18 @@ const TranslatorIcon: React.FC<TranslatorIconProps> = ({ x, y, onClick }) => {
         onClick();
       }}
     >
-      <Icon name="language" size={24} />
+      <img
+        src={logoUrl}
+        alt="TransFlow"
+        draggable={false}
+        style={{
+          width: 20,
+          height: 20,
+          display: 'block',
+          objectFit: 'contain',
+          pointerEvents: 'none'
+        }}
+      />
     </div>
   );
 };

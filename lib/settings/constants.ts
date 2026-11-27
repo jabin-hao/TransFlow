@@ -62,7 +62,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   },
 
   shortcuts: {
-    enabled: true,
+    enabled: false,
     toggleTranslate: 'Alt+T',
     pageTranslate: 'Alt+P',
     textTranslate: 'Alt+S',

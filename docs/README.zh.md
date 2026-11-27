@@ -31,18 +31,50 @@
 
 ## 项目预览
 
+<p align="center">
+  <img src="../assets/store/promo-marquee-1400x560.png" alt="TransFlow 宣传横幅" />
+</p>
+
 <table>
   <tr>
-    <td width="50%">
-      <img src="../assets/Snipaste_2026-03-13_10-28-07.png" alt="中文弹窗预览" />
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-01-popup.png" alt="快捷设置弹窗" /><br />
+      <strong>快捷设置弹窗</strong><br />快速切换翻译引擎、目标语言和常用开关
     </td>
-    <td width="50%">
-      <img src="../assets/Snipaste_2026-03-13_10-28-39.png" alt="中文设置页预览" />
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-02-engines.png" alt="引擎与自定义 LLM 适配器" /><br />
+      <strong>引擎设置与自定义 LLM</strong><br />内置多翻译引擎与主流大模型快捷模板
     </td>
   </tr>
   <tr>
-    <td align="center"><strong>中文弹窗</strong><br />快速切换翻译引擎、目标语言和常用功能</td>
-    <td align="center"><strong>中文设置页</strong><br />集中管理外观、语言、缓存、快捷键和翻译模块</td>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-03-text-translate.png" alt="划词翻译设置" /><br />
+      <strong>划词翻译设置</strong><br />灵活控制划词、快捷键及悬停触发策略
+    </td>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-04-languages.png" alt="目标语言与偏好规则" /><br />
+      <strong>语言设置</strong><br />分别配置网页、划词与输入框翻译目标语言
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-05-general.png" alt="通用与外观设置" /><br />
+      <strong>通用设置</strong><br />双语界面、浅深色主题与配置导入导出
+    </td>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-06-favorites.png" alt="收藏夹管理" /><br />
+      <strong>收藏夹</strong><br />搜索、导入导出并管理常用词汇与译文
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-07-cache.png" alt="本地翻译缓存" /><br />
+      <strong>缓存设置</strong><br />查看命中率与本地缓存占用，加速重复翻译
+    </td>
+    <td width="50%" align="center">
+      <img src="../assets/store/screenshot-08-shortcuts.png" alt="全局快捷键设置" /><br />
+      <strong>快捷键设置</strong><br />按需启用并自定义各类翻译快捷组合键
+    </td>
   </tr>
 </table>
 
@@ -61,7 +93,7 @@
 ## 技术栈
 
 - Framework: `Plasmo`
-- UI: `React 18` + `Ant Design`
+- UI: `React 19` + `Ant Design`
 - Language: `TypeScript`
 - i18n: `i18next` + `react-i18next`
 - Storage: `chrome.storage` + `IndexedDB`

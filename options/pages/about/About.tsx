@@ -23,7 +23,7 @@ const About: React.FC = () => {
         </SettingsItem>
 
         <SettingsItem label={t('Version')}>
-          <span>0.0.0</span>
+          <span>{chrome.runtime?.getManifest?.()?.version ?? '1.0.0'}</span>
         </SettingsItem>
       </SettingsGroup>
 
