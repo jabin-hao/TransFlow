@@ -261,3 +261,22 @@ pnpm package
 ## License
 
 本项目基于 [Apache-2.0](../LICENSE) 开源。
+
+---
+
+## 赞赏支持
+
+如果 **TransFlow（译流）** 对你的日常阅读和工作有所帮助，欢迎点个 Star 或请作者喝杯咖啡：
+
+<table>
+  <tr>
+    <td align="center" width="220">
+      <img src="../assets/sponsor/alipay.png" alt="支付宝赞赏码" width="180" /><br />
+      <strong>支付宝</strong>
+    </td>
+    <td align="center" width="220">
+      <img src="../assets/sponsor/wechat.png" alt="微信赞赏码" width="180" /><br />
+      <strong>微信赞赏</strong>
+    </td>
+  </tr>
+</table>

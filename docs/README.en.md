@@ -261,3 +261,22 @@ Issues and pull requests are welcome, especially for:
 ## License
 
 This project is licensed under [Apache-2.0](../LICENSE).
+
+---
+
+## Support & Sponsor
+
+If **TransFlow** helps improve your daily reading or writing workflow, consider starring the repository or buying the author a coffee:
+
+<table>
+  <tr>
+    <td align="center" width="220">
+      <img src="../assets/sponsor/alipay.png" alt="Alipay QR Code" width="180" /><br />
+      <strong>Alipay (支付宝)</strong>
+    </td>
+    <td align="center" width="220">
+      <img src="../assets/sponsor/wechat.png" alt="WeChat Pay QR Code" width="180" /><br />
+      <strong>WeChat Pay (微信赞赏)</strong>
+    </td>
+  </tr>
+</table>
