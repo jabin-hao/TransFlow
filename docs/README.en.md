@@ -268,6 +268,12 @@ This project is licensed under [Apache-2.0](../LICENSE).
 
 If **TransFlow** helps improve your daily reading or writing workflow, consider starring the repository or buying the author a coffee:
 
+<p>
+  <a href="https://ko-fi.com/emotionalbug" target="_blank" rel="noreferrer">
+    <img src="https://img.shields.io/badge/Support%20me%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support me on Ko-fi" />
+  </a>
+</p>
+
 <table>
   <tr>
     <td align="center" width="220">

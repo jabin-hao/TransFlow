@@ -14,6 +14,7 @@
   <a href="https://github.com/jabin-hao/TransFlow/issues"><img src="https://img.shields.io/github/issues/jabin-hao/TransFlow?style=flat-square" alt="GitHub issues" /></a>
   <a href="https://github.com/jabin-hao/TransFlow/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jabin-hao/TransFlow?style=flat-square" alt="License" /></a>
   <a href="https://github.com/jabin-hao/TransFlow/commits/main"><img src="https://img.shields.io/github/last-commit/jabin-hao/TransFlow?style=flat-square" alt="Last commit" /></a>
+  <a href="https://ko-fi.com/emotionalbug"><img src="https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white" alt="Support on Ko-fi" /></a>
 </p>
 
 <p align="center">
@@ -353,6 +354,12 @@ This project is licensed under the [Apache-2.0](./LICENSE) license.
 ## Support & Sponsor
 
 If **TransFlow** helps improve your daily reading or writing workflow, consider starring the repository or buying the author a coffee:
+
+<p>
+  <a href="https://ko-fi.com/emotionalbug" target="_blank" rel="noreferrer">
+    <img src="https://img.shields.io/badge/Support%20me%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support me on Ko-fi" />
+  </a>
+</p>
 
 <table>
   <tr>

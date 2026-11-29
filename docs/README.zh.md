@@ -268,6 +268,12 @@ pnpm package
 
 如果 **TransFlow（译流）** 对你的日常阅读和工作有所帮助，欢迎点个 Star 或请作者喝杯咖啡：
 
+<p>
+  <a href="https://ko-fi.com/emotionalbug" target="_blank" rel="noreferrer">
+    <img src="https://img.shields.io/badge/Support%20me%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support me on Ko-fi" />
+  </a>
+</p>
+
 <table>
   <tr>
     <td align="center" width="220">
