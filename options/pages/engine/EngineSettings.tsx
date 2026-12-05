@@ -18,6 +18,7 @@ import {
 } from 'antd';
 import { useTranslation } from 'react-i18next';
 
+import BrandBadgeIcon from '~lib/components/BrandBadgeIcon';
 import EngineOptionLabel from '~lib/components/EngineOptionLabel';
 import ProviderBrandIcon from '~lib/components/ProviderBrandIcon';
 import { customTranslate } from '~background/translate/custom';
@@ -497,7 +498,14 @@ const EngineSettings: React.FC = () => {
                 message.success(t('Speech engine updated'));
               }}
               options={TTS_ENGINES.map((engineOption) => ({
-                label: engineOption.label,
+                label: (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    {(engineOption.value === 'google' || engineOption.value === 'edge') && (
+                      <BrandBadgeIcon brand={engineOption.value} size={15} />
+                    )}
+                    <span>{engineOption.label}</span>
+                  </span>
+                ),
                 value: engineOption.value,
               }))}
             />
