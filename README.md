@@ -26,7 +26,14 @@
 </p>
 
 <p align="center">
-  <a href="./docs/README.en.md">English Docs</a> | <a href="./docs/README.zh.md">中文文档</a>
+  <a href="https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn"><img src="https://img.shields.io/badge/Chrome-Web%20Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh"><img src="https://img.shields.io/badge/Edge-Add--ons-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/transflow/"><img src="https://img.shields.io/badge/Firefox-Add--ons-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons" /></a>
+  <a href="https://translator-publish-page.vercel.app/"><img src="https://img.shields.io/badge/Docs-Website-1D6FE8?style=for-the-badge&logo=vercel&logoColor=white" alt="Official Website" /></a>
+</p>
+
+<p align="center">
+  <a href="./docs/README.en.md">English Docs</a> | <a href="./docs/README.zh.md">中文文档</a> | <a href="./PRIVACY.md">Privacy Policy</a>
 </p>
 
 <p align="center">
@@ -44,7 +51,7 @@
 
 ## Overview
 
-`TransFlow` is an open-source Chrome/Chromium Manifest V3 browser extension built with **Plasmo + React 19 + TypeScript + Ant Design 6**. Designed for fast, distraction-free web reading and bilingual writing, it brings together built-in machine translation engines, custom LLM adapters, full-page bilingual comparison, input field translation, neural text-to-speech, local caching, and favorites inside an isolated Shadow DOM UI.
+`TransFlow` is an open-source Chrome, Microsoft Edge, and Firefox Manifest V3 browser extension built with **Plasmo + React 19 + TypeScript + Ant Design 6**. Designed for fast, distraction-free web reading and bilingual writing, it brings together built-in machine translation engines, custom LLM adapters, full-page bilingual comparison, input field translation, neural text-to-speech, local caching, and favorites inside an isolated Shadow DOM UI.
 
 ### Why TransFlow?
 
@@ -208,11 +215,20 @@
 
 ## Getting Started
 
+### Install from Official Stores
+
+Install TransFlow directly from your browser's official extension store for automatic updates:
+
+- **Chrome Web Store**: [Install for Chrome / Brave / Arc](https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn)
+- **Microsoft Edge Add-ons**: [Install for Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh)
+- **Firefox Add-ons (AMO)**: [Install for Firefox](https://addons.mozilla.org/firefox/addon/transflow/)
+- **Offline Packages**: Download per-browser `.zip` bundles from [GitHub Releases](https://github.com/jabin-hao/TransFlow/releases)
+
 ### Prerequisites
 
 - **Node.js** `>= 20` (CI uses Node 22)
 - **pnpm** `>= 10` (CI uses pnpm 11)
-- A Chromium-based browser (Chrome, Edge, Brave, etc.)
+- A supported browser (Chrome, Edge, Brave, Arc, or Firefox)
 
 ### Local Development
 

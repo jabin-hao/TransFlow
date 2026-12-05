@@ -6,7 +6,14 @@
 
 <p align="center">
   <strong>A multi-engine browser translation extension for the modern web</strong><br />
-  <a href="./README.zh.md">中文</a>
+  <a href="./README.zh.md">中文</a> · <a href="https://translator-publish-page.vercel.app/en/">Website</a>
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn"><img src="https://img.shields.io/badge/Chrome-Web%20Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh"><img src="https://img.shields.io/badge/Edge-Add--ons-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/transflow/"><img src="https://img.shields.io/badge/Firefox-Add--ons-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons" /></a>
+  <a href="https://translator-publish-page.vercel.app/en/"><img src="https://img.shields.io/badge/Docs-Website-1D6FE8?style=for-the-badge&logo=vercel&logoColor=white" alt="Official Website" /></a>
 </p>
 
 ## Overview
