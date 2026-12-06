@@ -201,7 +201,7 @@ jobs:
 
       - name: Upload and publish to Chrome Web Store
         if: steps.check.outputs.should_publish == 'true'
-        uses: mnao305/chrome-extension-upload@v7
+        uses: mnao305/chrome-extension-upload@v7.0.0
         with:
           file-path: build/chrome-mv3-prod.zip
           extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
@@ -304,12 +304,21 @@ jobs:
 
       - name: Sign and submit to Firefox AMO
         if: steps.check.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+        shell: bash
         run: |
+          cat <<'EOF' > build/amo-metadata.json
+          {
+            "version": {
+              "approval_notes": "See SOURCE_BUILD.md in transflow-source.zip (Node 22 + pnpm 11: pnpm install --frozen-lockfile && pnpm build:firefox)."
+            }
+          }
+          EOF
           npx --yes web-ext@8 sign \
             --source-dir=build/firefox-mv3-prod \
             --channel=listed \
             --upload-source-code=build/transflow-source.zip \
+            --amo-metadata=build/amo-metadata.json \
+            --approval-timeout=0 \
             --api-key="${{ secrets.AMO_JWT_ISSUER }}" \
             --api-secret="${{ secrets.AMO_JWT_SECRET }}" \
-            --approval-notes="See SOURCE_BUILD.md in transflow-source.zip (Node 22 + pnpm 11: pnpm install --frozen-lockfile && pnpm build:firefox)." \
             --artifacts-dir=build/firefox-signed
