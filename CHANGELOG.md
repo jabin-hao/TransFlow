@@ -1,8 +1,38 @@
-## [unreleased]
+## [1.0.1] - 2026-12-06
 
-### ⚙️ Miscellaneous Tasks
+### 🚀 Features
 
-- Add pnpm-workspace.yaml to allow native build scripts
+- Add OpenAI Responses API adapter, Zhipu GLM & Volcano Ark (Doubao) LLM presets, and live model list discovery (`listLlmModels`)
+- Add CSV import/export alongside search and management in Favorites
+- Add quick UI language toggle buttons in Options and Popup headers
+- Redesign About page with embedded bilingual changelog and official Chrome / Edge / Firefox store links
+
+### 🎨 Improvements
+
+- Unify Settings & Popup typography, color tokens, spacing, Tag sizing, and Segmented / Select styles under `DESIGN.md`
+- Replace Auto/System theme icon with a desktop monitor icon and add a dedicated icon for Browser TTS
+- Auto-save cache max age and max entries on edit/blur, removing the redundant Save button
+
+### 🐛 Bug Fixes
+
+- Migrate static `message` toasts and `Modal.confirm` dialogs to `App.useApp()` so light/dark themes apply consistently
+- Complete missing English and Simplified Chinese i18n keys (including Popup "Open settings page" tooltip)
+- Include `assets/brands` in Firefox AMO source archive (`transflow-source.zip`) for reproducible source builds
+
+## [1.0.0] - 2026-11-29
+
+### 🚀 Features
+
+- Rebrand to TransFlow with unified app/overlay icons and publish MV3 builds on Chrome Web Store, Microsoft Edge Add-ons, and Firefox Add-ons
+- Integrate Google, Bing, DeepL, Yandex, built-in LLM presets, and custom POST JSON APIs
+- Add Google TTS, Microsoft Edge TTS neural voices, and Browser Web Speech API playback
+- Complete bilingual English & Simplified Chinese localization and configurable shortcuts
+
+### 🐛 Bug Fixes
+
+- Strip phantom inline entries from `manifest.json` `web_accessible_resources` in production builds
+- Prevent inactive shortcut listeners from intercepting `Alt+S` or `Ctrl+T`
+
 ## [0.0.1] - 2026-04-08
 
 ### 🚀 Features

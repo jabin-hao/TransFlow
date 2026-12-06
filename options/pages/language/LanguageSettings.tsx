@@ -63,13 +63,6 @@ const LanguageSettings: React.FC = () => {
     gap: 8,
   };
 
-  const tagStyle: React.CSSProperties = {
-    margin: 0,
-    display: 'inline-flex',
-    alignItems: 'center',
-    lineHeight: 1.4,
-  };
-
   return (
     <SettingsPageContainer
       title={t('Language settings')}
@@ -84,7 +77,7 @@ const LanguageSettings: React.FC = () => {
             value={pageTarget}
             options={languageOptions}
             onChange={(value) => saveAndNotify(() => setPageTargetLanguage(value))}
-            style={{ width: 240 }}
+            style={{ width: 240, maxWidth: '100%' }}
             size="middle"
           />
         </SettingsItem>
@@ -97,7 +90,7 @@ const LanguageSettings: React.FC = () => {
             value={textTarget}
             options={languageOptions}
             onChange={(value) => saveAndNotify(() => setTextTargetLanguage(value))}
-            style={{ width: 240 }}
+            style={{ width: 240, maxWidth: '100%' }}
             size="middle"
           />
         </SettingsItem>
@@ -110,7 +103,7 @@ const LanguageSettings: React.FC = () => {
             value={inputTarget}
             options={languageOptions}
             onChange={(value) => saveAndNotify(() => setInputTargetLanguage(value))}
-            style={{ width: 240 }}
+            style={{ width: 240, maxWidth: '100%' }}
             size="middle"
             placeholder={t('Select a language')}
           />
@@ -123,7 +116,7 @@ const LanguageSettings: React.FC = () => {
           description={t('Preferred target languages, up to 3')}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Select
                 value={favoriteCandidate}
                 options={LANGUAGES.filter((language) => !favorites.includes(language.code)).map((language) => ({
@@ -131,7 +124,7 @@ const LanguageSettings: React.FC = () => {
                   value: language.code
                 }))}
                 onChange={setFavoriteCandidate}
-                style={{ width: 200 }}
+                style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
                 placeholder={t('Select a language')}
                 allowClear
@@ -166,7 +159,6 @@ const LanguageSettings: React.FC = () => {
                     void saveAndNotify(() => removeFavoriteLanguage(language));
                   }}
                   color="blue"
-                  style={tagStyle}
                 >
                   {getLocalizedLangLabel(language, i18n.language)}
                 </Tag>
@@ -180,7 +172,7 @@ const LanguageSettings: React.FC = () => {
           description={t('These languages will not be translated automatically')}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Select
                 value={neverCandidate}
                 options={LANGUAGES.filter((language) => !never.includes(language.code)).map((language) => ({
@@ -188,7 +180,7 @@ const LanguageSettings: React.FC = () => {
                   value: language.code
                 }))}
                 onChange={setNeverCandidate}
-                style={{ width: 200 }}
+                style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
                 placeholder={t('Select a language')}
                 allowClear
@@ -219,7 +211,6 @@ const LanguageSettings: React.FC = () => {
                     void saveAndNotify(() => removeNeverLanguage(language));
                   }}
                   color="red"
-                  style={tagStyle}
                 >
                   {getLocalizedLangLabel(language, i18n.language)}
                 </Tag>
@@ -233,7 +224,7 @@ const LanguageSettings: React.FC = () => {
           description={t('These languages will always be translated to your target language')}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Select
                 value={alwaysCandidate}
                 options={LANGUAGES.filter((language) => !always.includes(language.code)).map((language) => ({
@@ -241,7 +232,7 @@ const LanguageSettings: React.FC = () => {
                   value: language.code
                 }))}
                 onChange={setAlwaysCandidate}
-                style={{ width: 200 }}
+                style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
                 placeholder={t('Select a language')}
                 allowClear
@@ -272,7 +263,6 @@ const LanguageSettings: React.FC = () => {
                     void saveAndNotify(() => removeAlwaysLanguage(language));
                   }}
                   color="green"
-                  style={tagStyle}
                 >
                   {getLocalizedLangLabel(language, i18n.language)}
                 </Tag>

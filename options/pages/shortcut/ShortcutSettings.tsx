@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button, Input, Switch, Typography, message } from 'antd';
+import { App, Button, Input, Switch, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import { useShortcutSettings } from '~lib/settings/settings';
+import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '../../styles/design';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
 
-const { Title, Paragraph, Text } = Typography;
+const { Paragraph, Text } = Typography;
 
 type ShortcutKey = 'toggleTranslate' | 'textTranslate' | 'inputTranslate' | 'pageTranslate';
 
@@ -33,6 +35,9 @@ const normalizeShortcut = (event: KeyboardEvent) => {
 
 const ShortcutSettings: React.FC = () => {
   const { t } = useTranslation();
+  const { message } = App.useApp();
+  const { isDark } = useTheme();
+  const colors = settingsColors(isDark);
   const { shortcutSettings, toggleEnabled, updateShortcut } = useShortcutSettings();
   const [recordingType, setRecordingType] = useState<ShortcutKey | null>(null);
   const [recordedShortcut, setRecordedShortcut] = useState('');
@@ -45,6 +50,12 @@ const ShortcutSettings: React.FC = () => {
     const handleKeyDown = (event: KeyboardEvent) => {
       event.preventDefault();
       event.stopPropagation();
+
+      if (event.key === 'Escape') {
+        setRecordingType(null);
+        setRecordedShortcut('');
+        return;
+      }
 
       const shortcut = normalizeShortcut(event);
       if (!shortcut) {
@@ -70,6 +81,11 @@ const ShortcutSettings: React.FC = () => {
 
   const startRecording = (type: ShortcutKey) => {
     setRecordingType(type);
+    setRecordedShortcut('');
+  };
+
+  const cancelRecording = () => {
+    setRecordingType(null);
     setRecordedShortcut('');
   };
 
@@ -122,7 +138,7 @@ const ShortcutSettings: React.FC = () => {
         <SettingsGroup title={t('Shortcut bindings')}>
           {shortcutItems.map((item) => (
             <SettingsItem key={item.key} label={item.label} description={item.description}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
                 <Input
                   value={
                     recordingType === item.key && recordedShortcut
@@ -131,7 +147,7 @@ const ShortcutSettings: React.FC = () => {
                   }
                   placeholder={t('Click set shortcut, then press a key combination')}
                   readOnly
-                  style={{ width: 220 }}
+                  style={{ width: 240, maxWidth: '100%' }}
                 />
                 <Button
                   onClick={() =>
@@ -141,6 +157,9 @@ const ShortcutSettings: React.FC = () => {
                 >
                   {recordingType === item.key ? t('Save shortcut') : t('Set shortcut')}
                 </Button>
+                {recordingType === item.key && (
+                  <Button onClick={cancelRecording}>{t('Cancel recording')}</Button>
+                )}
                 {shortcutSettings[item.key] && (
                   <Button onClick={() => void clearShortcut(item.key)} danger>
                     {t('Clear')}
@@ -154,15 +173,33 @@ const ShortcutSettings: React.FC = () => {
             <div
               style={{
                 padding: 16,
-                background: '#f5f5f5',
-                borderRadius: 6,
+                background: colors.subtle,
+                border: `1px solid ${colors.border}`,
+                borderRadius: settingsDesign.radius.panel,
                 marginTop: 16,
-                textAlign: 'center'
+                textAlign: 'center',
+                color: colors.text,
               }}
             >
-              <Title level={5}>{t('Recording shortcut')}</Title>
-              <Paragraph>{t('Press the key combination you want to assign')}</Paragraph>
-              {recordedShortcut && <Text strong>{`${t('Current')}: ${recordedShortcut}`}</Text>}
+              <div
+                style={{
+                  fontSize: settingsDesign.font.label,
+                  lineHeight: settingsDesign.lineHeight.label,
+                  fontWeight: 600,
+                  marginBottom: 6,
+                  color: 'inherit',
+                }}
+              >
+                {t('Recording shortcut')}
+              </div>
+              <Paragraph style={{ marginBottom: recordedShortcut ? 8 : 0, color: colors.secondary, fontSize: settingsDesign.font.description }}>
+                {t('Press the key combination you want to assign')} {t('Press Esc to cancel recording')}
+              </Paragraph>
+              {recordedShortcut && (
+                <Text strong style={{ color: 'inherit' }}>
+                  {`${t('Current')}: ${recordedShortcut}`}
+                </Text>
+              )}
             </div>
           )}
         </SettingsGroup>

@@ -1,16 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
+  App,
   Button,
   Card,
   Empty,
   Input,
   List,
-  Modal,
   Popconfirm,
   Space,
   Switch,
-  Tooltip,
-  message
+  Tooltip
 } from 'antd';
 import { useTranslation } from 'react-i18next';
 
@@ -18,21 +17,138 @@ import Icon from '~lib/components/Icon';
 import type { FavoriteWord } from '~lib/constants/types';
 import { useFavoritesData, useFavoritesSettings } from '~lib/settings/settings';
 import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '../../styles/design';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
 
 const { Search } = Input;
+const FAVORITE_CSV_HEADERS = ['originalText', 'translatedText', 'timestamp'];
+
+const escapeCsvValue = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+
+const serializeFavoritesCsv = (favorites: FavoriteWord[]) => {
+  const rows = [
+    FAVORITE_CSV_HEADERS,
+    ...favorites.map((favorite) => [
+      favorite.originalText,
+      favorite.translatedText,
+      favorite.timestamp,
+    ]),
+  ];
+
+  return `\uFEFF${rows.map((row) => row.map(escapeCsvValue).join(',')).join('\r\n')}`;
+};
+
+const parseCsvRows = (content: string) => {
+  const text = content.replace(/^\uFEFF/, '');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let value = '';
+  let insideQuotes = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+
+    if (insideQuotes) {
+      if (character === '"' && text[index + 1] === '"') {
+        value += '"';
+        index += 1;
+      } else if (character === '"') {
+        insideQuotes = false;
+      } else {
+        value += character;
+      }
+      continue;
+    }
+
+    if (character === '"' && value.length === 0) {
+      insideQuotes = true;
+    } else if (character === ',') {
+      row.push(value);
+      value = '';
+    } else if (character === '\r' || character === '\n') {
+      row.push(value);
+      if (row.some((cell) => cell.trim())) {
+        rows.push(row);
+      }
+      row = [];
+      value = '';
+      if (character === '\r' && text[index + 1] === '\n') {
+        index += 1;
+      }
+    } else {
+      value += character;
+    }
+  }
+
+  if (insideQuotes) {
+    throw new Error('Unclosed CSV quote');
+  }
+
+  row.push(value);
+  if (row.some((cell) => cell.trim())) {
+    rows.push(row);
+  }
+
+  return rows;
+};
+
+const parseFavoritesCsv = (content: string): FavoriteWord[] => {
+  const rows = parseCsvRows(content);
+  if (rows.length < 2) {
+    throw new Error('CSV has no favorite rows');
+  }
+
+  const headers = rows[0].map((header) => header.trim().toLowerCase().replace(/[\s_-]/g, ''));
+  const originalIndex = headers.findIndex((header) =>
+    ['originaltext', 'original', 'word', 'source', 'sourcetext', '原文', '原词', '原文内容', '单词'].includes(header)
+  );
+  const translatedIndex = headers.findIndex((header) =>
+    ['translatedtext', 'translation', 'translated', 'meaning', 'targettext', '译文', '翻译', '释义'].includes(header)
+  );
+  const timestampIndex = headers.findIndex((header) =>
+    ['timestamp', 'createdat', 'date', '收藏时间', '时间'].includes(header)
+  );
+
+  if (originalIndex < 0 || translatedIndex < 0) {
+    throw new Error('CSV is missing favorite text columns');
+  }
+
+  return rows.slice(1).flatMap((row, index) => {
+    const originalText = row[originalIndex]?.trim() || '';
+    const translatedText = row[translatedIndex]?.trim() || '';
+    if (!originalText || !translatedText) {
+      return [];
+    }
+
+    const timestampValue = timestampIndex >= 0 ? row[timestampIndex]?.trim() : '';
+    const numericTimestamp = timestampValue ? Number(timestampValue) : Number.NaN;
+    const parsedTimestamp = timestampValue ? Date.parse(timestampValue) : Number.NaN;
+
+    return [{
+      id: `fav_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 9)}`,
+      originalText,
+      translatedText,
+      timestamp: Number.isFinite(numericTimestamp)
+        ? numericTimestamp
+        : Number.isFinite(parsedTimestamp)
+          ? parsedTimestamp
+          : Date.now(),
+    }];
+  });
+};
 
 const FavoritesSettings: React.FC = () => {
   const { t } = useTranslation();
+  const { message } = App.useApp();
   const { isDark } = useTheme();
+  const colors = settingsColors(isDark);
   const { favoritesSettings, toggleEnabled } = useFavoritesSettings();
   const { favorites, deleteFavorite, clearFavorites, replaceFavorites } = useFavoritesData();
+  const importFileRef = useRef<HTMLInputElement>(null);
 
   const [searchText, setSearchText] = useState('');
-  const [importModalVisible, setImportModalVisible] = useState(false);
-  const [importText, setImportText] = useState('');
 
   const filteredFavorites = useMemo(() => {
     const keyword = searchText.trim().toLowerCase();
@@ -76,43 +192,49 @@ const FavoritesSettings: React.FC = () => {
   };
 
   const handleExport = () => {
-    const data = JSON.stringify(favorites, null, 2);
-    const blob = new Blob([data], { type: 'application/json' });
+    const data = serializeFavoritesCsv(favorites);
+    const blob = new Blob([data], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `favorites_${new Date().toISOString().split('T')[0]}.json`;
+    anchor.download = `favorites_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(anchor);
     anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     message.success(t('Favorites exported'));
   };
 
-  const handleImport = async () => {
-    try {
-      const importedData = JSON.parse(importText);
+  const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
 
-      if (!Array.isArray(importedData)) {
-        message.error(t('Invalid import format'));
+    let importedData: FavoriteWord[];
+    try {
+      importedData = parseFavoritesCsv(await file.text());
+    } catch (error) {
+      console.error('Invalid favorites CSV:', error);
+      message.error(t('Invalid CSV format'));
+      return;
+    }
+
+    if (importedData.length === 0) {
+      message.error(t('Invalid CSV format'));
+      return;
+    }
+
+    try {
+      const success = await replaceFavorites([...favorites, ...importedData]);
+      if (!success) {
+        message.error(t('Failed to import favorites'));
         return;
       }
 
-      const validData: FavoriteWord[] = importedData
-        .filter((item) => {
-          const originalText = item.originalText || item.word;
-          const translatedText = item.translatedText || item.translation;
-          return originalText && translatedText;
-        })
-        .map((item) => ({
-          id: item.id || `fav_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`,
-          originalText: item.originalText || item.word,
-          translatedText: item.translatedText || item.translation,
-          timestamp: item.timestamp || Date.now()
-        }));
-
-      await replaceFavorites([...favorites, ...validData]);
-      setImportModalVisible(false);
-      setImportText('');
-      message.success(t('Imported {{count}} favorites', { count: validData.length }));
+      message.success(t('Imported {{count}} favorites', { count: importedData.length }));
     } catch (error) {
       console.error('Failed to import favorites:', error);
       message.error(t('Failed to import favorites'));
@@ -122,7 +244,10 @@ const FavoritesSettings: React.FC = () => {
   const formatTimestamp = (timestamp: number) => new Date(timestamp).toLocaleString();
 
   return (
-    <SettingsPageContainer title={t('Favorites')}>
+    <SettingsPageContainer
+      title={t('Favorites')}
+      description={t('Manage, search, and export your saved words and phrases')}
+    >
       <SettingsGroup title={t('Basic settings')} first>
         <SettingsItem
           label={t('Enable favorites')}
@@ -140,11 +265,18 @@ const FavoritesSettings: React.FC = () => {
                 placeholder={t('Search original or translated text')}
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
-                style={{ width: 300 }}
+                style={{ width: 320, maxWidth: '100%' }}
                 allowClear
               />
 
-              <Space>
+              <Space wrap>
+                <input
+                  ref={importFileRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={(event) => void handleImportFile(event)}
+                  style={{ display: 'none' }}
+                />
                 <Button
                   icon={<Icon name="export" size={16} />}
                   onClick={handleExport}
@@ -154,7 +286,7 @@ const FavoritesSettings: React.FC = () => {
                 </Button>
                 <Button
                   icon={<Icon name="import" size={16} />}
-                  onClick={() => setImportModalVisible(true)}
+                  onClick={() => importFileRef.current?.click()}
                 >
                   {t('Import favorites')}
                 </Button>
@@ -206,26 +338,38 @@ const FavoritesSettings: React.FC = () => {
                             <Button
                               type="text"
                               size="small"
+                              danger
                               icon={<Icon name="delete" size={16} />}
-                              style={{ color: '#ff4d4f' }}
                             />
                           </Popconfirm>
                         </Tooltip>
                       ]}
                       style={{
-                        background: isDark ? '#1f1f1f' : '#ffffff',
-                        border: `1px solid ${isDark ? '#424242' : '#e8e8e8'}`
+                        background: colors.subtle,
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: settingsDesign.radius.panel,
                       }}
                     >
                       <div style={{ marginBottom: 8 }}>
-                        <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 4 }}>
+                        <div
+                          style={{
+                            fontSize: settingsDesign.font.label,
+                            lineHeight: settingsDesign.lineHeight.label,
+                            fontWeight: 600,
+                            color: colors.text,
+                            marginBottom: 4,
+                            wordBreak: 'break-word',
+                          }}
+                        >
                           {item.originalText}
                         </div>
                         <div
                           style={{
-                            color: isDark ? '#a6a6a6' : '#666666',
-                            fontSize: 14,
-                            marginBottom: 8
+                            color: colors.secondary,
+                            fontSize: settingsDesign.font.description,
+                            lineHeight: settingsDesign.lineHeight.description,
+                            marginBottom: 8,
+                            wordBreak: 'break-word',
                           }}
                         >
                           {item.translatedText}
@@ -234,8 +378,9 @@ const FavoritesSettings: React.FC = () => {
 
                       <div
                         style={{
-                          fontSize: 12,
-                          color: isDark ? '#737373' : '#bfbfbf'
+                          fontSize: settingsDesign.font.hint,
+                          lineHeight: settingsDesign.lineHeight.hint,
+                          color: colors.secondary,
                         }}
                       >
                         {formatTimestamp(item.timestamp)}
@@ -247,27 +392,6 @@ const FavoritesSettings: React.FC = () => {
             )}
           </SettingsItem>
 
-          <Modal
-            title={t('Import favorites')}
-            open={importModalVisible}
-            onOk={handleImport}
-            onCancel={() => setImportModalVisible(false)}
-            okText={t('Import')}
-            cancelText={t('Cancel')}
-            width={600}
-          >
-            <div style={{ marginBottom: 16 }}>
-              <div style={{ marginBottom: 8 }}>
-                {t('Paste exported favorites JSON here:')}
-              </div>
-              <Input.TextArea
-                value={importText}
-                onChange={(event) => setImportText(event.target.value)}
-                placeholder={t('Paste JSON data...')}
-                rows={10}
-              />
-            </div>
-          </Modal>
         </SettingsGroup>
       )}
     </SettingsPageContainer>

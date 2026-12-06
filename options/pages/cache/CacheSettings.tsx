@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { App, Button, InputNumber, Modal, Switch } from 'antd';
+import React, { useEffect, useRef, useState } from 'react';
+import { App, Button, InputNumber, Switch } from 'antd';
 import { sendToBackground } from '@plasmohq/messaging';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '~lib/components/Icon';
 import { useCacheSettings, useTranslationCacheData } from '~lib/settings/settings';
+import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '../../styles/design';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
@@ -33,7 +35,9 @@ const normalizeNumber = (value: number) => (Number.isFinite(value) && value >= 0
 
 const CacheSettings: React.FC = () => {
   const { t } = useTranslation();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
+  const { isDark } = useTheme();
+  const colors = settingsColors(isDark);
   const { cacheSettings, updateCache, toggleEnabled } = useCacheSettings();
   const { getCacheStats, clearCache } = useTranslationCacheData();
 
@@ -43,6 +47,7 @@ const CacheSettings: React.FC = () => {
     maxAge: cacheSettings.maxAge,
     maxSize: cacheSettings.maxSize
   });
+  const saveTimerRef = useRef<number | null>(null);
 
   const syncPendingConfig = () => {
     setPendingConfig({
@@ -75,8 +80,43 @@ const CacheSettings: React.FC = () => {
     syncPendingConfig();
   }, [cacheSettings.maxAge, cacheSettings.maxSize]);
 
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
+
+  const persistCacheConfig = async (nextConfig: { maxAge: number; maxSize: number }) => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+
+    await updateCache(nextConfig);
+    await sendToBackground({
+      name: 'handle' as never,
+      body: { service: 'cache', action: 'reschedule' }
+    });
+    await loadStats();
+    message.success({
+      key: 'cache-settings-saved',
+      content: t('Cache settings saved')
+    });
+  };
+
+  const schedulePersistConfig = (nextConfig: { maxAge: number; maxSize: number }) => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(() => {
+      void persistCacheConfig(nextConfig);
+    }, 350);
+  };
+
   const handleClearCache = async () => {
-    Modal.confirm({
+    modal.confirm({
       title: t('Confirm clearing cache'),
       content: t('This will remove all translation cache entries. Continue?'),
       okText: t('Confirm'),
@@ -119,10 +159,12 @@ const CacheSettings: React.FC = () => {
     const nextDays = unit === 'days' ? value : days;
     const nextHours = unit === 'hours' ? value : hours;
 
-    setPendingConfig((current) => ({
-      ...current,
+    const nextConfig = {
+      ...pendingConfig,
       maxAge: nextMonths * MS_PER_MONTH + nextDays * MS_PER_DAY + nextHours * MS_PER_HOUR
-    }));
+    };
+    setPendingConfig(nextConfig);
+    schedulePersistConfig(nextConfig);
   };
 
   const formatSize = (bytes: number) => {
@@ -142,16 +184,6 @@ const CacheSettings: React.FC = () => {
     days > 0 ? `${days}${t('Day')}` : '',
     hours > 0 ? `${hours}${t('Hour')}` : ''
   ].filter(Boolean);
-
-  const handleSaveConfig = async () => {
-    await updateCache(pendingConfig);
-    await sendToBackground({
-      name: 'handle' as never,
-      body: { service: 'cache', action: 'reschedule' }
-    });
-    await loadStats();
-    message.success(t('Cache settings saved'));
-  };
 
   return (
     <SettingsPageContainer
@@ -174,27 +206,72 @@ const CacheSettings: React.FC = () => {
               label={t('Current cache')}
               description={t('Show current cache entries and estimated storage size')}
             >
-              <div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
-                  <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <span style={{ fontSize: 16, fontWeight: 'bold', color: '#1890ff' }}>{stats.count}</span>
-                    <span style={{ fontSize: 13, color: '#666', marginLeft: 4 }}>{t('Entries')}</span>
+              <div
+                style={{
+                  padding: '14px 16px',
+                  borderRadius: settingsDesign.radius.panel,
+                  background: colors.subtle,
+                  border: `1px solid ${colors.border}`,
+                }}
+              >
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 20 }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                    <span
+                      style={{
+                        fontSize: settingsDesign.font.sectionTitle,
+                        lineHeight: settingsDesign.lineHeight.sectionTitle,
+                        fontWeight: 600,
+                        color: 'var(--ant-color-primary)',
+                      }}
+                    >
+                      {stats.count}
+                    </span>
+                    <span style={{ fontSize: settingsDesign.font.description, color: colors.secondary }}>
+                      {t('Entries')}
+                    </span>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <span style={{ fontSize: 16, fontWeight: 'bold', color: '#52c41a' }}>{formatSize(stats.size)}</span>
-                    <span style={{ fontSize: 11, color: '#999', marginLeft: 4 }}>{t('(Estimated)')}</span>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                    <span
+                      style={{
+                        fontSize: settingsDesign.font.sectionTitle,
+                        lineHeight: settingsDesign.lineHeight.sectionTitle,
+                        fontWeight: 600,
+                        color: 'var(--ant-color-success)',
+                      }}
+                    >
+                      {formatSize(stats.size)}
+                    </span>
+                    <span style={{ fontSize: settingsDesign.font.hint, color: colors.secondary }}>
+                      {t('(Estimated)')}
+                    </span>
                   </div>
                   {stats.totalRequests > 0 && (
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                      <span style={{ fontSize: 14, fontWeight: 'bold', color: '#faad14' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                      <span
+                        style={{
+                          fontSize: settingsDesign.font.sectionTitle,
+                          lineHeight: settingsDesign.lineHeight.sectionTitle,
+                          fontWeight: 600,
+                          color: 'var(--ant-color-warning)',
+                        }}
+                      >
                         {stats.hitRate.toFixed(1)}%
                       </span>
-                      <span style={{ fontSize: 12, color: '#666', marginLeft: 4 }}>{t('Hit rate')}</span>
+                      <span style={{ fontSize: settingsDesign.font.description, color: colors.secondary }}>
+                        {t('Hit rate')}
+                      </span>
                     </div>
                   )}
                 </div>
                 {stats.totalRequests > 0 && (
-                  <div style={{ fontSize: 11, color: '#666', marginTop: 4 }}>
+                  <div
+                    style={{
+                      fontSize: settingsDesign.font.hint,
+                      lineHeight: settingsDesign.lineHeight.hint,
+                      color: colors.secondary,
+                      marginTop: 6,
+                    }}
+                  >
                     {t('Total requests: {{total}}, hits: {{hit}}', {
                       total: stats.totalRequests,
                       hit: stats.hitCount
@@ -210,7 +287,7 @@ const CacheSettings: React.FC = () => {
               label={t('Cache max age')}
               description={t('Entries older than this duration will be removed automatically')}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
                 <InputNumber
                   min={0}
                   max={24}
@@ -236,7 +313,14 @@ const CacheSettings: React.FC = () => {
                   style={{ width: 120 }}
                 />
               </div>
-              <div style={{ fontSize: 12, color: '#666', marginTop: 4 }}>
+              <div
+                style={{
+                  fontSize: settingsDesign.font.hint,
+                  lineHeight: settingsDesign.lineHeight.hint,
+                  color: colors.secondary,
+                  marginTop: 6,
+                }}
+              >
                 {`${t('Total')}: ${totalAgeParts.join(' ') || `0 ${t('Hour')}`}`}
               </div>
             </SettingsItem>
@@ -251,15 +335,30 @@ const CacheSettings: React.FC = () => {
                 value={pendingConfig.maxSize}
                 onChange={(value) => {
                   if (typeof value === 'number') {
-                    setPendingConfig((current) => ({ ...current, maxSize: value }));
+                    const nextConfig = { ...pendingConfig, maxSize: value };
+                    setPendingConfig(nextConfig);
+                    if (value >= 100 && value <= 10000) {
+                      schedulePersistConfig(nextConfig);
+                    }
+                  }
+                }}
+                onBlur={() => {
+                  if (pendingConfig.maxSize >= 100 && pendingConfig.maxSize <= 10000) {
+                    if (
+                      saveTimerRef.current !== null ||
+                      pendingConfig.maxSize !== cacheSettings.maxSize
+                    ) {
+                      void persistCacheConfig(pendingConfig);
+                    }
+                  }
+                }}
+                onPressEnter={() => {
+                  if (pendingConfig.maxSize >= 100 && pendingConfig.maxSize <= 10000) {
+                    void persistCacheConfig(pendingConfig);
                   }
                 }}
                 style={{ width: 120 }}
               />
-            </SettingsItem>
-
-            <SettingsItem label={t('Save configuration')}>
-              <Button onClick={handleSaveConfig}>{t('Save')}</Button>
             </SettingsItem>
           </SettingsGroup>
 

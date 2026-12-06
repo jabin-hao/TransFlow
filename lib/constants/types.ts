@@ -47,7 +47,9 @@ export type CustomEngineProvider =
   | 'qwen'
   | 'mistral'
   | 'xai'
-  | 'ollama';
+  | 'ollama'
+  | 'zhipu'
+  | 'doubao';
 
 // ================================
 // 语言相关接口

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button, Divider, message, Select, Space, Switch, Tooltip, Typography } from 'antd';
+import { App, Button, Divider, Select, Space, Switch, Tooltip, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import EngineOptionLabel from '~lib/components/EngineOptionLabel';
@@ -8,7 +8,7 @@ import ProviderBrandIcon from '~lib/components/ProviderBrandIcon';
 import SelectOptionLabel from '~lib/components/SelectOptionLabel';
 import { getProviderOption } from '~lib/constants/customEngines';
 import { TRANSLATE_ENGINES } from '~lib/constants/engines';
-import { getLocalizedLangLabel, LANGUAGES } from '~lib/constants/languages';
+import { getLocalizedLangLabel, LANGUAGES, mapUiLangToI18nKey } from '~lib/constants/languages';
 import type { DomainSetting, TranslateEngineType } from '~lib/constants/types';
 import {
   useCacheSettings,
@@ -17,9 +17,11 @@ import {
   useLanguageSettings,
   usePageTranslateSettings,
   useSpeechSettings,
-  useTextTranslateSettings
+  useTextTranslateSettings,
+  useThemeSettings
 } from '~lib/settings/settings';
 import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '~options/styles/design';
 
 const { Text, Title } = Typography;
 
@@ -87,7 +89,12 @@ const isAlwaysTranslatedSite = (domainSettings: DomainSetting[], siteKey: string
 
 const PopupInner: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { message } = App.useApp();
+  const { themeSettings, setUiLanguage } = useThemeSettings();
   const { themeMode, setThemeMode, isDark } = useTheme();
+  const colors = settingsColors(isDark);
+  const currentUiLang =
+    themeSettings.uiLanguage || (i18n.language.toLowerCase().startsWith('en') ? 'en' : 'zh-CN');
   const themeTextMap = {
     auto: t('Auto'),
     light: t('Light'),
@@ -227,6 +234,16 @@ const PopupInner: React.FC = () => {
     setThemeMode(next);
   };
 
+  const handleLanguageSwitch = async () => {
+    const nextUiLang = mapUiLangToI18nKey(currentUiLang) === 'en' ? 'zh-CN' : 'en';
+    await setUiLanguage(nextUiLang);
+    const nextI18nKey = mapUiLangToI18nKey(nextUiLang);
+    if (i18n.language !== nextI18nKey) {
+      await i18n.changeLanguage(nextI18nKey);
+    }
+    message.success(i18n.t('Interface language saved'));
+  };
+
   const handleSiteAutoTranslateChange = async (checked: boolean) => {
     await updatePageTranslateSettings({ autoTranslate: checked });
     message.success(checked ? t('Site auto-translate enabled') : t('Site auto-translate disabled'));
@@ -299,7 +316,7 @@ const PopupInner: React.FC = () => {
         minWidth: 380,
         minHeight: 'auto',
         boxSizing: 'border-box',
-        background: isDark ? '#1f1f1f' : '#ffffff',
+        background: colors.surface,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column'
@@ -309,14 +326,14 @@ const PopupInner: React.FC = () => {
         style={{
           padding: '8px 16px 4px',
           borderBottom: 'none',
-          background: isDark ? '#1f1f1f' : '#ffffff',
+          background: colors.surface,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexShrink: 0
         }}
       >
-        <Title level={5} style={{ margin: 0, fontWeight: 600, color: isDark ? '#ffffff' : '#000000' }}>
+        <Title level={5} style={{ margin: 0, fontWeight: 600, color: colors.text }}>
           {t('Quick settings')}
         </Title>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -332,6 +349,19 @@ const PopupInner: React.FC = () => {
               onClick={() => {
                 chrome.runtime.openOptionsPage();
               }}
+              style={{ border: 'none' }}
+            />
+          </Tooltip>
+          <Tooltip
+            title={`${t('Interface language')}: ${getLocalizedLangLabel(currentUiLang, i18n.language)}`}
+            placement="bottom"
+            getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
+          >
+            <Button
+              type="text"
+              shape="circle"
+              icon={<Icon name="language" size={16} />}
+              onClick={() => void handleLanguageSwitch()}
               style={{ border: 'none' }}
             />
           </Tooltip>
@@ -354,7 +384,7 @@ const PopupInner: React.FC = () => {
       <div
         style={{
           padding: '0 16px 8px',
-          background: isDark ? '#1f1f1f' : '#ffffff',
+          background: colors.surface,
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
@@ -382,7 +412,7 @@ const PopupInner: React.FC = () => {
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                       <ProviderBrandIcon provider={entry.provider} size={16} />
                       <span>{entry.label}</span>
-                      <span style={{ color: '#999999', fontSize: 12 }}>
+                      <span style={{ color: colors.secondary, fontSize: settingsDesign.font.hint }}>
                         {getProviderOption(entry.provider).label}
                       </span>
                     </span>
@@ -404,7 +434,7 @@ const PopupInner: React.FC = () => {
             </Text>
             <Space direction="vertical" size={6} style={{ width: '100%' }}>
               <div>
-                <Text type="secondary" style={{ fontSize: '12px', marginBottom: 3, display: 'block' }}>
+                <Text type="secondary" style={{ fontSize: settingsDesign.font.hint, marginBottom: 4, display: 'block', color: colors.secondary }}>
                   {t('Page translation')}
                 </Text>
                 <Select
@@ -423,7 +453,7 @@ const PopupInner: React.FC = () => {
                 </Select>
               </div>
               <div>
-                <Text type="secondary" style={{ fontSize: '13px', marginBottom: 4, display: 'block' }}>
+                <Text type="secondary" style={{ fontSize: settingsDesign.font.hint, marginBottom: 4, display: 'block', color: colors.secondary }}>
                   {t('Text translation')}
                 </Text>
                 <Select
@@ -442,7 +472,7 @@ const PopupInner: React.FC = () => {
                 </Select>
               </div>
               <div>
-                <Text type="secondary" style={{ fontSize: '13px', marginBottom: 4, display: 'block' }}>
+                <Text type="secondary" style={{ fontSize: settingsDesign.font.hint, marginBottom: 4, display: 'block', color: colors.secondary }}>
                   {t('Input translation')}
                 </Text>
                 <Select

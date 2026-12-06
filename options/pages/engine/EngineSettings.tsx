@@ -1,14 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Alert,
+  App,
+  AutoComplete,
   Button,
   Card,
   Collapse,
-  ConfigProvider,
   Divider,
   Form,
   Input,
-  message,
   Modal,
   Segmented,
   Select,
@@ -21,30 +20,20 @@ import { useTranslation } from 'react-i18next';
 import BrandBadgeIcon from '~lib/components/BrandBadgeIcon';
 import EngineOptionLabel from '~lib/components/EngineOptionLabel';
 import ProviderBrandIcon from '~lib/components/ProviderBrandIcon';
-import { customTranslate } from '~background/translate/custom';
+import { customTranslate, listLlmModels } from '~background/translate/custom';
 import { getLocalizedLangLabel, LANGUAGES } from '~lib/constants/languages';
 import { CUSTOM_ENGINE_PROVIDER_OPTIONS, DEFAULT_CUSTOM_API_HEADERS, DEFAULT_LLM_PROMPT, getProviderOption, LLM_ENGINE_TEMPLATES } from '~lib/constants/customEngines';
 import { TRANSLATE_ENGINES, TTS_ENGINES } from '~lib/constants/engines';
 import type { CustomEngine, CustomEngineProvider, TTSEngineType } from '~lib/constants/types';
 import { useEngineSettings, useLanguageSettings, useSpeechSettings } from '~lib/settings/settings';
 import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '../../styles/design';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
 
 type EngineFormValues = Omit<CustomEngine, 'id' | 'enabled' | 'headers'> & {
   headers: string;
-};
-
-const protocolCodeBlockStyle: React.CSSProperties = {
-  margin: 0,
-  padding: '12px 14px',
-  borderRadius: 10,
-  fontSize: 12,
-  lineHeight: 1.55,
-  overflowX: 'auto',
-  whiteSpace: 'pre-wrap',
-  wordBreak: 'break-word',
 };
 
 const normalizeCustomEngine = (engine: CustomEngine): CustomEngine => ({
@@ -84,7 +73,9 @@ const renderProviderLabel = (provider: CustomEngineProvider) => {
 
 const EngineSettings: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { message } = App.useApp();
   const { isDark } = useTheme();
+  const colors = settingsColors(isDark);
   const {
     engineSettings,
     setDefaultEngine,
@@ -99,6 +90,10 @@ const EngineSettings: React.FC = () => {
   const [engineModalVisible, setEngineModalVisible] = useState(false);
   const [editingEngine, setEditingEngine] = useState<CustomEngine | null>(null);
   const [testingEngine, setTestingEngine] = useState(false);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [availableModels, setAvailableModels] = useState<
+    Awaited<ReturnType<typeof listLlmModels>>
+  >([]);
   const [testText, setTestText] = useState('Hello world');
   const [testResult, setTestResult] = useState('');
   const [testTargetLang, setTestTargetLang] = useState(languageSettings.textTarget || 'zh-CN');
@@ -128,6 +123,8 @@ const EngineSettings: React.FC = () => {
     setEngineModalVisible(false);
     setEditingEngine(null);
     setTestingEngine(false);
+    setLoadingModels(false);
+    setAvailableModels([]);
     setTestResult('');
     setTestText('Hello world');
     setTestTargetLang(languageSettings.textTarget || 'zh-CN');
@@ -136,6 +133,7 @@ const EngineSettings: React.FC = () => {
 
   const openCreateModal = (template?: (typeof LLM_ENGINE_TEMPLATES)[number]) => {
     setEditingEngine(null);
+    setAvailableModels([]);
     form.setFieldsValue(
       template
         ? {
@@ -165,6 +163,7 @@ const EngineSettings: React.FC = () => {
   const openEditModal = (customEngine: CustomEngine) => {
     const normalized = normalizeCustomEngine(customEngine);
     setEditingEngine(normalized);
+    setAvailableModels([]);
     form.setFieldsValue({
       ...normalized,
       headers: JSON.stringify(normalized.headers || {}, null, 2),
@@ -173,6 +172,7 @@ const EngineSettings: React.FC = () => {
   };
 
   const handleTypeChange = (nextType: 'api' | 'llm') => {
+    setAvailableModels([]);
     if (nextType === 'api') {
       form.setFieldsValue({
         type: 'api',
@@ -195,6 +195,7 @@ const EngineSettings: React.FC = () => {
   };
 
   const handleProviderChange = (provider: CustomEngineProvider) => {
+    setAvailableModels([]);
     const template = LLM_ENGINE_TEMPLATES.find((item) => item.provider === provider);
     if (!template) {
       return;
@@ -207,6 +208,58 @@ const EngineSettings: React.FC = () => {
       prompt: form.getFieldValue('prompt') || template.prompt,
       headers: JSON.stringify(template.headers, null, 2),
     });
+  };
+
+  const handleRefreshModels = async () => {
+    const values = form.getFieldsValue(true);
+    if (values.type !== 'llm') {
+      return;
+    }
+
+    if (!values.apiUrl?.trim()) {
+      message.error(t('Please enter an API URL'));
+      return;
+    }
+
+    let headers: Record<string, string>;
+    try {
+      headers = parseHeadersInput(values.headers);
+    } catch {
+      message.error(t('Please provide valid JSON headers'));
+      return;
+    }
+
+    setLoadingModels(true);
+    try {
+      const models = await listLlmModels({
+        id: editingEngine?.id || 'model-discovery',
+        name: values.name?.trim() || 'Model discovery',
+        type: 'llm',
+        provider: values.provider,
+        apiUrl: values.apiUrl.trim(),
+        apiKey: values.apiKey?.trim() || '',
+        model: typeof values.model === 'string' ? values.model.trim() : '',
+        prompt: values.prompt?.trim() || DEFAULT_LLM_PROMPT,
+        headers,
+        enabled: true,
+      });
+
+      setAvailableModels(models);
+      if (models.length > 0) {
+        message.success(t('Loaded {{count}} models', { count: models.length }));
+      } else {
+        message.info(t('No models returned'));
+      }
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : '';
+      message.error(
+        detail
+          ? t('Failed to load models: {{error}}', { error: detail })
+          : t('Failed to load models')
+      );
+    } finally {
+      setLoadingModels(false);
+    }
   };
 
   const handleSaveEngine = async () => {
@@ -294,7 +347,7 @@ const EngineSettings: React.FC = () => {
           <Select
             value={engine}
             onChange={(value) => void setDefaultEngine(value)}
-            style={{ width: 280 }}
+            style={{ width: 280, maxWidth: '100%' }}
             options={translateEngineOptions.map((option) => ({
               value: option.value,
               label:
@@ -325,7 +378,8 @@ const EngineSettings: React.FC = () => {
               <div
                 style={{
                   textAlign: 'center',
-                  color: isDark ? '#a6a6a6' : '#999999',
+                  color: colors.secondary,
+                  fontSize: settingsDesign.font.description,
                   padding: '20px 0',
                 }}
               >
@@ -337,27 +391,31 @@ const EngineSettings: React.FC = () => {
                   key={customEngine.id}
                   size="small"
                   style={{
-                    background: isDark ? '#1f1f1f' : '#ffffff',
-                    border: `1px solid ${isDark ? '#424242' : '#e8e8e8'}`,
+                    background: colors.subtle,
+                    border: `1px solid ${colors.border}`,
+                    borderRadius: settingsDesign.radius.panel,
                   }}
                 >
                   <div
                     style={{
                       display: 'flex',
+                      flexWrap: 'wrap',
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       gap: 16,
                     }}
                   >
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ flex: 1, minWidth: 200 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <ProviderBrandIcon provider={customEngine.provider} size={18} />
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontWeight: 500 }}>{customEngine.name}</div>
+                          <div style={{ fontWeight: 600, fontSize: settingsDesign.font.label, color: colors.text }}>
+                            {customEngine.name}
+                          </div>
                           <div
                             style={{
-                              fontSize: 12,
-                              color: isDark ? '#a6a6a6' : '#999999',
+                              fontSize: settingsDesign.font.hint,
+                              color: colors.secondary,
                               display: 'flex',
                               gap: 8,
                               flexWrap: 'wrap',
@@ -410,36 +468,6 @@ const EngineSettings: React.FC = () => {
             <Divider style={{ margin: '8px 0' }}>{t('Quick add templates')}</Divider>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <Button
-                type="primary"
-                size="small"
-                onClick={() => openCreateModal()}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              >
-                {t('Add custom engine')}
-              </Button>
-            </div>
-
-            <div
-              style={{
-                padding: '8px 12px',
-                borderRadius: 10,
-                border: `1px solid ${isDark ? '#303030' : '#e8e8e8'}`,
-                background: isDark ? '#141414' : '#fafafa',
-                color: isDark ? '#d9d9d9' : '#1f1f1f',
-              }}
-            >
-              <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 2 }}>
-                {t('Custom API protocol')}
-              </div>
-              <div style={{ fontSize: 12, lineHeight: 1.45, color: isDark ? '#a6a6a6' : '#595959' }}>
-                {t(
-                  'The custom API will receive a POST JSON body with text, sourceLang, targetLang, from, and to. Return a JSON object with translation or translatedText.',
-                )}
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {LLM_ENGINE_TEMPLATES.map((template) => (
                 <Button
                   key={template.name}
@@ -453,21 +481,50 @@ const EngineSettings: React.FC = () => {
               ))}
             </div>
 
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <Button
+                type="primary"
+                onClick={() => openCreateModal()}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              >
+                {t('Add custom engine')}
+              </Button>
+            </div>
+
             <div
               style={{
-                padding: '8px 12px',
-                borderRadius: 10,
-                border: `1px solid ${isDark ? '#303030' : '#d6e4ff'}`,
-                background: isDark ? '#111b26' : '#f7fbff',
-                color: isDark ? '#d6e4ff' : '#1f1f1f',
+                padding: '10px 14px',
+                borderRadius: settingsDesign.radius.panel,
+                border: `1px solid ${colors.border}`,
+                background: colors.subtle,
+                color: colors.text,
               }}
             >
-              <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 2 }}>
+              <div style={{ fontSize: settingsDesign.font.hint, lineHeight: settingsDesign.lineHeight.hint, fontWeight: 600, marginBottom: 4 }}>
+                {t('Custom API protocol')}
+              </div>
+              <div style={{ fontSize: settingsDesign.font.hint, lineHeight: settingsDesign.lineHeight.hint, color: colors.secondary }}>
+                {t(
+                  'The custom API will receive a POST JSON body with text, sourceLang, targetLang, from, and to. Return a JSON object with translation or translatedText.',
+                )}
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '10px 14px',
+                borderRadius: settingsDesign.radius.panel,
+                border: `1px solid ${isDark ? '#1d39c4' : '#adc6ff'}`,
+                background: isDark ? '#111d2c' : '#f0f5ff',
+                color: colors.text,
+              }}
+            >
+              <div style={{ fontSize: settingsDesign.font.hint, lineHeight: settingsDesign.lineHeight.hint, fontWeight: 600, marginBottom: 4 }}>
                 {t('Built-in LLM adapters')}
               </div>
-              <div style={{ fontSize: 12, lineHeight: 1.45, color: isDark ? '#adc6ff' : '#595959' }}>
+              <div style={{ fontSize: settingsDesign.font.hint, lineHeight: settingsDesign.lineHeight.hint, color: colors.secondary }}>
                 {t(
-                  'OpenAI-compatible providers use chat completions, Anthropic uses the messages API, Gemini uses generateContent, and Ollama uses the chat API.',
+                  'OpenAI uses the Responses API; compatible providers including Zhipu and Doubao use Chat Completions; Anthropic uses Messages; Gemini uses generateContent; Ollama uses the chat API.',
                 )}
               </div>
             </div>
@@ -480,36 +537,22 @@ const EngineSettings: React.FC = () => {
           label={t('Speech synthesis engine')}
           description={t('Choose the engine used for reading text aloud')}
         >
-          <ConfigProvider
-            theme={{
-              components: {
-                Segmented: {
-                  itemColor: isDark ? '#fff' : undefined,
-                  itemHoverColor: isDark ? '#fff' : undefined,
-                  itemSelectedColor: isDark ? '#fff' : undefined,
-                },
-              },
+          <Segmented
+            value={speechSettings.engine || 'google'}
+            onChange={async (value) => {
+              await setSpeechEngine(value as TTSEngineType);
+              message.success(t('Speech engine updated'));
             }}
-          >
-            <Segmented
-              value={speechSettings.engine || 'google'}
-              onChange={async (value) => {
-                await setSpeechEngine(value as TTSEngineType);
-                message.success(t('Speech engine updated'));
-              }}
-              options={TTS_ENGINES.map((engineOption) => ({
-                label: (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    {(engineOption.value === 'google' || engineOption.value === 'edge') && (
-                      <BrandBadgeIcon brand={engineOption.value} size={15} />
-                    )}
-                    <span>{engineOption.label}</span>
-                  </span>
-                ),
-                value: engineOption.value,
-              }))}
-            />
-          </ConfigProvider>
+            options={TTS_ENGINES.map((engineOption) => ({
+              label: (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <BrandBadgeIcon brand={engineOption.value} size={15} />
+                  <span>{engineOption.label}</span>
+                </span>
+              ),
+              value: engineOption.value,
+            }))}
+          />
         </SettingsItem>
       </SettingsGroup>
 
@@ -527,7 +570,16 @@ const EngineSettings: React.FC = () => {
           </Button>,
         ]}
       >
-        <Form form={form} layout="vertical" initialValues={{ type: 'api', provider: 'custom-api' }}>
+        <Form
+          form={form}
+          layout="vertical"
+          initialValues={{ type: 'api', provider: 'custom-api' }}
+          onValuesChange={(changedValues) => {
+            if ('apiUrl' in changedValues || 'apiKey' in changedValues) {
+              setAvailableModels([]);
+            }
+          }}
+        >
           <Form.Item
             name="name"
             label={t('Engine name')}
@@ -591,11 +643,30 @@ const EngineSettings: React.FC = () => {
               getFieldValue('type') === 'llm' ? (
                 <>
                   <Form.Item
-                    name="model"
                     label={t('Model name')}
-                    rules={[{ required: true, message: t('Please enter a model name') }]}
+                    required
+                    extra={t('Refresh the list for models available to your key, or enter a model ID manually.')}
                   >
-                    <Input placeholder="gpt-4o-mini" />
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                      <Form.Item
+                        name="model"
+                        noStyle
+                        rules={[{ required: true, message: t('Please enter a model name') }]}
+                      >
+                        <AutoComplete
+                          style={{ flex: 1, minWidth: 220 }}
+                          options={availableModels.map(({ id, label }) => ({ value: id, label }))}
+                          optionFilterProp="label"
+                          placeholder={t('Enter or refresh model ID')}
+                        />
+                      </Form.Item>
+                      <Button
+                        onClick={() => void handleRefreshModels()}
+                        loading={loadingModels}
+                      >
+                        {t('Refresh models')}
+                      </Button>
+                    </div>
                   </Form.Item>
 
                   <Form.Item
@@ -670,15 +741,15 @@ const EngineSettings: React.FC = () => {
                         style={{
                           marginBottom: 8,
                           padding: '12px 14px',
-                          borderRadius: 12,
+                          borderRadius: settingsDesign.radius.panel,
                           border: `1px solid ${isDark ? '#274916' : '#b7eb8f'}`,
                           background: isDark ? '#162312' : '#f6ffed',
                         }}
                       >
-                        <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6, color: isDark ? '#b7eb8f' : '#389e0d' }}>
+                        <div style={{ fontSize: settingsDesign.font.hint, fontWeight: 600, marginBottom: 6, color: isDark ? '#b7eb8f' : '#389e0d' }}>
                           {t('Test result')}
                         </div>
-                        <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{testResult}</div>
+                        <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: colors.text }}>{testResult}</div>
                       </div>
                     ) : null}
                   </div>
@@ -686,63 +757,6 @@ const EngineSettings: React.FC = () => {
               },
             ]}
           />
-
-          <Form.Item dependencies={['type']} noStyle>
-            {({ getFieldValue }) =>
-              getFieldValue('type') === 'api' ? (
-                <div
-                  style={{
-                    border: `1px solid ${isDark ? '#303030' : '#e8e8e8'}`,
-                    borderRadius: 12,
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    style={{
-                      padding: '10px 14px',
-                      borderBottom: `1px solid ${isDark ? '#303030' : '#e8e8e8'}`,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {t('Request and response contract')}
-                  </div>
-                  <div style={{ padding: 14 }}>
-                    <div style={{ marginBottom: 12, fontSize: 13, color: isDark ? '#d9d9d9' : '#555' }}>
-                      {t('Custom API requests are fixed to POST JSON so the extension can validate and cache responses consistently.')}
-                    </div>
-                    <div style={{ display: 'grid', gap: 12 }}>
-                      <div>
-                        <div style={{ marginBottom: 8, fontWeight: 500 }}>{t('Request body')}</div>
-                        <pre
-                          style={{
-                            ...protocolCodeBlockStyle,
-                            background: isDark ? '#141414' : '#fafafa',
-                          }}
-                        >{`{
-  "text": "Hello world",
-  "sourceLang": "en",
-  "targetLang": "zh-CN",
-  "from": "en",
-  "to": "zh-CN"
-}`}</pre>
-                      </div>
-                      <div>
-                        <div style={{ marginBottom: 8, fontWeight: 500 }}>{t('Response body')}</div>
-                        <pre
-                          style={{
-                            ...protocolCodeBlockStyle,
-                            background: isDark ? '#141414' : '#fafafa',
-                          }}
-                        >{`{
-  "translation": "?????"
-}`}</pre>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : null
-            }
-          </Form.Item>
         </Form>
       </Modal>
     </SettingsPageContainer>

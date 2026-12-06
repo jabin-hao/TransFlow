@@ -5,7 +5,10 @@ import logoUrl from 'data-base64:~assets/logo.png';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '~lib/components/Icon';
+import { getLocalizedLangLabel, mapUiLangToI18nKey } from '~lib/constants/languages';
+import { useThemeSettings } from '~lib/settings/settings';
 import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from './styles/design';
 import About from './pages/about/About';
 import CacheSettings from './pages/cache/CacheSettings';
 import EngineSettings from './pages/engine/EngineSettings';
@@ -32,8 +35,13 @@ const themeIconMap = {
 const themeOrder = ['auto', 'light', 'dark'] as const;
 
 const OptionsInner = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { message } = App.useApp();
+  const { themeSettings, setUiLanguage } = useThemeSettings();
   const { themeMode, setThemeMode, isDark } = useTheme();
+  const colors = settingsColors(isDark);
+  const currentUiLang =
+    themeSettings.uiLanguage || (i18n.language.toLowerCase().startsWith('en') ? 'en' : 'zh-CN');
   const themeTextMap = {
     auto: t('Auto'),
     light: t('Light'),
@@ -54,6 +62,16 @@ const OptionsInner = () => {
     const index = themeOrder.indexOf(themeMode);
     const next = themeOrder[(index + 1) % themeOrder.length];
     setThemeMode(next);
+  };
+
+  const handleLanguageSwitch = async () => {
+    const nextUiLang = mapUiLangToI18nKey(currentUiLang) === 'en' ? 'zh-CN' : 'en';
+    await setUiLanguage(nextUiLang);
+    const nextI18nKey = mapUiLangToI18nKey(nextUiLang);
+    if (i18n.language !== nextI18nKey) {
+      await i18n.changeLanguage(nextI18nKey);
+    }
+    message.success(i18n.t('Interface language saved'));
   };
 
   const handleMenuClick = (event: { key: string }) => {
@@ -106,14 +124,13 @@ const OptionsInner = () => {
   };
 
   return (
-    <App>
-      <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: '100vh' }}>
         <Header
           style={{
             background: isDark
-              ? 'linear-gradient(135deg, #1f1f1f 0%, #2d2d2d 100%)'
+              ? `linear-gradient(135deg, ${colors.surface} 0%, ${colors.subtle} 100%)`
               : 'linear-gradient(135deg, #ffffff 0%, #f8faff 100%)',
-            borderBottom: `1px solid ${isDark ? '#424242' : '#e8e8e8'}`,
+            borderBottom: `1px solid ${colors.border}`,
             padding: '0 24px',
             display: 'flex',
             alignItems: 'center',
@@ -140,7 +157,7 @@ const OptionsInner = () => {
               level={3}
               style={{
                 margin: 0,
-                color: isDark ? '#ffffff' : '#1f1f1f',
+                color: colors.text,
                 fontWeight: 600,
                 letterSpacing: '0.5px',
               }}
@@ -162,7 +179,24 @@ const OptionsInner = () => {
                   window.open('https://github.com/jabin-hao/TransFlow', '_blank')
                 }
                 style={{
-                  color: isDark ? '#a6a6a6' : '#666666',
+                  color: colors.secondary,
+                  border: 'none',
+                }}
+              />
+            </Tooltip>
+
+            <Tooltip
+              title={`${t('Interface language')}: ${getLocalizedLangLabel(currentUiLang, i18n.language)}`}
+              placement="bottom"
+            >
+              <Button
+                type="text"
+                shape="circle"
+                size="large"
+                icon={<Icon name="language" size={20} />}
+                onClick={() => void handleLanguageSwitch()}
+                style={{
+                  color: colors.secondary,
                   border: 'none',
                 }}
               />
@@ -176,7 +210,7 @@ const OptionsInner = () => {
                 icon={themeIconMap[themeMode]}
                 onClick={handleThemeSwitch}
                 style={{
-                  color: isDark ? '#a6a6a6' : '#666666',
+                  color: colors.secondary,
                   border: 'none',
                 }}
               />
@@ -188,8 +222,8 @@ const OptionsInner = () => {
           <Sider
             width={240}
             style={{
-              background: isDark ? '#1f1f1f' : '#ffffff',
-              borderRight: `1px solid ${isDark ? '#424242' : '#e8e8e8'}`,
+              background: colors.surface,
+              borderRight: `1px solid ${colors.border}`,
               overflow: 'auto',
               height: 'calc(100vh - 64px)',
               position: 'fixed',
@@ -208,7 +242,7 @@ const OptionsInner = () => {
               onClick={handleMenuClick}
               style={{
                 border: 'none',
-                fontSize: 14,
+                fontSize: settingsDesign.font.body,
                 fontWeight: 500,
                 height: '100%',
                 background: 'transparent',
@@ -220,7 +254,7 @@ const OptionsInner = () => {
             <Content
               style={{
                 padding: 0,
-                background: isDark ? '#141414' : '#f5f5f5',
+                background: colors.page,
                 minHeight: 'calc(100vh - 64px)',
                 overflow: 'auto',
               }}
@@ -230,7 +264,6 @@ const OptionsInner = () => {
           </Layout>
         </Layout>
       </Layout>
-    </App>
   );
 };
 

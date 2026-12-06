@@ -3,6 +3,7 @@ import { Switch, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import { useShortcutSettings, useTextTranslateSettings } from '~lib/settings/settings';
+import { settingsDesign } from '../../styles/design';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
@@ -52,10 +53,17 @@ const TextTranslateSettings: React.FC = () => {
               <Switch
                 checked={textTranslateSettings.pressKeyTranslate}
                 onChange={(checked) => void handleSwitchChange('pressKeyTranslate', checked)}
+                disabled={!shortcutSettings.enabled && !textTranslateSettings.pressKeyTranslate}
               />
               {!shortcutSettings.enabled && (
-                <Typography.Text type="warning" style={{ fontSize: 12 }}>
-                  {t('Enable global shortcuts in Shortcut settings to take effect')}
+                <Typography.Text
+                  type="warning"
+                  style={{
+                    fontSize: settingsDesign.font.hint,
+                    lineHeight: settingsDesign.lineHeight.hint,
+                  }}
+                >
+                  {t('Enable global shortcuts in Shortcut settings to select this option')}
                 </Typography.Text>
               )}
             </div>

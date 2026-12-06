@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
+  App,
   Button,
   Checkbox,
-  ConfigProvider,
   Input,
   List,
-  message,
   Modal,
   Segmented,
   Switch,
@@ -96,6 +95,7 @@ const BatchSiteModal: React.FC<BatchSiteModalProps> = ({
 
 const PageTranslateSettings: React.FC = () => {
   const { t } = useTranslation();
+  const { message } = App.useApp();
   const { pageTranslateSettings, toggleAutoTranslate, updatePageTranslateSettings } =
     usePageTranslateSettings();
   const { domainSettings, setDomainSetting, deleteDomainSetting } = useDomainSettingsData();
@@ -260,40 +260,25 @@ const PageTranslateSettings: React.FC = () => {
               label={t('Page translation mode')}
               description={t('Choose how translated pages are displayed')}
             >
-              <ConfigProvider
-                theme={{
-                  components: {
-                    Segmented: {
-                      itemSelectedBg: 'transparent',
-                      itemSelectedColor: 'var(--ant-color-primary)',
-                      itemColor: 'var(--ant-color-text)',
-                      itemHoverBg: 'var(--ant-color-primary-bg)',
-                      itemHoverColor: 'var(--ant-color-primary)',
-                      trackBg: 'var(--ant-color-fill-quaternary)'
-                    }
-                  }
-                }}
-              >
-                <Segmented
-                  value={pageTranslateSettings.mode}
-                  onChange={handlePageTranslateModeChange}
-                  options={[
-                    { label: t('Translated only'), value: 'translated' },
-                    { label: t('Compare with original'), value: 'compare' }
-                  ]}
-                />
-              </ConfigProvider>
+              <Segmented
+                value={pageTranslateSettings.mode}
+                onChange={handlePageTranslateModeChange}
+                options={[
+                  { label: t('Translated only'), value: 'translated' },
+                  { label: t('Compare with original'), value: 'compare' }
+                ]}
+              />
             </SettingsItem>
 
             <SettingsItem label={t('Add site')}>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                 <Input
                   value={hostInput}
                   onChange={(event) => setHostInput(event.target.value)}
                   placeholder={t('Enter a domain, for example github.com')}
-                  style={{ width: 240 }}
+                  style={{ width: 240, maxWidth: '100%' }}
                 />
-                <Button onClick={handleAddHost}>{t('Add to whitelist')}</Button>
+                <Button type="primary" onClick={handleAddHost}>{t('Add to whitelist')}</Button>
               </div>
             </SettingsItem>
 
@@ -327,7 +312,8 @@ const PageTranslateSettings: React.FC = () => {
                       <Tooltip title={host} placement="topLeft">
                         <div
                           style={{
-                            maxWidth: 200,
+                            flex: 1,
+                            minWidth: 0,
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap'
@@ -407,7 +393,7 @@ const PageTranslateSettings: React.FC = () => {
             </List.Item>
           )}
         />
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <Input
             placeholder={t('Original text')}
             style={{ width: 120 }}
@@ -417,12 +403,12 @@ const PageTranslateSettings: React.FC = () => {
           />
           <Input
             placeholder={t('Custom translation')}
-            style={{ flex: 1 }}
+            style={{ flex: 1, minWidth: 160 }}
             value={dictTranslation}
             onChange={(event) => setDictTranslation(event.target.value)}
             onPressEnter={() => void handleAddDictionaryEntry()}
           />
-          <Button onClick={() => void handleAddDictionaryEntry()}>{t('Add')}</Button>
+          <Button type="primary" onClick={() => void handleAddDictionaryEntry()}>{t('Add')}</Button>
         </div>
       </Modal>
     </SettingsPageContainer>

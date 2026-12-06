@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, Typography } from 'antd';
 import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '../styles/design';
 
 const { Title } = Typography;
 
@@ -16,36 +17,38 @@ const SettingsPageContainer: React.FC<SettingsPageContainerProps> = ({
   children 
 }) => {
   const { isDark } = useTheme();
+  const colors = settingsColors(isDark);
 
   return (
     <div style={{ 
-      padding: '32px 40px',
-      background: isDark ? '#141414' : '#f5f5f5',
+      padding: `${settingsDesign.spacing.pageY}px ${settingsDesign.spacing.pageX}px`,
+      background: colors.page,
       minHeight: '100vh'
     }}>
       {/* 页面标题区域 */}
       <div style={{ 
         marginBottom: 32,
         paddingBottom: 24,
-        borderBottom: `2px solid ${isDark ? '#303030' : '#e8e8e8'}`
+        borderBottom: `2px solid ${colors.border}`
       }}>
         <Title 
           level={2} 
           style={{ 
             margin: 0,
             marginBottom: description ? 8 : 0,
-            color: isDark ? '#ffffff' : '#1f1f1f',
+            color: colors.text,
             fontWeight: 600,
-            fontSize: 28
+            fontSize: settingsDesign.font.pageTitle,
+            lineHeight: settingsDesign.lineHeight.pageTitle,
           }}
         >
           {title}
         </Title>
         {description && (
           <div style={{ 
-            color: isDark ? '#a6a6a6' : '#666666',
-            fontSize: 16,
-            lineHeight: 1.5
+            color: colors.secondary,
+            fontSize: settingsDesign.font.body,
+            lineHeight: settingsDesign.lineHeight.description
           }}>
             {description}
           </div>
@@ -55,18 +58,18 @@ const SettingsPageContainer: React.FC<SettingsPageContainerProps> = ({
       {/* 内容卡片 */}
       <Card
         style={{
-          background: isDark ? '#1f1f1f' : '#ffffff',
-          border: `1px solid ${isDark ? '#424242' : '#e8e8e8'}`,
-          borderRadius: 12,
+          background: colors.surface,
+          border: `1px solid ${colors.border}`,
+          borderRadius: settingsDesign.radius.card,
           boxShadow: isDark 
             ? '0 4px 12px rgba(0, 0, 0, 0.3)' 
             : '0 4px 12px rgba(0, 0, 0, 0.08)',
         }}
         styles={{
           body: { 
-            padding: '32px 40px',
-            fontSize: 14,
-            lineHeight: 1.6
+            padding: `${settingsDesign.spacing.pageY}px ${settingsDesign.spacing.pageX}px`,
+            fontSize: settingsDesign.font.body,
+            lineHeight: settingsDesign.lineHeight.body
           }
         }}
       >

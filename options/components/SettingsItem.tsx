@@ -1,6 +1,7 @@
 import React from 'react';
-import { Typography, Space } from 'antd';
+import { Typography } from 'antd';
 import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '../styles/design';
 
 const { Text } = Typography;
 
@@ -18,27 +19,30 @@ const SettingsItem: React.FC<SettingsItemProps> = ({
   style 
 }) => {
   const { isDark } = useTheme();
+  const colors = settingsColors(isDark);
 
   return (
     <div style={{ 
-      marginBottom: 32,
+      marginBottom: settingsDesign.spacing.item,
       ...style 
     }}>
       <div style={{ 
         display: 'flex',
         alignItems: 'flex-start',
-        gap: 24
+        gap: settingsDesign.spacing.fieldGap,
+        flexWrap: 'wrap'
       }}>
         {/* 标签区域 */}
         <div style={{ 
-          width: 240,
+          width: settingsDesign.spacing.labelWidth,
           paddingTop: 4,
           flexShrink: 0
         }}>
           <Text style={{ 
-            fontSize: 15,
+            fontSize: settingsDesign.font.label,
+            lineHeight: settingsDesign.lineHeight.label,
             fontWeight: 600,
-            color: isDark ? '#ffffff' : '#1f1f1f',
+            color: colors.text,
             display: 'block',
             marginBottom: description ? 4 : 0
           }}>
@@ -46,9 +50,9 @@ const SettingsItem: React.FC<SettingsItemProps> = ({
           </Text>
           {description && (
             <Text style={{ 
-              fontSize: 13,
-              color: isDark ? '#a6a6a6' : '#666666',
-              lineHeight: 1.4,
+              fontSize: settingsDesign.font.description,
+              color: colors.secondary,
+              lineHeight: settingsDesign.lineHeight.description,
               wordBreak: 'break-word'
             }}>
               {description}

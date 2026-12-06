@@ -208,8 +208,34 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const themeConfig = useMemo(
     () => ({
       algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+      token: { fontSize: 14, borderRadius: 8, controlHeight: 32 },
+      components: {
+        Segmented: {
+          trackBg: isDark ? '#262626' : '#f0f0f0',
+          itemSelectedBg: isDark ? '#141414' : '#ffffff',
+          itemColor: isDark ? '#a6a6a6' : '#666666',
+          itemHoverColor: isDark ? '#ffffff' : '#1f1f1f',
+          itemSelectedColor: isDark ? '#ffffff' : '#1f1f1f',
+        },
+      },
     }),
     [isDark]
+  );
+
+  const tagConfig = useMemo(
+    () => ({
+      style: {
+        fontSize: 13,
+        lineHeight: 1.5,
+        padding: '3px 10px',
+        borderRadius: 6,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4,
+        margin: 0,
+      },
+    }),
+    []
   );
 
   const value = useMemo(
@@ -225,6 +251,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     <ThemeContext.Provider value={value}>
       <ConfigProvider
         theme={themeConfig}
+        tag={tagConfig}
         getPopupContainer={(triggerNode) => triggerNode?.parentElement ?? document.body}
       >
         {children}

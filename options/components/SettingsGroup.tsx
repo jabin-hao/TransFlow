@@ -1,6 +1,7 @@
 import React from 'react';
 import { Typography, Divider } from 'antd';
 import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '../styles/design';
 
 const { Title } = Typography;
 
@@ -16,13 +17,14 @@ const SettingsGroup: React.FC<SettingsGroupProps> = ({
   first = false 
 }) => {
   const { isDark } = useTheme();
+  const colors = settingsColors(isDark);
 
   return (
-    <div style={{ marginBottom: 40 }}>
+    <div style={{ marginBottom: settingsDesign.spacing.section }}>
       {!first && (
         <Divider style={{ 
           margin: '40px 0 32px 0',
-          borderColor: isDark ? '#424242' : '#e8e8e8'
+          borderColor: colors.border
         }} />
       )}
       
@@ -31,9 +33,10 @@ const SettingsGroup: React.FC<SettingsGroupProps> = ({
           level={4} 
           style={{ 
             margin: '0 0 24px 0',
-            color: isDark ? '#ffffff' : '#1f1f1f',
+            color: colors.text,
             fontWeight: 600,
-            fontSize: 18
+            fontSize: settingsDesign.font.sectionTitle,
+            lineHeight: settingsDesign.lineHeight.sectionTitle,
           }}
         >
           {title}

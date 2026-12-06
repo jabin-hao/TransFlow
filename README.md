@@ -72,7 +72,7 @@
 
 ### Multi-Engine & Custom LLM Support
 - **Built-in Web Engines**: Out-of-the-box support for Google, Bing, DeepL, and Yandex.
-- **9 Built-in LLM Templates**: Quick-add presets for OpenAI GPT, Anthropic Claude, Google Gemini, DeepSeek, Moonshot AI, Qwen, Mistral, xAI Grok, and Ollama.
+- **11 Built-in LLM Templates**: Quick-add presets for OpenAI, Anthropic, Gemini, DeepSeek, Moonshot, Qwen, Mistral, xAI, Ollama, Zhipu GLM, and Volcano Ark (Doubao). Refresh the provider's model list or enter a model ID manually.
 - **Custom HTTP API**: Connect any REST translation service or self-hosted gateway with customizable POST JSON headers and live in-form test translation.
 
 ### Speech Playback (TTS)
@@ -207,7 +207,7 @@
 | Category | Providers / Adapters | Notes |
 | :--- | :--- | :--- |
 | **Built-in Engines** | `Google`, `Bing`, `DeepL`, `Yandex` | Ready to use; optional API key support for Bing, DeepL, and Yandex |
-| **Built-in LLM Templates** | `OpenAI GPT`, `Anthropic Claude`, `Google Gemini`, `DeepSeek`, `Moonshot AI`, `Qwen`, `Mistral`, `xAI Grok`, `Ollama` | Uses native chat/messages/`generateContent` protocols with customizable prompts & headers |
+| **Built-in LLM Templates** | `OpenAI`, `Anthropic`, `Gemini`, `DeepSeek`, `Moonshot`, `Qwen`, `Mistral`, `xAI`, `Ollama`, `Zhipu GLM`, `Volcano Ark (Doubao)` | Discovers models from provider APIs when available; supports manual model IDs and provider-specific Responses, Chat Completions, Messages, and `generateContent` protocols |
 | **Custom HTTP API** | Any `POST` JSON endpoint | Fixed JSON contract with live connection testing in Options |
 | **Speech Engines (TTS)** | `Google TTS`, `Edge TTS`, `Browser TTS` | Edge TTS includes 21 neural voices across `zh-CN`, `en`, `ja`, `ko`, `fr`, `de`, `es`, `ru`, `pt` |
 

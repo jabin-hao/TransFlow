@@ -14,7 +14,8 @@ export function useSpeechSettings() {
   }, [speechSettings.enabled, updateSpeech]);
 
   const setEngine = useCallback(
-    (engine: TTSEngineType) => updateSpeech({ engine } as PartialDeep<GlobalSettings['speech']>),
+    (engine: TTSEngineType) =>
+      updateSpeech({ engine, voice: 'auto' } as PartialDeep<GlobalSettings['speech']>),
     [updateSpeech]
   );
 

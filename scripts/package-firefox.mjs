@@ -100,7 +100,9 @@ console.log(`Created ${firefoxZipPath} (${firefoxEntries.length} files, ${(fs.st
 const sourceRootFiles = [
   '.gitignore',
   '.prettierrc.mjs',
+  'DESIGN.md',
   'LICENSE',
+  'PRIVACY.md',
   'README.md',
   'SOURCE_BUILD.md',
   'package.json',
@@ -112,6 +114,7 @@ const sourceRootFiles = [
 ];
 
 const sourceDirs = [
+  'assets/brands',
   'background',
   'contents',
   'i18n',

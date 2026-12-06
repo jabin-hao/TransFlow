@@ -2,6 +2,7 @@ import React from 'react'
 import Bing from '@lobehub/icons/es/Bing/components/Color'
 import Claude from '@lobehub/icons/es/Claude/components/Mono'
 import DeepSeek from '@lobehub/icons/es/DeepSeek/components/Color'
+import Doubao from '@lobehub/icons/es/Doubao/components/Color'
 import Gemini from '@lobehub/icons/es/Gemini/components/Color'
 import Mistral from '@lobehub/icons/es/Mistral/components/Color'
 import Moonshot from '@lobehub/icons/es/Moonshot/components/Mono'
@@ -9,6 +10,7 @@ import Ollama from '@lobehub/icons/es/Ollama/components/Mono'
 import OpenAI from '@lobehub/icons/es/OpenAI/components/Mono'
 import Qwen from '@lobehub/icons/es/Qwen/components/Color'
 import XAI from '@lobehub/icons/es/XAI/components/Mono'
+import Zhipu from '@lobehub/icons/es/Zhipu/components/Color'
 
 import chromeIconUrl from 'data-base64:~assets/brands/chrome.png'
 import deeplIconUrl from 'data-base64:~assets/brands/deepl.png'
@@ -18,6 +20,7 @@ import googleIconUrl from 'data-base64:~assets/brands/google.png'
 import yandexIconUrl from 'data-base64:~assets/brands/yandex.png'
 
 import { getProviderOption } from '~lib/constants/customEngines'
+import UiIcon from './Icon'
 
 interface BrandBadgeIconProps {
   brand: string
@@ -51,6 +54,8 @@ const iconMap: Record<string, IconComponent> = {
   mistral: Mistral,
   xai: XAI,
   ollama: Ollama,
+  doubao: Doubao,
+  zhipu: Zhipu,
 }
 
 const BrandBadgeIcon: React.FC<BrandBadgeIconProps> = ({
@@ -89,6 +94,24 @@ const BrandBadgeIcon: React.FC<BrandBadgeIconProps> = ({
                 : undefined,
           }}
         />
+      </span>
+    )
+  }
+
+  if (brand === 'browser' || brand === 'local') {
+    return (
+      <span
+        aria-hidden="true"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: size,
+          height: size,
+          flexShrink: 0,
+        }}
+      >
+        <UiIcon name="web" size={size} />
       </span>
     )
   }

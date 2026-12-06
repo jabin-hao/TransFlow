@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, ConfigProvider, message, Modal, Select, Segmented, Upload } from 'antd';
+import { App, Button, Modal, Select, Segmented, Typography, Upload } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '~lib/components/Icon';
@@ -16,6 +16,7 @@ interface GeneralSettingsProps {
 
 const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMode }) => {
   const { t, i18n } = useTranslation();
+  const { message } = App.useApp();
   const { settings, updateSettings, resetSettings } = useGlobalSettings();
   const { themeSettings, setThemeMode: saveThemeMode, setUiLanguage } = useThemeSettings();
   const [clearConfigModalVisible, setClearConfigModalVisible] = useState(false);
@@ -74,7 +75,7 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
     message.success(t('Settings exported'));
-  }, [settings, t]);
+  }, [message, settings, t]);
 
   const handleImportConfig = useCallback(
     async (file: File) => {
@@ -96,7 +97,7 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
       }
       return false;
     },
-    [t, updateSettings]
+    [message, t, updateSettings]
   );
 
   const handleClearConfig = useCallback(async () => {
@@ -108,7 +109,7 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
       console.error('Failed to reset settings:', error);
       message.error(t('Failed to reset settings'));
     }
-  }, [resetSettings, t]);
+  }, [message, resetSettings, t]);
 
   return (
     <SettingsPageContainer
@@ -125,7 +126,7 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
             value={uiLang || 'zh-CN'}
             options={uiLanguageOptions}
             onChange={saveUiLang}
-            style={{ width: 200 }}
+            style={{ width: 240, maxWidth: '100%' }}
             size="middle"
           />
         </SettingsItem>
@@ -134,28 +135,13 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
           label={t('Theme')}
           description={t('Controls the appearance of the settings UI')}
         >
-          <ConfigProvider
-            theme={{
-              components: {
-                Segmented: {
-                  itemSelectedBg: 'transparent',
-                  itemSelectedColor: 'var(--ant-color-primary)',
-                  itemColor: 'var(--ant-color-text)',
-                  itemHoverBg: 'var(--ant-color-primary-bg)',
-                  itemHoverColor: 'var(--ant-color-primary)',
-                  trackBg: 'var(--ant-color-fill-quaternary)'
-                }
-              }
+          <Segmented
+            value={themeMode}
+            onChange={(value) => {
+              void handleThemeChange(value as 'light' | 'dark' | 'auto');
             }}
-          >
-            <Segmented
-              value={themeMode}
-              onChange={(value) => {
-                void handleThemeChange(value as 'light' | 'dark' | 'auto');
-              }}
-              options={themeOptions}
-            />
-          </ConfigProvider>
+            options={themeOptions}
+          />
         </SettingsItem>
       </SettingsGroup>
 
@@ -207,9 +193,9 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
             <li>{t('Theme settings')}</li>
             <li>{t('All other saved configuration')}</li>
           </ul>
-          <p style={{ color: '#ff4d4f', fontWeight: 'bold' }}>
+          <Typography.Text type="danger" strong style={{ display: 'block', marginTop: 8 }}>
             {t('This action cannot be undone.')}
-          </p>
+          </Typography.Text>
         </div>
       </Modal>
     </SettingsPageContainer>

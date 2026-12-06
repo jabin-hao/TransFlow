@@ -1,14 +1,16 @@
 import { sendToBackground } from '@plasmohq/messaging';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Select, Slider, Switch, message } from 'antd';
+import { App, Button, Select, Slider, Switch } from 'antd';
 import { useTranslation } from 'react-i18next';
 
+import BrandBadgeIcon from '~lib/components/BrandBadgeIcon';
 import { TTS_ENGINES } from '~lib/constants/engines';
 import { EDGE_TTS_VOICES, TTS_ENGINE_CAPABILITIES } from '~lib/constants/speech';
 import type { SpeechService } from '~lib/constants/speech';
-import type { GlobalSettings } from '~lib/constants/types';
+import type { GlobalSettings, TTSEngineType } from '~lib/constants/types';
 import { useSpeechSettings } from '~lib/settings/settings';
 import { useTheme } from '~lib/theme/theme';
+import { settingsColors, settingsDesign } from '../../styles/design';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
@@ -27,8 +29,10 @@ type SpeechTestResponse = {
 
 const SpeechSettings: React.FC = () => {
   const { t } = useTranslation();
+  const { message } = App.useApp();
   const { isDark } = useTheme();
-  const { speechSettings, updateSpeech } = useSpeechSettings();
+  const colors = settingsColors(isDark);
+  const { speechSettings, updateSpeech, setEngine } = useSpeechSettings();
   const [browserVoices, setBrowserVoices] = useState<SpeechSynthesisVoice[]>([]);
   const currentAudioRef = useRef<{ stop: () => void } | null>(null);
 
@@ -122,6 +126,12 @@ const SpeechSettings: React.FC = () => {
     currentAudioRef.current?.stop();
     currentAudioRef.current = null;
     window.speechSynthesis.cancel();
+  };
+
+  const handleEngineChange = async (engine: TTSEngineType) => {
+    stopTestAudio();
+    await setEngine(engine);
+    message.success(t('Speech engine updated'));
   };
 
   const playArrayBuffer = async (audioData: ArrayBuffer) => {
@@ -240,12 +250,22 @@ const SpeechSettings: React.FC = () => {
           <SettingsGroup title={t('Voice settings')}>
             <SettingsItem
               label={t('Speech engine')}
-              description={t('Engine selection is managed in engine settings')}
+              description={t('Choose the engine used for reading text aloud')}
             >
-              <span style={{ color: isDark ? '#999' : '#666' }}>
-                {t('Current engine')}:{' '}
-                {TTS_ENGINES.find((item) => item.value === speechSettings.engine)?.label || 'Google TTS'}
-              </span>
+              <Select
+                value={speechSettings.engine || 'google'}
+                onChange={(value) => void handleEngineChange(value as TTSEngineType)}
+                style={{ width: 320, maxWidth: '100%' }}
+                options={TTS_ENGINES.map((engine) => ({
+                  value: engine.value,
+                  label: (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <BrandBadgeIcon brand={engine.value} size={15} />
+                      <span>{engine.label}</span>
+                    </span>
+                  ),
+                }))}
+              />
             </SettingsItem>
 
             <SettingsItem
@@ -258,11 +278,11 @@ const SpeechSettings: React.FC = () => {
                     : t('Choose the default browser voice')
               }
             >
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                 <Select
                   value={speechSettings.voice || 'auto'}
                   onChange={(value) => void handleSettingChange('voice', value)}
-                  style={{ width: 320 }}
+                  style={{ width: 320, maxWidth: '100%' }}
                   disabled={!capabilities.supportsVoices}
                   options={[
                     { value: 'auto', label: t('Auto select') },
@@ -276,7 +296,7 @@ const SpeechSettings: React.FC = () => {
 
           <SettingsGroup title={t('Playback')}>
             <SettingsItem label={t('Speed')} description={t('Adjust the reading speed')}>
-              <div style={{ width: 300 }}>
+              <div style={{ width: 300, maxWidth: '100%' }}>
                 <Slider
                   min={0.5}
                   max={2}
@@ -286,11 +306,23 @@ const SpeechSettings: React.FC = () => {
                   marks={{ 0.5: '0.5x', 1: '1.0x', 1.5: '1.5x', 2: '2.0x' }}
                   disabled={!capabilities.supportsSpeed}
                 />
+                {!capabilities.supportsSpeed && (
+                  <div
+                    style={{
+                      marginTop: 6,
+                      fontSize: settingsDesign.font.hint,
+                      lineHeight: settingsDesign.lineHeight.hint,
+                      color: colors.secondary,
+                    }}
+                  >
+                    {t('This engine does not support adjusting this option')}
+                  </div>
+                )}
               </div>
             </SettingsItem>
 
             <SettingsItem label={t('Pitch')} description={t('Adjust the reading pitch')}>
-              <div style={{ width: 300 }}>
+              <div style={{ width: 300, maxWidth: '100%' }}>
                 <Slider
                   min={0.5}
                   max={2}
@@ -300,11 +332,23 @@ const SpeechSettings: React.FC = () => {
                   marks={{ 0.5: t('Low'), 1: t('Normal'), 1.5: t('High'), 2: t('Very high') }}
                   disabled={!capabilities.supportsPitch}
                 />
+                {!capabilities.supportsPitch && (
+                  <div
+                    style={{
+                      marginTop: 6,
+                      fontSize: settingsDesign.font.hint,
+                      lineHeight: settingsDesign.lineHeight.hint,
+                      color: colors.secondary,
+                    }}
+                  >
+                    {t('This engine does not support adjusting this option')}
+                  </div>
+                )}
               </div>
             </SettingsItem>
 
             <SettingsItem label={t('Volume')} description={t('Adjust the reading volume')}>
-              <div style={{ width: 300 }}>
+              <div style={{ width: 300, maxWidth: '100%' }}>
                 <Slider
                   min={0}
                   max={1}
@@ -314,6 +358,18 @@ const SpeechSettings: React.FC = () => {
                   marks={{ 0: '0%', 0.5: '50%', 1: '100%' }}
                   disabled={!capabilities.supportsVolume}
                 />
+                {!capabilities.supportsVolume && (
+                  <div
+                    style={{
+                      marginTop: 6,
+                      fontSize: settingsDesign.font.hint,
+                      lineHeight: settingsDesign.lineHeight.hint,
+                      color: colors.secondary,
+                    }}
+                  >
+                    {t('This engine does not support adjusting this option')}
+                  </div>
+                )}
               </div>
             </SettingsItem>
           </SettingsGroup>

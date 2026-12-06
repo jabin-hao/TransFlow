@@ -1,9 +1,20 @@
-import React from 'react';
-import { Input, InputNumber, Radio, Select, Space, Switch, Tag, Typography, message } from 'antd';
+import React, { useEffect } from 'react';
+import {
+  App,
+  Input,
+  InputNumber,
+  Segmented,
+  Select,
+  Space,
+  Switch,
+  Tag,
+  Typography,
+} from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import { appendUniqueItem, removeItem } from '~lib/settings/hooks/settingArrayUtils';
 import { useInputTranslateSettings, useShortcutSettings } from '~lib/settings/settings';
+import { settingsDesign } from '../../styles/design';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
@@ -21,16 +32,28 @@ const supportedInputTypes = [
 
 const InputTranslateSettings: React.FC = () => {
   const { t } = useTranslation();
+  const { message } = App.useApp();
   const { inputTranslateSettings, updateInputTranslate } = useInputTranslateSettings();
   const { shortcutSettings } = useShortcutSettings();
+  const triggerMode = shortcutSettings.enabled ? inputTranslateSettings.triggerMode : 'auto';
+
+  useEffect(() => {
+    if (!shortcutSettings.enabled && inputTranslateSettings.triggerMode === 'hotkey') {
+      void updateInputTranslate({ triggerMode: 'auto' });
+    }
+  }, [inputTranslateSettings.triggerMode, shortcutSettings.enabled, updateInputTranslate]);
 
   const handleToggleEnabled = async (enabled: boolean) => {
     await updateInputTranslate({ enabled });
     message.success(enabled ? t('Input translation enabled') : t('Input translation disabled'));
   };
 
-  const handleTriggerModeChange = async (value: string) => {
-    await updateInputTranslate({ triggerMode: value as 'auto' | 'hotkey' });
+  const handleTriggerModeChange = async (triggerMode: 'auto' | 'hotkey') => {
+    if (triggerMode === 'hotkey' && !shortcutSettings.enabled) {
+      return;
+    }
+
+    await updateInputTranslate({ triggerMode });
   };
 
   const handleAutoTranslateDelayChange = async (autoTranslateDelay: number | null) => {
@@ -95,22 +118,35 @@ const InputTranslateSettings: React.FC = () => {
             description={t('Choose how input translation starts')}
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
-              <Radio.Group
-                value={inputTranslateSettings.triggerMode}
-                onChange={(event) => handleTriggerModeChange(event.target.value)}
-              >
-                <Radio value="auto">{t('Automatic')}</Radio>
-                <Radio value="hotkey">{t('Hotkey')}</Radio>
-              </Radio.Group>
-              {inputTranslateSettings.triggerMode === 'hotkey' && !shortcutSettings.enabled && (
-                <Typography.Text type="warning" style={{ fontSize: 12 }}>
-                  {t('Enable global shortcuts in Shortcut settings to take effect')}
+              <Segmented
+                value={triggerMode}
+                onChange={(value) =>
+                  void handleTriggerModeChange(value as 'auto' | 'hotkey')
+                }
+                options={[
+                  { label: t('Automatic'), value: 'auto' },
+                  {
+                    label: t('Hotkey'),
+                    value: 'hotkey',
+                    disabled: !shortcutSettings.enabled,
+                  },
+                ]}
+              />
+              {!shortcutSettings.enabled && (
+                <Typography.Text
+                  type="warning"
+                  style={{
+                    fontSize: settingsDesign.font.hint,
+                    lineHeight: settingsDesign.lineHeight.hint,
+                  }}
+                >
+                  {t('Enable global shortcuts in Shortcut settings to select this option')}
                 </Typography.Text>
               )}
             </div>
           </SettingsItem>
 
-          {inputTranslateSettings.triggerMode === 'auto' && (
+          {triggerMode === 'auto' && (
             <>
               <SettingsItem
                 label={t('Auto translate delay')}
@@ -159,8 +195,8 @@ const InputTranslateSettings: React.FC = () => {
             label={t('Supported input types')}
             description={t('Choose which editable field types can trigger translation')}
           >
-            <div>
-              <Space wrap style={{ marginBottom: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
+              <Space wrap>
                 {inputTranslateSettings.enabledInputTypes.map((type) => (
                   <Tag key={type} closable onClose={() => void handleRemoveInputType(type)}>
                     {type}
@@ -169,7 +205,7 @@ const InputTranslateSettings: React.FC = () => {
               </Space>
               <Select
                 placeholder={t('Add an input type')}
-                style={{ width: 200 }}
+                style={{ width: 240, maxWidth: '100%' }}
                 onSelect={(value) => void handleAddInputType(value)}
                 value={undefined}
               >
@@ -190,8 +226,8 @@ const InputTranslateSettings: React.FC = () => {
             label={t('Excluded selectors')}
             description={t('Fields matching these CSS selectors will not use input translation')}
           >
-            <div>
-              <Space wrap style={{ marginBottom: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
+              <Space wrap>
                 {inputTranslateSettings.excludeSelectors.map((selector) => (
                   <Tag key={selector} closable onClose={() => void handleRemoveExcludeSelector(selector)}>
                     {selector}
@@ -200,7 +236,7 @@ const InputTranslateSettings: React.FC = () => {
               </Space>
               <Input
                 placeholder={t('Add a CSS selector, for example .no-translate')}
-                style={{ width: 300 }}
+                style={{ width: 320, maxWidth: '100%' }}
                 onPressEnter={(event) => {
                   const value = (event.target as HTMLInputElement).value.trim();
                   if (!value) {
