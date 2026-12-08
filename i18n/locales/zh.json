@@ -538,5 +538,6 @@
   "View full changelog on website": "在官网查看完整更新日志 →",
   "This page language is excluded from translation": "当前网页语言已设为不自动翻译",
   "This page is already in the target language": "当前网页已经是目标语言",
-  "Failed to translate current page": "翻译当前页面失败"
+  "Failed to translate current page": "翻译当前页面失败",
+  "Other languages": "其他语言"
 }

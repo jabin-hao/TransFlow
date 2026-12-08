@@ -5,10 +5,14 @@ import { useTranslation } from 'react-i18next';
 import EngineOptionLabel from '~lib/components/EngineOptionLabel';
 import Icon from '~lib/components/Icon';
 import ProviderBrandIcon from '~lib/components/ProviderBrandIcon';
-import SelectOptionLabel from '~lib/components/SelectOptionLabel';
 import { getProviderOption } from '~lib/constants/customEngines';
 import { TRANSLATE_ENGINES } from '~lib/constants/engines';
-import { getLocalizedLangLabel, LANGUAGES, mapUiLangToI18nKey } from '~lib/constants/languages';
+import {
+  buildLanguageSelectOptions,
+  filterLanguageSelectOption,
+  getLocalizedLangLabel,
+  mapUiLangToI18nKey
+} from '~lib/constants/languages';
 import type { DomainSetting, TranslateEngineType } from '~lib/constants/types';
 import {
   useCacheSettings,
@@ -301,10 +305,15 @@ const PopupInner: React.FC = () => {
     void sendMessageToActiveTab({ type: 'RESTORE_ORIGINAL_PAGE' });
   };
 
-  const langOptions = LANGUAGES.map((lang) => ({
-    value: lang.code,
-    label: getLocalizedLangLabel(lang.code, i18n.language)
-  }));
+  const langOptions = useMemo(
+    () =>
+      buildLanguageSelectOptions(i18n.language, {
+        favorites: languageSettings.favorites,
+        favoritesGroupLabel: t('Favorite languages'),
+        otherGroupLabel: t('Other languages')
+      }),
+    [i18n.language, languageSettings.favorites, t]
+  );
 
   return (
     <div
@@ -439,18 +448,13 @@ const PopupInner: React.FC = () => {
                 </Text>
                 <Select
                   value={pageTargetLang}
+                  options={langOptions}
                   onChange={handlePageLangChange}
                   style={{ width: '100%' }}
                   placeholder={t('Select page target language')}
-                >
-                  {langOptions.map((option) => (
-                    <Select.Option key={option.value} value={option.value}>
-                      <SelectOptionLabel
-                        label={option.label}
-                      />
-                    </Select.Option>
-                  ))}
-                </Select>
+                  showSearch
+                  filterOption={filterLanguageSelectOption}
+                />
               </div>
               <div>
                 <Text type="secondary" style={{ fontSize: settingsDesign.font.hint, marginBottom: 4, display: 'block', color: colors.secondary }}>
@@ -458,18 +462,13 @@ const PopupInner: React.FC = () => {
                 </Text>
                 <Select
                   value={textTargetLang}
+                  options={langOptions}
                   onChange={handleTextLangChange}
                   style={{ width: '100%' }}
                   placeholder={t('Select text target language')}
-                >
-                  {langOptions.map((option) => (
-                    <Select.Option key={option.value} value={option.value}>
-                      <SelectOptionLabel
-                        label={option.label}
-                      />
-                    </Select.Option>
-                  ))}
-                </Select>
+                  showSearch
+                  filterOption={filterLanguageSelectOption}
+                />
               </div>
               <div>
                 <Text type="secondary" style={{ fontSize: settingsDesign.font.hint, marginBottom: 4, display: 'block', color: colors.secondary }}>
@@ -477,18 +476,13 @@ const PopupInner: React.FC = () => {
                 </Text>
                 <Select
                   value={inputTargetLang}
+                  options={langOptions}
                   onChange={handleInputLangChange}
                   style={{ width: '100%' }}
                   placeholder={t('Select input target language')}
-                >
-                  {langOptions.map((option) => (
-                    <Select.Option key={option.value} value={option.value}>
-                      <SelectOptionLabel
-                        label={option.label}
-                      />
-                    </Select.Option>
-                  ))}
-                </Select>
+                  showSearch
+                  filterOption={filterLanguageSelectOption}
+                />
               </div>
             </Space>
           </div>

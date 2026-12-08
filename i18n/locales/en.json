@@ -544,5 +544,6 @@
   "Author": "Author",
   "This page language is excluded from translation": "This page language is excluded from translation",
   "This page is already in the target language": "This page is already in the target language",
-  "Failed to translate current page": "Failed to translate current page"
+  "Failed to translate current page": "Failed to translate current page",
+  "Other languages": "Other languages"
 }

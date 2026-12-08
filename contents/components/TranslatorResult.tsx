@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import Icon from '~lib/components/Icon';
 import {
   getBrowserLang,
-  getEngineLangCode,
   getLangAbbr,
   getLocalizedLangLabel,
   mapUiLangToI18nKey,
@@ -180,7 +179,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
       return;
     }
 
-    setTargetLang((current) => current || getEngineLangCode(getBrowserLang(), 'bing'));
+    setTargetLang((current) => current || getBrowserLang());
   }, [favoriteLangs, isRenderable, propTargetLang]);
 
   const translate = useCallback(

@@ -59,14 +59,16 @@ export type CustomEngineProvider =
  * 语言项接口
  */
 export interface LanguageItem {
-  label: string;      // 中文名
+  label: string;      // 原生语种名称
   abbr: string;       // 按钮缩写
   code: string;       // 统一内部 code（用于翻译）
+  zhLabel?: string;   // 中文名称（缺省时由 Intl.DisplayNames 自动解析）
+  enLabel?: string;   // 英文名称（缺省时由 Intl.DisplayNames 自动解析）
   google?: string;    // Google API code
   bing?: string;      // Bing API code
   deepl?: string;     // DeepL API code
   yandex?: string;    // Yandex API code
-  tts?: string;       // TTS 语音代码（全部用简写）
+  tts?: string;       // TTS 语音代码
 }
 
 /**

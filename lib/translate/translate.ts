@@ -4,6 +4,7 @@ import { deeplTranslate, deeplTranslateBatch } from '~background/translate/deepl
 import { googleTranslate, googleTranslateBatch } from '~background/translate/google';
 import { yandexTranslate, yandexTranslateBatch } from '~background/translate/yandex';
 import { cacheManager } from '~lib/cache/cache';
+import { isEngineLanguageSupported } from '~lib/constants/languages';
 import type { GlobalSettings, TranslateOptions, TranslateResult } from '~lib/constants/types';
 import { GLOBAL_SETTINGS_KEY } from '~lib/settings/settings';
 import { customDictionaryManager } from '~lib/storage/chrome_storage';
@@ -226,17 +227,43 @@ function createResult(
   };
 }
 
+function engineSupportsPair(engine: string, from: string, to: string) {
+  return isEngineLanguageSupported(to, engine) && isEngineLanguageSupported(from, engine);
+}
+
+function resolveBatchEngine(engine: string, from: string, to: string): string | undefined {
+  if (BATCH_TRANSLATE_ENGINE_FUNCTIONS[engine] && engineSupportsPair(engine, from, to)) {
+    return engine;
+  }
+
+  // Only swap batch engines automatically when a built-in engine does not support
+  // the requested language pair (e.g. DeepL -> Thai), leaving custom LLMs to run per item.
+  if (TRANSLATE_ENGINE_FUNCTIONS[engine]) {
+    return FALLBACK_ENGINE_ORDER.find(
+      (candidate) =>
+        candidate !== engine &&
+        Boolean(BATCH_TRANSLATE_ENGINE_FUNCTIONS[candidate]) &&
+        engineSupportsPair(candidate, from, to)
+    );
+  }
+
+  return undefined;
+}
+
 async function translateWithFallbacks(
   text: string,
   from: string,
   to: string,
   engine: string
 ) {
-  // Keep the requested engine first, then walk the remaining built-in engines.
-  const enginesToTry = [
+  // Keep the requested engine first, then walk the remaining built-in engines,
+  // skipping built-in engines known not to support the target/source language.
+  const candidates = [
     engine,
     ...FALLBACK_ENGINE_ORDER.filter((item) => item !== engine),
   ];
+  const supported = candidates.filter((candidate) => engineSupportsPair(candidate, from, to));
+  const enginesToTry = supported.length > 0 ? supported : candidates;
   let lastError: Error | null = null;
 
   for (const engineToTry of enginesToTry) {
@@ -336,9 +363,12 @@ export async function translateBatch(
     return results;
   }
 
-  const batchTranslate = BATCH_TRANSLATE_ENGINE_FUNCTIONS[engine];
+  const resolvedBatchEngine = resolveBatchEngine(engine, from, to);
+  const batchTranslate = resolvedBatchEngine
+    ? BATCH_TRANSLATE_ENGINE_FUNCTIONS[resolvedBatchEngine]
+    : undefined;
 
-  if (batchTranslate) {
+  if (batchTranslate && resolvedBatchEngine) {
     try {
       // Only the unresolved texts reach the batch API to avoid redoing dictionary/cache hits.
       const translations = await withTimeout(batchTranslate(pendingTexts, from, to));
@@ -362,15 +392,17 @@ export async function translateBatch(
       for (let index = 0; index < pendingTexts.length; index += 1) {
         const originalIndex = pendingIndexes[index];
         let translation = translations[index] || '';
+        let usedEngine = resolvedBatchEngine;
 
         if (shouldRetryIndividually(pendingTexts[index], translation)) {
           const fallbackResult = await translateWithFallbacks(
             pendingTexts[index],
             from,
             to,
-            engine
+            resolvedBatchEngine
           );
           translation = fallbackResult.translation;
+          usedEngine = fallbackResult.engine;
         }
 
         results[originalIndex] = createResult(
@@ -378,7 +410,7 @@ export async function translateBatch(
           translation,
           from,
           to,
-          engine,
+          usedEngine,
           false
         );
       }

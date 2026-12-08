@@ -1,4 +1,4 @@
-import { getBrowserLang, LANGUAGES } from '~lib/constants/languages';
+import { getBrowserLang, normalizeLangCodeLookup } from '~lib/constants/languages';
 
 const normalizeMetaLanguage = (value: string | null | undefined) => {
   if (!value) {
@@ -14,22 +14,7 @@ export const normalizePageLanguage = (value: string | null | undefined) => {
     return '';
   }
 
-  const exactMatch = LANGUAGES.find((language) => language.code === normalized);
-  if (exactMatch) {
-    return exactMatch.code;
-  }
-
-  const prefixMatch = LANGUAGES.find((language) => normalized.startsWith(language.code));
-  if (prefixMatch) {
-    return prefixMatch.code;
-  }
-
-  const baseMatch = LANGUAGES.find((language) => language.code.startsWith(`${normalized}-`));
-  if (baseMatch) {
-    return baseMatch.code;
-  }
-
-  return '';
+  return normalizeLangCodeLookup(normalized)?.code || '';
 };
 
 export const detectPageLanguage = (

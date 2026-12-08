@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { App, Button, Select, Tag } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '~lib/components/Icon';
-import { getLocalizedLangLabel, LANGUAGES } from '~lib/constants/languages';
+import {
+  buildLanguageSelectOptions,
+  filterLanguageSelectOption,
+  getLocalizedLangLabel,
+} from '~lib/constants/languages';
 import { useLanguageSettings } from '~lib/settings/settings';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
@@ -47,10 +51,45 @@ const LanguageSettings: React.FC = () => {
     void setTextTargetLanguage(defaultTextLang);
   }, [favorites, setTextTargetLanguage, textTarget]);
 
-  const languageOptions = LANGUAGES.map((language) => ({
-    label: getLocalizedLangLabel(language.code, i18n.language),
-    value: language.code
-  }));
+  const languageOptions = useMemo(
+    () =>
+      buildLanguageSelectOptions(i18n.language, {
+        favorites,
+        favoritesGroupLabel: t('Favorite languages'),
+        otherGroupLabel: t('Other languages'),
+      }),
+    [favorites, i18n.language, t]
+  );
+
+  const favoriteCandidateOptions = useMemo(
+    () =>
+      buildLanguageSelectOptions(i18n.language, {
+        exclude: favorites,
+      }),
+    [favorites, i18n.language]
+  );
+
+  const neverCandidateOptions = useMemo(
+    () =>
+      buildLanguageSelectOptions(i18n.language, {
+        favorites,
+        exclude: never,
+        favoritesGroupLabel: t('Favorite languages'),
+        otherGroupLabel: t('Other languages'),
+      }),
+    [favorites, i18n.language, never, t]
+  );
+
+  const alwaysCandidateOptions = useMemo(
+    () =>
+      buildLanguageSelectOptions(i18n.language, {
+        favorites,
+        exclude: always,
+        favoritesGroupLabel: t('Favorite languages'),
+        otherGroupLabel: t('Other languages'),
+      }),
+    [always, favorites, i18n.language, t]
+  );
 
   const saveAndNotify = async (action: () => Promise<unknown>) => {
     await action();
@@ -79,6 +118,8 @@ const LanguageSettings: React.FC = () => {
             onChange={(value) => saveAndNotify(() => setPageTargetLanguage(value))}
             style={{ width: 240, maxWidth: '100%' }}
             size="middle"
+            showSearch
+            filterOption={filterLanguageSelectOption}
           />
         </SettingsItem>
 
@@ -92,6 +133,8 @@ const LanguageSettings: React.FC = () => {
             onChange={(value) => saveAndNotify(() => setTextTargetLanguage(value))}
             style={{ width: 240, maxWidth: '100%' }}
             size="middle"
+            showSearch
+            filterOption={filterLanguageSelectOption}
           />
         </SettingsItem>
 
@@ -106,6 +149,8 @@ const LanguageSettings: React.FC = () => {
             style={{ width: 240, maxWidth: '100%' }}
             size="middle"
             placeholder={t('Select a language')}
+            showSearch
+            filterOption={filterLanguageSelectOption}
           />
         </SettingsItem>
       </SettingsGroup>
@@ -119,15 +164,14 @@ const LanguageSettings: React.FC = () => {
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Select
                 value={favoriteCandidate}
-                options={LANGUAGES.filter((language) => !favorites.includes(language.code)).map((language) => ({
-                  label: getLocalizedLangLabel(language.code, i18n.language),
-                  value: language.code
-                }))}
+                options={favoriteCandidateOptions}
                 onChange={setFavoriteCandidate}
                 style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
                 placeholder={t('Select a language')}
                 allowClear
+                showSearch
+                filterOption={filterLanguageSelectOption}
               />
               <Button
                 icon={<Icon name="plus" size={16} />}
@@ -175,15 +219,14 @@ const LanguageSettings: React.FC = () => {
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Select
                 value={neverCandidate}
-                options={LANGUAGES.filter((language) => !never.includes(language.code)).map((language) => ({
-                  label: getLocalizedLangLabel(language.code, i18n.language),
-                  value: language.code
-                }))}
+                options={neverCandidateOptions}
                 onChange={setNeverCandidate}
                 style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
                 placeholder={t('Select a language')}
                 allowClear
+                showSearch
+                filterOption={filterLanguageSelectOption}
               />
               <Button
                 icon={<Icon name="plus" size={16} />}
@@ -227,15 +270,14 @@ const LanguageSettings: React.FC = () => {
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <Select
                 value={alwaysCandidate}
-                options={LANGUAGES.filter((language) => !always.includes(language.code)).map((language) => ({
-                  label: getLocalizedLangLabel(language.code, i18n.language),
-                  value: language.code
-                }))}
+                options={alwaysCandidateOptions}
                 onChange={setAlwaysCandidate}
                 style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
                 placeholder={t('Select a language')}
                 allowClear
+                showSearch
+                filterOption={filterLanguageSelectOption}
               />
               <Button
                 icon={<Icon name="plus" size={16} />}

@@ -1,4 +1,5 @@
 import { DEFAULT_LLM_PROMPT, OPENAI_COMPATIBLE_PROVIDERS } from '~lib/constants/customEngines';
+import { getLocalizedLangLabel } from '~lib/constants/languages';
 import type { CustomEngine, CustomEngineProvider, GlobalSettings } from '~lib/constants/types';
 import { GLOBAL_SETTINGS_KEY } from '~lib/settings/settings';
 import { storageApi } from '~lib/storage/storage';
@@ -13,15 +14,30 @@ export interface AvailableLlmModel {
 const MAX_MODEL_LIST_PAGES = 20;
 const ANTHROPIC_API_VERSION = '2026-10-21';
 
+function formatPromptLanguage(code: string) {
+  if (!code || code === 'auto' || code === 'auto-detect') {
+    return 'auto-detect';
+  }
+
+  const label = getLocalizedLangLabel(code, 'en');
+  if (!label || label.toLowerCase() === code.toLowerCase()) {
+    return code;
+  }
+
+  return `${label} (${code})`;
+}
+
 function resolvePrompt(engine: CustomEngine, text: string, from: string, to: string) {
   const template = engine.prompt?.trim() || DEFAULT_LLM_PROMPT;
+  const formattedFrom = formatPromptLanguage(from);
+  const formattedTo = formatPromptLanguage(to);
 
   return template
     .replaceAll('{text}', text)
-    .replaceAll('{sourceLang}', from)
-    .replaceAll('{targetLang}', to)
-    .replaceAll('{from}', from)
-    .replaceAll('{to}', to);
+    .replaceAll('{sourceLang}', formattedFrom)
+    .replaceAll('{targetLang}', formattedTo)
+    .replaceAll('{from}', formattedFrom)
+    .replaceAll('{to}', formattedTo);
 }
 
 function mergeHeaders(engine: CustomEngine) {

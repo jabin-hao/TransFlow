@@ -1,3 +1,5 @@
+import { getEngineLangCode } from '~lib/constants/languages';
+
 let cachedKey: string | null = null;
 
 async function getGoogleApiKey(): Promise<string> {
@@ -27,59 +29,67 @@ async function getGoogleApiKey(): Promise<string> {
   return cachedKey;
 }
 
-export async function googleTranslate(text: string, from: string, to: string): Promise<string> {
-  try {
-    const apiKey = await getGoogleApiKey();
-    const url = "https://translate-pa.googleapis.com/v1/translateHtml";
-    // 支持多句，单句也兼容
-    const body = JSON.stringify([
-      [Array.isArray(text) ? text : [text], from, to],
-      "te"
-    ]);
-    const headers = {
-      "Content-Type": "application/application/json+protobuf",
-      "X-goog-api-key": apiKey
-    };
-    const res = await fetch(url, { method: "POST", headers, body });
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error(`Google翻译请求失败: ${res.status} ${errText}`);
-    }
-    const data = await res.json();
-    // 返回第一个翻译结果
-    if (Array.isArray(data) && Array.isArray(data[0]) && data[0][0]) {
-      return data[0][0];
-    }
-    console.error("Google翻译返回内容异常: " + JSON.stringify(data));
-  } catch (error) {
-    console.error('Google翻译错误:', error);
+function resolveGoogleLanguages(from: string, to: string) {
+  const fromMapped =
+    !from || from === 'auto' || from === 'auto-detect'
+      ? 'auto'
+      : getEngineLangCode(from, 'google') || 'auto';
+  const toMapped = getEngineLangCode(to, 'google');
+
+  if (!toMapped) {
+    throw new Error(`Unsupported Google target language: ${to}`);
   }
-} 
+
+  return { fromMapped, toMapped };
+}
+
+export async function googleTranslate(text: string, from: string, to: string): Promise<string> {
+  const { fromMapped, toMapped } = resolveGoogleLanguages(from, to);
+  const apiKey = await getGoogleApiKey();
+  const url = "https://translate-pa.googleapis.com/v1/translateHtml";
+  // 支持多句，单句也兼容
+  const body = JSON.stringify([
+    [Array.isArray(text) ? text : [text], fromMapped, toMapped],
+    "te"
+  ]);
+  const headers = {
+    "Content-Type": "application/application/json+protobuf",
+    "X-goog-api-key": apiKey
+  };
+  const res = await fetch(url, { method: "POST", headers, body });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Google翻译请求失败: ${res.status} ${errText}`);
+  }
+  const data = await res.json();
+  // 返回第一个翻译结果
+  if (Array.isArray(data) && Array.isArray(data[0]) && data[0][0]) {
+    return data[0][0];
+  }
+  throw new Error("Google翻译返回内容异常: " + JSON.stringify(data));
+}
 
 export async function googleTranslateBatch(texts: string[], from: string, to: string): Promise<string[]> {
-  try {
-    const apiKey = await getGoogleApiKey();
-    const url = "https://translate-pa.googleapis.com/v1/translateHtml";
-    const body = JSON.stringify([
-      [texts, from, to],
-      "te"
-    ]);
-    const headers = {
-      "Content-Type": "application/application/json+protobuf",
-      "X-goog-api-key": apiKey
-    };
-    const res = await fetch(url, { method: "POST", headers, body });
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error(`Google批量翻译请求失败: ${res.status} ${errText}`);
-    }
-    const data = await res.json();
-    // 返回批量翻译结果数组
-    if (Array.isArray(data) && Array.isArray(data[0])) {
-      return data[0];
-    }
-    console.error("Google批量翻译返回内容异常: " + JSON.stringify(data));
-  } catch (error) {
-    console.error('Google批量翻译错误:', error);
+  const { fromMapped, toMapped } = resolveGoogleLanguages(from, to);
+  const apiKey = await getGoogleApiKey();
+  const url = "https://translate-pa.googleapis.com/v1/translateHtml";
+  const body = JSON.stringify([
+    [texts, fromMapped, toMapped],
+    "te"
+  ]);
+  const headers = {
+    "Content-Type": "application/application/json+protobuf",
+    "X-goog-api-key": apiKey
+  };
+  const res = await fetch(url, { method: "POST", headers, body });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Google批量翻译请求失败: ${res.status} ${errText}`);
   }
-} 
+  const data = await res.json();
+  // 返回批量翻译结果数组
+  if (Array.isArray(data) && Array.isArray(data[0])) {
+    return data[0];
+  }
+  throw new Error("Google批量翻译返回内容异常: " + JSON.stringify(data));
+}
