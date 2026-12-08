@@ -16,9 +16,46 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: 'v1.0.2',
+    date: '2026-12-08',
+    latest: true,
+    releaseUrl: 'https://github.com/jabin-hao/TransFlow/releases/tag/v1.0.2',
+    zh: {
+      title: '139 种全球语言 · 输入框开关 · 编辑器光标修复',
+      features: [
+        '将翻译支持语种由 10 种扩展至 139 种全球语言（对齐 Google / Bing），完善多引擎代码映射与 Intl.DisplayNames 中英双语名称，并为常见新增语种补充 Edge Neural 语音音色。',
+        '在快捷弹窗（Popup）「功能开关」中新增「启用输入框翻译」快捷开关，随时一键启停。',
+      ],
+      improvements: [
+        '设置页与快捷弹窗的所有目标/偏好语言下拉框升级为可搜索选择框（支持按中文名、英文名、原生语种名与语言代码搜索），并将「常用语言」分组置顶。',
+        '为单条与批量翻译增加引擎能力感知自动回退（不支持语种自动切换至兼容内置引擎），并在自定义大模型提示词中附带可读英文语言名称。',
+        '升级网页语言检测（normalizePageLanguage），全面支持 139 种语言及区域/历史 BCP-47 别名且避免短前缀误匹配，同时为 Popup 启用纵向滚动以防展开站点规则时裁切按钮。',
+      ],
+      fixes: [
+        '修复在 Apifox、Monaco、CodeMirror、Ace、ProseMirror 及 contenteditable="plaintext-only" 等编辑器或点选编辑框中点击时，光标被重置回开头的问题（移除对宿主页面选区的 removeAllRanges() 调用并完善可编辑区域识别）。',
+        '保留规范语言代码透传至后台服务，确保划词与输入框翻译在默认引擎不支持小语种时能够正常回退生效。',
+      ],
+    },
+    en: {
+      title: '139 Global Languages · Input Translate Toggle · Web Editor Caret Fix',
+      features: [
+        'Expanded translation language support from 10 to 139 global languages (aligned with Google / Bing), with per-engine code mapping, Intl.DisplayNames bilingual labels, and expanded Edge Neural TTS voices.',
+        'Added a quick Enable input translation toggle switch inside the Popup Quick Settings panel.',
+      ],
+      improvements: [
+        'Upgraded all Options and Popup language dropdowns to searchable selects (by Chinese, English, native name, or language code) with favorite languages pinned at the top.',
+        'Added engine-capability-aware fallback for single and batch translations (automatically routing unsupported language pairs to compatible built-in engines) and included readable English language names in custom LLM prompts.',
+        'Upgraded webpage language detection (normalizePageLanguage) for all 139 languages and regional/legacy BCP-47 aliases without false prefix matches, and enabled vertical scrolling inside Popup.',
+      ],
+      fixes: [
+        'Fixed a bug where clicking inside web editors or click-to-edit inputs (such as Apifox, Monaco, CodeMirror, Ace, ProseMirror, and contenteditable="plaintext-only" fields) forced the cursor back to offset 0 by removing host window.getSelection().removeAllRanges() calls and expanding editable-context detection.',
+        'Preserved canonical language codes through content-script translation requests so engine fallback handles unsupported target languages reliably.',
+      ],
+    },
+  },
+  {
     version: 'v1.0.1',
     date: '2026-12-06',
-    latest: true,
     releaseUrl: 'https://github.com/jabin-hao/TransFlow/releases/tag/v1.0.1',
     zh: {
       title: '设计系统统一 · 界面与主题体验打磨 · 大模型与收藏夹增强',

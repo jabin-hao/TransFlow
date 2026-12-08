@@ -1,6 +1,6 @@
 import { sendToBackground } from '@plasmohq/messaging';
 
-import { getEngineLangCode, getTTSLang } from '~lib/constants/languages';
+import { getTTSLang } from '~lib/constants/languages';
 import {
   hasExtensionContextBeenInvalidated,
   isExtensionContextInvalidatedError,
@@ -75,17 +75,14 @@ export async function callTranslateAPI(
   to: string,
   engine = 'bing'
 ): Promise<{ result: string; engine: string }> {
-  const fromMapped = getEngineLangCode(from, engine);
-  const toMapped = getEngineLangCode(to, engine);
-
   try {
     const response = await requestHandle<TranslateResponseData>({
       service: 'translate',
       action: 'translate',
       text,
       options: {
-        from: fromMapped,
-        to: toMapped,
+        from,
+        to,
         engine,
         useCache: true,
       },

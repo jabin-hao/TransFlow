@@ -1,5 +1,4 @@
-import { isInputElement } from '../utils/domUtil';
-
+import { isInputElement, isNodeInInputElement } from '../utils/domUtil';
 
 // 检查点击路径中是否包含输入元素
 function pathContainsInputElement(path: EventTarget[]): boolean {
@@ -9,6 +8,22 @@ function pathContainsInputElement(path: EventTarget[]): boolean {
     }
     return false;
   });
+}
+
+function isInEditableContext(path?: EventTarget[]): boolean {
+  if (path && pathContainsInputElement(path)) {
+    return true;
+  }
+
+  if (isInputElement(document.activeElement)) {
+    return true;
+  }
+
+  const selection = window.getSelection();
+  return (
+    isNodeInInputElement(selection?.anchorNode) ||
+    isNodeInInputElement(selection?.focusNode)
+  );
 }
 
 // 检查是否点击在翻译组件内部
@@ -226,22 +241,26 @@ export const setupSelectionHandler = (
 
   const handleMouseUp = (e: MouseEvent) => {
     const path = e.composedPath();
-    
+
     // 0. 如果划词翻译功能未启用，不处理翻译逻辑
     if (!isTextTranslateEnabled) {
       isUserSelecting = false;
       return;
     }
-    
-    // 1. 如果点击路径中包含输入元素，直接返回，不处理翻译逻辑
-    if (pathContainsInputElement(path)) {
+
+    // 1. 如果点击在翻译组件内部，直接返回
+    if (isClickOnTranslatorComponent(path, shadowRoot)) {
       isUserSelecting = false;
       return;
     }
-    
-    // 2. 如果点击在翻译组件内部，直接返回
-    if (isClickOnTranslatorComponent(path, shadowRoot)) {
+
+    // 2. 如果点击路径或当前焦点位于输入/编辑器内，仅清理浮层状态，绝不触碰页面选区/光标
+    if (isInEditableContext(path)) {
       isUserSelecting = false;
+      if (currentSelectionRange) {
+        currentSelectionRange = null;
+        clearTranslationState();
+      }
       return;
     }
 
@@ -249,7 +268,16 @@ export const setupSelectionHandler = (
     setTimeout(() => {
       // 标记用户完成选择
       isUserSelecting = false;
-      
+
+      // 兼容 click-to-edit 场景：点击后页面延迟挂载并聚焦输入框，不能干扰刚建立的光标
+      if (isInEditableContext()) {
+        if (currentSelectionRange) {
+          currentSelectionRange = null;
+          clearTranslationState();
+        }
+        return;
+      }
+
       // 3. 处理文本选择逻辑
       const selection = window.getSelection();
       const text = selection?.toString().trim();
@@ -257,7 +285,7 @@ export const setupSelectionHandler = (
       if (text && text.length > 0 && selection && selection.rangeCount > 0) {
         const range = selection.getRangeAt(0);
         const rect = range.getBoundingClientRect();
-        
+
         // 验证选区是否有效
         if (rect.width > 0 && rect.height > 0) {
           currentSelectionRange = range.cloneRange(); // 保存选区的副本
@@ -267,15 +295,9 @@ export const setupSelectionHandler = (
           clearTranslationState();
         }
       } else {
-        // 4. 没有选中内容，且不是点击在翻译组件内部，清空所有
+        // 4. 没有选中内容，且不是点击在翻译组件内部，仅清理翻译 UI 状态，绝不调用 removeAllRanges()
         currentSelectionRange = null;
         clearTranslationState();
-        
-        // 清除选中状态
-        if (window.getSelection) {
-          const sel = window.getSelection();
-          if (sel) sel.removeAllRanges();
-        }
       }
     }, 50); // 减少延迟到50ms
   };
@@ -283,19 +305,19 @@ export const setupSelectionHandler = (
   // 优化 mousedown 事件处理器，减少对输入框的干扰
   const handleMouseDown = (e: MouseEvent) => {
     const path = e.composedPath();
-    
+
     // 如果划词翻译功能未启用，不处理翻译逻辑
     if (!isTextTranslateEnabled) {
       isUserSelecting = false;
       return;
     }
-    
-    // 如果点击路径中包含输入元素，直接返回，不处理任何逻辑
-    if (pathContainsInputElement(path)) {
+
+    // 如果点击路径或焦点中包含输入/编辑元素，直接返回，不处理任何逻辑
+    if (isInEditableContext(path)) {
       isUserSelecting = false;
       return;
     }
-    
+
     // 如果点击在翻译组件内部，不处理
     if (isClickOnTranslatorComponent(path, shadowRoot)) {
       isUserSelecting = false;
@@ -308,10 +330,10 @@ export const setupSelectionHandler = (
     // 简化清理逻辑 - 如果点击空白区域且没有立即开始拖拽，则清理状态
     setTimeout(() => {
       if (!isUserSelecting) return; // 如果已经在mouseup中处理了，就不再处理
-      
+
       const currentSelection = window.getSelection();
       const currentText = currentSelection?.toString().trim();
-      
+
       // 如果当前没有选中文本，则清空翻译状态
       if (!currentText) {
         currentSelectionRange = null;
@@ -326,19 +348,24 @@ export const setupSelectionHandler = (
     if (!isTextTranslateEnabled) {
       return;
     }
-    
+
     // 防止在用户明确开始选择时过早触发
     if (isUserSelecting) {
       return;
     }
 
+    // 输入框或编辑器内部的文本选中/光标移动不触发划词翻译
+    if (isInEditableContext()) {
+      return;
+    }
+
     const selection = window.getSelection();
     const text = selection?.toString().trim();
-    
+
     if (text && text.length > 0 && selection && selection.rangeCount > 0) {
       const range = selection.getRangeAt(0);
       const rect = range.getBoundingClientRect();
-      
+
       if (rect.width > 0 && rect.height > 0) {
         currentSelectionRange = range.cloneRange();
         showTranslationIcon(text, rect);
@@ -360,16 +387,20 @@ export const setupSelectionHandler = (
     }
 
     const path = e.composedPath();
-    
+
     // 如果鼠标在输入元素或翻译组件内部，不处理
-    if (pathContainsInputElement(path) || isClickOnTranslatorComponent(path, shadowRoot)) {
+    if (isInEditableContext(path) || isClickOnTranslatorComponent(path, shadowRoot)) {
       return;
     }
 
     // 设置悬停延迟
     hoverTimer = setTimeout(() => {
+      if (isInEditableContext()) {
+        return;
+      }
+
       const selection = window.getSelection();
-      
+
       // 如果已经有选中的文本，使用选中的文本
       if (selection && selection.toString().trim()) {
         const text = selection.toString().trim();
@@ -384,25 +415,25 @@ export const setupSelectionHandler = (
       } else {
         // 尝试获取鼠标位置的单词
         const range = document.caretRangeFromPoint(e.clientX, e.clientY);
-        if (range) {
+        if (range && !isNodeInInputElement(range.startContainer)) {
           // 扩展选区到完整单词
           const textNode = range.startContainer;
           if (textNode.nodeType === Node.TEXT_NODE) {
             const textContent = textNode.textContent || '';
             const offset = range.startOffset;
-            
+
             // 向前查找单词边界
             let start = offset;
             while (start > 0 && /\w/.test(textContent[start - 1])) {
               start--;
             }
-            
+
             // 向后查找单词边界
             let end = offset;
             while (end < textContent.length && /\w/.test(textContent[end])) {
               end++;
             }
-            
+
             if (start < end) {
               range.setStart(textNode, start);
               range.setEnd(textNode, end);
@@ -410,10 +441,8 @@ export const setupSelectionHandler = (
               if (text && text.length > 1) { // 至少2个字符才触发
                 const rect = range.getBoundingClientRect();
                 if (rect.width > 0 && rect.height > 0) {
-                  selection?.removeAllRanges();
-                  selection?.addRange(range);
                   currentSelectionRange = range.cloneRange();
-                  // 悬停翻译应该直接显示翻译结果
+                  // 悬停翻译应该直接显示翻译结果，不修改宿主页面选区
                   showTranslationIcon(text, rect, true); // 传入 forceTranslate=true
                 }
               }

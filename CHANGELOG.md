@@ -1,3 +1,21 @@
+## [1.0.2] - 2026-12-08
+
+### 🚀 Features
+
+- Expand translation support from 10 to 139 global languages aligned with Google / Bing, with per-engine mappings, `Intl.DisplayNames` bilingual names, and expanded Edge Neural TTS voices
+- Add quick **Enable input translation** toggle switch in Popup Quick Settings
+
+### 🎨 Improvements
+
+- Make Options and Popup language dropdowns searchable (by Chinese, English, native name, or code) with favorite languages pinned first
+- Add engine-capability-aware fallback for single and batch translations and readable English language labels in custom LLM prompts
+- Upgrade webpage language detection (`normalizePageLanguage`) for all 139 languages and regional/legacy aliases without false prefix matches, and enable vertical scroll in Popup
+
+### 🐛 Bug Fixes
+
+- Fix cursor reset bug in web editors and click-to-edit inputs (Apifox, Monaco, CodeMirror, Ace, ProseMirror, `contenteditable="plaintext-only"`) by removing host `removeAllRanges()` calls and expanding editable-context detection
+- Preserve canonical language codes when calling background translation from content scripts so engine fallback routes unsupported target languages cleanly
+
 ## [1.0.1] - 2026-12-06
 
 ### 🚀 Features

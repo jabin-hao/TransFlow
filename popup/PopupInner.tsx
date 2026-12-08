@@ -18,6 +18,7 @@ import {
   useCacheSettings,
   useDomainSettingsData,
   useEngineSettings,
+  useInputTranslateSettings,
   useLanguageSettings,
   usePageTranslateSettings,
   useSpeechSettings,
@@ -110,6 +111,7 @@ const PopupInner: React.FC = () => {
   const { pageTranslateSettings, updatePageTranslateSettings } = usePageTranslateSettings();
   const { domainSettings, setDomainSetting, deleteDomainSetting } = useDomainSettingsData();
   const { textTranslateSettings, toggleEnabled: toggleTextTranslate } = useTextTranslateSettings();
+  const { inputTranslateSettings, updateInputTranslate } = useInputTranslateSettings();
   const { speechSettings, toggleEnabled: toggleSpeech } = useSpeechSettings();
 
   const [isPageTranslated, setIsPageTranslated] = useState(false);
@@ -210,6 +212,11 @@ const PopupInner: React.FC = () => {
   const handleTextTranslateToggle = async (checked: boolean) => {
     await toggleTextTranslate();
     message.success(checked ? t('Selection translation enabled') : t('Selection translation disabled'));
+  };
+
+  const handleInputTranslateToggle = async (checked: boolean) => {
+    await updateInputTranslate({ enabled: checked });
+    message.success(checked ? t('Input translation enabled') : t('Input translation disabled'));
   };
 
   const handleCacheToggle = async (checked: boolean) => {
@@ -394,7 +401,8 @@ const PopupInner: React.FC = () => {
         style={{
           padding: '0 16px 8px',
           background: colors.surface,
-          overflow: 'hidden',
+          overflowY: 'auto',
+          overflowX: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           flex: 1
@@ -497,6 +505,10 @@ const PopupInner: React.FC = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text>{t('Enable text translation')}</Text>
                 <Switch checked={textTranslateSettings.enabled} onChange={handleTextTranslateToggle} />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text>{t('Enable input translation')}</Text>
+                <Switch checked={inputTranslateSettings.enabled} onChange={handleInputTranslateToggle} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text>{t('Enable site auto-translate')}</Text>
