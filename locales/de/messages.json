@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - Multi-Engine-Web- & Auswahlübersetzer",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "Leichter Multi-Engine-Webübersetzer für Auswahl, ganze Seiten, Eingabefelder, TTS-Vorlesen, Cache und Favoriten.",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

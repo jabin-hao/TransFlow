@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - Traduttore Web e di Selezione Multi-Motore",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "Traduttore web leggero multi-motore con traduzione di selezione, pagina intera, campi di testo, voce TTS, cache e preferiti.",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

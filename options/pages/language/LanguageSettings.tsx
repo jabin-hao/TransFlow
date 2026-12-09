@@ -55,8 +55,8 @@ const LanguageSettings: React.FC = () => {
     () =>
       buildLanguageSelectOptions(i18n.language, {
         favorites,
-        favoritesGroupLabel: t('Favorite languages'),
-        otherGroupLabel: t('Other languages'),
+        favoritesGroupLabel: t('common.favoriteLanguages'),
+        otherGroupLabel: t('common.otherLanguages'),
       }),
     [favorites, i18n.language, t]
   );
@@ -74,8 +74,8 @@ const LanguageSettings: React.FC = () => {
       buildLanguageSelectOptions(i18n.language, {
         favorites,
         exclude: never,
-        favoritesGroupLabel: t('Favorite languages'),
-        otherGroupLabel: t('Other languages'),
+        favoritesGroupLabel: t('common.favoriteLanguages'),
+        otherGroupLabel: t('common.otherLanguages'),
       }),
     [favorites, i18n.language, never, t]
   );
@@ -85,15 +85,15 @@ const LanguageSettings: React.FC = () => {
       buildLanguageSelectOptions(i18n.language, {
         favorites,
         exclude: always,
-        favoritesGroupLabel: t('Favorite languages'),
-        otherGroupLabel: t('Other languages'),
+        favoritesGroupLabel: t('common.favoriteLanguages'),
+        otherGroupLabel: t('common.otherLanguages'),
       }),
     [always, favorites, i18n.language, t]
   );
 
   const saveAndNotify = async (action: () => Promise<unknown>) => {
     await action();
-    message.success(t('Saved'));
+    message.success(t('common.saved'));
   };
 
   const tagListStyle: React.CSSProperties = {
@@ -104,13 +104,13 @@ const LanguageSettings: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t('Language settings')}
-      description={t('Configure target languages and language preferences')}
+      title={t('nav.languageSettings')}
+      description={t('language.configureTargetLanguagesAndLanguagePreferences')}
     >
-      <SettingsGroup title={t('Target languages')} first>
+      <SettingsGroup title={t('common.targetLanguages')} first>
         <SettingsItem
-          label={t('Page translation target')}
-          description={t('Target language for full-page translation')}
+          label={t('language.pageTranslationTarget')}
+          description={t('language.targetLanguageForFullPageTranslation')}
         >
           <Select
             value={pageTarget}
@@ -124,8 +124,8 @@ const LanguageSettings: React.FC = () => {
         </SettingsItem>
 
         <SettingsItem
-          label={t('Text translation target')}
-          description={t('Default target language for selection and quick translation')}
+          label={t('language.textTranslationTarget')}
+          description={t('language.defaultTargetLanguageForSelectionAnd')}
         >
           <Select
             value={textTarget}
@@ -139,8 +139,8 @@ const LanguageSettings: React.FC = () => {
         </SettingsItem>
 
         <SettingsItem
-          label={t('Input translation target')}
-          description={t('Dedicated target language for input translation')}
+          label={t('language.inputTranslationTarget')}
+          description={t('language.dedicatedTargetLanguageForInputTranslation')}
         >
           <Select
             value={inputTarget}
@@ -148,17 +148,17 @@ const LanguageSettings: React.FC = () => {
             onChange={(value) => saveAndNotify(() => setInputTargetLanguage(value))}
             style={{ width: 240, maxWidth: '100%' }}
             size="middle"
-            placeholder={t('Select a language')}
+            placeholder={t('common.selectLanguage')}
             showSearch
             filterOption={filterLanguageSelectOption}
           />
         </SettingsItem>
       </SettingsGroup>
 
-      <SettingsGroup title={t('Language preferences')}>
+      <SettingsGroup title={t('common.languagePreferences')}>
         <SettingsItem
-          label={t('Favorite languages')}
-          description={t('Preferred target languages, up to 3')}
+          label={t('common.favoriteLanguages')}
+          description={t('language.preferredTargetLanguagesUpTo3')}
         >
           <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
@@ -168,7 +168,7 @@ const LanguageSettings: React.FC = () => {
                 onChange={setFavoriteCandidate}
                 style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
-                placeholder={t('Select a language')}
+                placeholder={t('common.selectLanguage')}
                 allowClear
                 showSearch
                 filterOption={filterLanguageSelectOption}
@@ -181,7 +181,7 @@ const LanguageSettings: React.FC = () => {
                       return;
                     }
                     if (favorites.length >= 3) {
-                      message.warning(t('You can select up to 3 favorite languages'));
+                      message.warning(t('language.youCanSelectUpTo3'));
                       return;
                     }
                     await addFavoriteLanguage(favoriteCandidate);
@@ -191,7 +191,7 @@ const LanguageSettings: React.FC = () => {
                 disabled={!favoriteCandidate || favorites.length >= 3}
                 size="middle"
               >
-                {t('Add')}
+                {t('common.add')}
               </Button>
             </div>
             <div style={tagListStyle}>
@@ -212,8 +212,8 @@ const LanguageSettings: React.FC = () => {
         </SettingsItem>
 
         <SettingsItem
-          label={t('Never translate these languages')}
-          description={t('These languages will not be translated automatically')}
+          label={t('language.neverTranslateTheseLanguages')}
+          description={t('language.theseLanguagesWillNotBeTranslated')}
         >
           <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
@@ -223,7 +223,7 @@ const LanguageSettings: React.FC = () => {
                 onChange={setNeverCandidate}
                 style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
-                placeholder={t('Select a language')}
+                placeholder={t('common.selectLanguage')}
                 allowClear
                 showSearch
                 filterOption={filterLanguageSelectOption}
@@ -242,7 +242,7 @@ const LanguageSettings: React.FC = () => {
                 disabled={!neverCandidate}
                 size="middle"
               >
-                {t('Add')}
+                {t('common.add')}
               </Button>
             </div>
             <div style={tagListStyle}>
@@ -263,8 +263,8 @@ const LanguageSettings: React.FC = () => {
         </SettingsItem>
 
         <SettingsItem
-          label={t('Always translate these languages')}
-          description={t('These languages will always be translated to your target language')}
+          label={t('language.alwaysTranslateTheseLanguages')}
+          description={t('language.theseLanguagesWillAlwaysBeTranslated')}
         >
           <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 12 }}>
@@ -274,7 +274,7 @@ const LanguageSettings: React.FC = () => {
                 onChange={setAlwaysCandidate}
                 style={{ width: 240, maxWidth: '100%' }}
                 size="middle"
-                placeholder={t('Select a language')}
+                placeholder={t('common.selectLanguage')}
                 allowClear
                 showSearch
                 filterOption={filterLanguageSelectOption}
@@ -293,7 +293,7 @@ const LanguageSettings: React.FC = () => {
                 disabled={!alwaysCandidate}
                 size="middle"
               >
-                {t('Add')}
+                {t('common.add')}
               </Button>
             </div>
             <div style={tagListStyle}>

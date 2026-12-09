@@ -39,7 +39,7 @@ const getLocalizedLangBadge = (code: string, uiLanguage: string | undefined) => 
   const localizedLabel = getLocalizedLangLabel(code, uiLanguage);
   const normalizedUiLanguage = mapUiLangToI18nKey(uiLanguage);
 
-  if (normalizedUiLanguage === 'zh') {
+  if (normalizedUiLanguage === 'zh-CN' || normalizedUiLanguage === 'zh-TW') {
     if (code === 'zh-CN' || code === 'zh-TW') return '中';
     if (code === 'en') return '英';
     if (code === 'ja') return '日';
@@ -140,7 +140,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
 
   const favoriteLangs = languageSettings.favorites;
   const sourceText = originalText || text;
-  const translateFailedText = t('Translation failed, please try again');
+  const translateFailedText = t('content.translationFailedRetry');
   const customEngineNames = useMemo(
     () =>
       Object.fromEntries(
@@ -196,7 +196,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
         console.error('Translation failed:', error);
         setTranslatedText(
           isExtensionContextInvalidatedError(error)
-            ? 'Extension reloaded. Refresh the page and try again.'
+            ? t('content.extensionReloaded')
             : translateFailedText
         );
         setUsedEngine('');
@@ -340,17 +340,17 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
 
       if (isSpeaking) {
         await stopSpeaking();
-        showMessage('info', t('Done'));
+        showMessage('info', t('common.done'));
         return;
       }
 
       if (!translatedText || translatedText === translateFailedText) {
-        showMessage('warning', t('Nothing to copy'));
+        showMessage('warning', t('content.nothingToCopy'));
         return;
       }
 
       if (!targetLang) {
-        showMessage('warning', t('Select a language'));
+        showMessage('warning', t('common.selectLanguage'));
         return;
       }
 
@@ -360,7 +360,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
       } catch (error) {
         console.error('Manual speech failed:', error);
         setIsSpeaking(false);
-        showMessage('error', t('Speech test failed'));
+        showMessage('error', t('content.speechFailed'));
       }
     },
     [isSpeaking, setIsSpeaking, showMessage, speak, stopSpeaking, t, targetLang, translateFailedText, translatedText]
@@ -372,15 +372,15 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
       event.stopPropagation();
 
       if (!translatedText) {
-        showMessage('warning', t('Nothing to copy'));
+        showMessage('warning', t('content.nothingToCopy'));
         return;
       }
 
       try {
         await navigator.clipboard.writeText(translatedText);
-        showMessage('success', t('Copied'));
+        showMessage('success', t('content.copied'));
       } catch {
-        showMessage('error', t('Translation failed, please try again'));
+        showMessage('error', t('content.translationFailedRetry'));
       }
     },
     [showMessage, t, translatedText]
@@ -392,7 +392,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
       event.stopPropagation();
 
       if (!translatedText || translatedText === translateFailedText || !targetLang) {
-        showMessage('warning', t('Translation failed, please try again'));
+        showMessage('warning', t('content.translationFailedRetry'));
         return;
       }
 
@@ -404,7 +404,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
 
           if (favoriteItem && (await deleteFavorite(favoriteItem.id))) {
             setIsFavorited(false);
-            showMessage('success', t('Favorite removed'));
+            showMessage('success', t('content.favoriteRemoved'));
           }
 
           return;
@@ -417,11 +417,11 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
           })
         ) {
           setIsFavorited(true);
-          showMessage('success', t('Saved'));
+          showMessage('success', t('common.saved'));
         }
       } catch (error) {
         console.error('Favorite action failed:', error);
-        showMessage('error', t('Failed to remove favorite'));
+        showMessage('error', t('content.failedRemoveFavorite'));
       }
     },
     [
@@ -474,7 +474,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
                 size="small"
                 indicator={<Icon name="loader" size={14} style={{ color: '#1890ff' }} />}
               />
-              <span style={{ color: '#1890ff' }}>{t('Translating...')}</span>
+              <span style={{ color: '#1890ff' }}>{t('content.translating')}</span>
             </div>
           ) : (
             translatedText
@@ -484,7 +484,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
         <Divider style={{ margin: '12px 0 8px 0' }} />
         <div style={{ fontSize: 12, color: 'var(--ant-color-text-description)', marginTop: 4 }}>
           {usedEngine && translatedText !== translateFailedText
-            ? `${t('Translated by')} ${getEngineDisplayName(usedEngine, customEngineNames)}`
+            ? `${t('content.translatedBy')} ${getEngineDisplayName(usedEngine, customEngineNames)}`
             : null}
         </div>
         <div
@@ -527,7 +527,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
                 icon={<Icon name="volume-2" />}
                 size="small"
                 onClick={handleSpeak}
-                title={t('Speech settings')}
+                title={t('nav.speechSettings')}
                 style={{
                   marginRight: '4px',
                   color: isSpeaking ? 'var(--ant-color-text-light-solid)' : undefined,
@@ -542,7 +542,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
                 icon={isFavorited ? <Icon name="star-filled" /> : <Icon name="star" />}
                 size="small"
                 onClick={handleFavorite}
-                title={t('Favorites')}
+                title={t('nav.favorites')}
                 style={{
                   marginRight: '4px',
                   color: isFavorited ? 'var(--ant-color-text-light-solid)' : undefined,
@@ -556,7 +556,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
               icon={<Icon name="copy" />}
               size="small"
               onClick={handleCopy}
-              title={t('Copy')}
+              title={t('common.copy')}
               disabled={!translatedText || loading}
             />
           </div>

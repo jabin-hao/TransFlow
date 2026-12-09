@@ -44,7 +44,12 @@ function isClickOnTranslatorComponent(path: EventTarget[], shadowRoot: ShadowRoo
 // 文本选择和翻译触发逻辑
 export const setupSelectionHandler = (
   shadowRoot: ShadowRoot | null,
-  showTranslationIcon: (text: string, rect: DOMRect, forceTranslate?: boolean) => void,
+  showTranslationIcon: (
+    text: string,
+    rect: DOMRect,
+    forceTranslate?: boolean,
+    range?: Range
+  ) => void,
   clearTranslationState: () => void,
   isTextTranslateEnabled: boolean = true, // 新增：是否启用划词翻译
   settings: {
@@ -58,186 +63,7 @@ export const setupSelectionHandler = (
   }
 ) => {
   let currentSelectionRange: Range | null = null;
-  let iconUpdateTimer: NodeJS.Timeout | null = null;
-  let mutationObserver: MutationObserver | null = null;
-  const isConnectedSelectionNode = (node: Node | null): boolean => {
-    if (!node) {
-      return false;
-    }
-
-    if (node.isConnected) {
-      return true;
-    }
-
-    const root = node.getRootNode?.();
-    return root instanceof ShadowRoot ? root.host.isConnected : false;
-  };
   let isUserSelecting: boolean = false; // 跟踪用户是否正在选择文本
-
-  // 检查选区是否仍然有效（DOM节点未被删除）
-  const isSelectionValid = (range: Range): boolean => {
-    try {
-      // 检查 range 的容器节点是否仍在文档中
-      const startContainer = range.startContainer;
-      const endContainer = range.endContainer;
-      
-      return (
-        isConnectedSelectionNode(startContainer) &&
-        isConnectedSelectionNode(endContainer)
-      );
-    } catch (error) {
-      return false;
-    }
-  };
-
-  // 更新图标位置
-  const updateIconPosition = () => {
-    // 如果划词翻译功能未启用，不显示图标
-    if (!isTextTranslateEnabled) {
-      clearTranslationState();
-      currentSelectionRange = null;
-      return;
-    }
-    
-    if (currentSelectionRange) {
-      try {
-        // 首先检查保存的选区是否仍然有效
-        if (!isSelectionValid(currentSelectionRange)) {
-          clearTranslationState();
-          currentSelectionRange = null;
-          return;
-        }
-
-        // 重新获取当前选区，而不是依赖保存的 range
-        const selection = window.getSelection();
-        const text = selection?.toString().trim();
-        
-        if (text && text.length > 0 && selection && selection.rangeCount > 0) {
-          // 使用当前选区而不是保存的 range
-          const currentRange = selection.getRangeAt(0);
-          const rect = currentRange.getBoundingClientRect();
-          
-          // 检查选区是否仍然可见（在视窗内或部分可见）
-          if (rect.width > 0 && rect.height > 0) {
-            // 更新保存的选区引用
-            currentSelectionRange = currentRange.cloneRange();
-            showTranslationIcon(text, rect);
-          } else {
-            clearTranslationState();
-            currentSelectionRange = null;
-          }
-        } else {
-          clearTranslationState();
-          currentSelectionRange = null;
-        }
-      } catch (error) {
-        clearTranslationState();
-        currentSelectionRange = null;
-      }
-    }
-  };
-
-  // 防抖的位置更新
-  const debouncedUpdatePosition = () => {
-    if (iconUpdateTimer) {
-      clearTimeout(iconUpdateTimer);
-    }
-    iconUpdateTimer = setTimeout(updateIconPosition, 100);
-  };
-
-  // 处理滚动事件
-  const handleScroll = () => {
-    debouncedUpdatePosition();
-  };
-
-  // 处理窗口大小变化
-  const handleResize = () => {
-    debouncedUpdatePosition();
-  };
-
-  // 处理DOM变化（如动态内容加载）
-  const handleDOMChange = () => {
-    // 如果用户正在选择，延迟处理
-    if (isUserSelecting) {
-      if (iconUpdateTimer) {
-        clearTimeout(iconUpdateTimer);
-      }
-      iconUpdateTimer = setTimeout(() => {
-        if (!isUserSelecting) {
-          updateIconPosition();
-        }
-      }, 200);
-      return;
-    }
-
-    // 使用更短的延迟来快速响应DOM变化
-    if (iconUpdateTimer) {
-      clearTimeout(iconUpdateTimer);
-    }
-    iconUpdateTimer = setTimeout(updateIconPosition, 50);
-  };
-
-  // 设置 MutationObserver 监听DOM变化
-  const setupMutationObserver = () => {
-    if (mutationObserver) {
-      mutationObserver.disconnect();
-    }
-
-    mutationObserver = new MutationObserver((mutations) => {
-      // 如果用户正在选择文本，完全忽略DOM变化
-      if (isUserSelecting) {
-        return;
-      }
-
-      // 只有在存在当前选区时才处理DOM变化
-      if (!currentSelectionRange) {
-        return;
-      }
-
-      // 检查是否有真正影响布局的变化
-      const hasSignificantChange = mutations.some(mutation => {
-        // 排除翻译组件自身的变化
-        if (mutation.target && shadowRoot) {
-          const target = mutation.target as Element;
-          if (shadowRoot.contains(target)) {
-            return false;
-          }
-        }
-
-        // 只关注重要的DOM变化
-        if (mutation.type === 'childList') {
-          // 忽略文本节点的变化，只关注元素的添加删除
-          const hasElementChanges = Array.from(mutation.addedNodes).some(node => node.nodeType === Node.ELEMENT_NODE) ||
-                                   Array.from(mutation.removedNodes).some(node => node.nodeType === Node.ELEMENT_NODE);
-          return hasElementChanges;
-        }
-        
-        if (mutation.type === 'attributes') {
-          // 只关注可能影响位置的属性
-          const criticalAttributes = ['style', 'class', 'transform', 'data-*'];
-          return criticalAttributes.some(attr => 
-            mutation.attributeName === attr || 
-            (attr === 'data-*' && mutation.attributeName?.startsWith('data-'))
-          );
-        }
-        
-        return false;
-      });
-
-      if (hasSignificantChange) {
-        handleDOMChange();
-      }
-    });
-
-    // 减少监听范围，提高性能
-    mutationObserver.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['style', 'class', 'transform'], // 只监听关键属性
-      characterData: false // 不监听文本内容变化
-    });
-  };
 
   const handleMouseUp = (e: MouseEvent) => {
     const path = e.composedPath();
@@ -289,7 +115,7 @@ export const setupSelectionHandler = (
         // 验证选区是否有效
         if (rect.width > 0 && rect.height > 0) {
           currentSelectionRange = range.cloneRange(); // 保存选区的副本
-          showTranslationIcon(text, rect);
+          showTranslationIcon(text, rect, false, range);
         } else {
           currentSelectionRange = null;
           clearTranslationState();
@@ -368,7 +194,7 @@ export const setupSelectionHandler = (
 
       if (rect.width > 0 && rect.height > 0) {
         currentSelectionRange = range.cloneRange();
-        showTranslationIcon(text, rect);
+        showTranslationIcon(text, rect, false, range);
       }
     }
   };
@@ -405,11 +231,12 @@ export const setupSelectionHandler = (
       if (selection && selection.toString().trim()) {
         const text = selection.toString().trim();
         if (selection.rangeCount > 0) {
-          const rect = selection.getRangeAt(0).getBoundingClientRect();
+          const selectedRange = selection.getRangeAt(0);
+          const rect = selectedRange.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) {
-            currentSelectionRange = selection.getRangeAt(0).cloneRange();
+            currentSelectionRange = selectedRange.cloneRange();
             // 悬停翻译应该直接显示翻译结果
-            showTranslationIcon(text, rect, true); // 传入 forceTranslate=true
+            showTranslationIcon(text, rect, true, selectedRange); // 传入 forceTranslate=true
           }
         }
       } else {
@@ -443,7 +270,7 @@ export const setupSelectionHandler = (
                 if (rect.width > 0 && rect.height > 0) {
                   currentSelectionRange = range.cloneRange();
                   // 悬停翻译应该直接显示翻译结果，不修改宿主页面选区
-                  showTranslationIcon(text, rect, true); // 传入 forceTranslate=true
+                  showTranslationIcon(text, rect, true, range); // 传入 forceTranslate=true
                 }
               }
             }
@@ -457,38 +284,22 @@ export const setupSelectionHandler = (
   document.addEventListener('mouseup', handleMouseUp, { passive: true });
   document.addEventListener('mousedown', handleMouseDown, { passive: true });
   document.addEventListener('selectionchange', handleSelectionChange, { passive: true });
-  document.addEventListener('scroll', handleScroll, { passive: true });
-  window.addEventListener('resize', handleResize, { passive: true });
   
   // 添加悬停事件监听器
   if (settings.quickTranslate) {
     document.addEventListener('mousemove', handleMouseMove, { passive: true });
   }
   
-  // 设置DOM变化监听
-  setupMutationObserver();
-  
   return () => {
     // 清理定时器
-    if (iconUpdateTimer) {
-      clearTimeout(iconUpdateTimer);
-    }
     if (hoverTimer) {
       clearTimeout(hoverTimer);
-    }
-    
-    // 断开 MutationObserver
-    if (mutationObserver) {
-      mutationObserver.disconnect();
-      mutationObserver = null;
     }
     
     // 移除事件监听器
     document.removeEventListener('mouseup', handleMouseUp);
     document.removeEventListener('mousedown', handleMouseDown);
     document.removeEventListener('selectionchange', handleSelectionChange);
-    document.removeEventListener('scroll', handleScroll);
-    window.removeEventListener('resize', handleResize);
     document.removeEventListener('mousemove', handleMouseMove);
     
     // 清理状态

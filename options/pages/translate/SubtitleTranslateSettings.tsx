@@ -127,15 +127,15 @@ const SubtitleTranslateSettings: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t("Subtitle Translation")}
+      title={t('subtitleTranslate.subtitleTranslation')}
       description={t(
-        "Configure subtitle translation, speech-to-text subtitles, and display behavior for supported video platforms.",
+        'subtitleTranslate.configureSubtitleTranslationSpeechToText',
       )}>
-      <SettingsGroup title={t("Basic settings")} first>
+      <SettingsGroup title={t('common.basicSettings')} first>
         <SettingsItem
-          label={t("Enable Subtitle Translation")}
+          label={t('subtitleTranslate.enableSubtitleTranslation')}
           description={t(
-            "Turn on subtitle translation and speech-generated subtitles for supported video platforms.",
+            'subtitleTranslate.turnOnSubtitleTranslationAndSpeech',
           )}>
           <Switch
             checked={subtitleSettings.enabled}
@@ -146,10 +146,10 @@ const SubtitleTranslateSettings: React.FC = () => {
 
       {subtitleSettings.enabled && (
         <>
-          <SettingsGroup title={t("Supported Platforms")}>
+          <SettingsGroup title={t('subtitleTranslate.supportedPlatforms')}>
             <SettingsItem
-              label={t("YouTube")}
-              description={t("Translate subtitles automatically on YouTube.")}>
+              label={t('subtitleTranslate.youtube')}
+              description={t('subtitleTranslate.translateSubtitlesAutomaticallyOnYoutube')}>
               <Switch
                 checked={subtitleSettings.supportedPlatforms.youtube}
                 onChange={(checked) => updatePlatform("youtube", checked)}
@@ -157,9 +157,9 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t("Bilibili")}
+              label={t('subtitleTranslate.bilibili')}
               description={t(
-                "Translate subtitles automatically on Bilibili video pages.",
+                'subtitleTranslate.translateSubtitlesAutomaticallyOnBilibiliVideo',
               )}>
               <Switch
                 checked={subtitleSettings.supportedPlatforms.bilibili}
@@ -168,9 +168,9 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t("Netflix")}
+              label={t('subtitleTranslate.netflix')}
               description={t(
-                "Translate subtitles automatically on Netflix video pages.",
+                'subtitleTranslate.translateSubtitlesAutomaticallyOnNetflixVideo',
               )}>
               <Switch
                 checked={subtitleSettings.supportedPlatforms.netflix}
@@ -179,9 +179,9 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t("Prime Video")}
+              label={t('subtitleTranslate.primeVideo')}
               description={t(
-                "Translate subtitles automatically on Amazon Prime Video.",
+                'subtitleTranslate.translateSubtitlesAutomaticallyOnAmazonPrime',
               )}>
               <Switch
                 checked={subtitleSettings.supportedPlatforms.prime}
@@ -190,11 +190,11 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t("Translation settings")}>
+          <SettingsGroup title={t('nav.translationSettings')}>
             <SettingsItem
-              label={t("Auto Detect Language")}
+              label={t('subtitleTranslate.autoDetectLanguage')}
               description={t(
-                "Detect the source language of the current subtitle stream automatically.",
+                'subtitleTranslate.detectTheSourceLanguageOfThe',
               )}>
               <Switch
                 checked={subtitleSettings.autoDetectLanguage}
@@ -205,9 +205,9 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t("Auto Translate")}
+              label={t('subtitleTranslate.autoTranslate')}
               description={t(
-                "Translate subtitles as they appear during video playback.",
+                'subtitleTranslate.translateSubtitlesAsTheyAppearDuring',
               )}>
               <Switch
                 checked={subtitleSettings.autoTranslate}
@@ -216,9 +216,9 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t("Real-time Translation")}
+              label={t('subtitleTranslate.realTimeTranslation')}
               description={t(
-                "Translate each subtitle line immediately instead of waiting for a larger segment.",
+                'subtitleTranslate.translateEachSubtitleLineImmediatelyInstead',
               )}>
               <Switch
                 checked={subtitleSettings.realTimeTranslate}
@@ -229,23 +229,23 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t("Display Mode")}
-              description={t("Choose how translated subtitles are rendered.")}>
+              label={t('subtitleTranslate.displayMode')}
+              description={t('subtitleTranslate.chooseHowTranslatedSubtitlesAreRendered')}>
               <Radio.Group
                 value={subtitleSettings.displayMode}
                 onChange={(event) =>
                   updateSetting("displayMode", event.target.value)
                 }>
-                <Radio value="overlay">{t("Overlay")}</Radio>
-                <Radio value="replace">{t("Replace Original")}</Radio>
-                <Radio value="dual">{t("Dual Language")}</Radio>
+                <Radio value="overlay">{t('pdfTranslate.overlay')}</Radio>
+                <Radio value="replace">{t('subtitleTranslate.replaceOriginal')}</Radio>
+                <Radio value="dual">{t('subtitleTranslate.dualLanguage')}</Radio>
               </Radio.Group>
             </SettingsItem>
 
             <SettingsItem
-              label={t("Show Original Text")}
+              label={t('subtitleTranslate.showOriginalText')}
               description={t(
-                "Keep the source subtitle visible alongside the translation when possible.",
+                'subtitleTranslate.keepTheSourceSubtitleVisibleAlongside',
               )}>
               <Switch
                 checked={subtitleSettings.showOriginal}
@@ -255,11 +255,11 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t("Speech Recognition")}>
+          <SettingsGroup title={t('subtitleTranslate.speechRecognition')}>
             <SettingsItem
-              label={t("Enable Speech-to-Text")}
+              label={t('subtitleTranslate.enableSpeechToText')}
               description={t(
-                "Generate subtitles from speech when the platform does not provide them.",
+                'subtitleTranslate.generateSubtitlesFromSpeechWhenThe',
               )}>
               <Switch
                 checked={subtitleSettings.speechToText.enabled}
@@ -270,9 +270,9 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t("Recognition Language")}
+              label={t('subtitleTranslate.recognitionLanguage')}
               description={t(
-                "Select the source language used for speech recognition.",
+                'subtitleTranslate.selectTheSourceLanguageUsedFor',
               )}>
               <Select
                 value={subtitleSettings.speechToText.language}
@@ -281,18 +281,18 @@ const SubtitleTranslateSettings: React.FC = () => {
                 }
                 style={{ width: 120 }}
                 disabled={!subtitleSettings.speechToText.enabled}>
-                <Option value="auto">{t("Auto Detect")}</Option>
-                <Option value="zh-CN">{t("Chinese")}</Option>
-                <Option value="en">{t("English")}</Option>
-                <Option value="ja">{t("Japanese")}</Option>
-                <Option value="ko">{t("Korean")}</Option>
+                <Option value="auto">{t('subtitleTranslate.autoDetect')}</Option>
+                <Option value="zh-CN">{t('subtitleTranslate.chinese')}</Option>
+                <Option value="en">{t('subtitleTranslate.english')}</Option>
+                <Option value="ja">{t('subtitleTranslate.japanese')}</Option>
+                <Option value="ko">{t('subtitleTranslate.korean')}</Option>
               </Select>
             </SettingsItem>
 
             <SettingsItem
-              label={t("Recognition Accuracy")}
+              label={t('subtitleTranslate.recognitionAccuracy')}
               description={t(
-                "Balance speed and accuracy for speech recognition.",
+                'subtitleTranslate.balanceSpeedAndAccuracyForSpeech',
               )}>
               <Select
                 value={subtitleSettings.speechToText.accuracy}
@@ -301,17 +301,17 @@ const SubtitleTranslateSettings: React.FC = () => {
                 }
                 style={{ width: 120 }}
                 disabled={!subtitleSettings.speechToText.enabled}>
-                <Option value="fast">{t("Fast")}</Option>
-                <Option value="balanced">{t("Balanced")}</Option>
-                <Option value="high">{t("High Accuracy")}</Option>
+                <Option value="fast">{t('subtitleTranslate.fast')}</Option>
+                <Option value="balanced">{t('subtitleTranslate.balanced')}</Option>
+                <Option value="high">{t('subtitleTranslate.highAccuracy')}</Option>
               </Select>
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t("Subtitle Style")}>
+          <SettingsGroup title={t('subtitleTranslate.subtitleStyle')}>
             <SettingsItem
-              label={t("Font Size")}
-              description={t("Adjust the size of translated subtitles.")}>
+              label={t('subtitleTranslate.fontSize')}
+              description={t('subtitleTranslate.adjustTheSizeOfTranslatedSubtitles')}>
               <Slider
                 min={12}
                 max={32}
@@ -322,39 +322,39 @@ const SubtitleTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t("Font Family")}
-              description={t("Choose the subtitle font family.")}>
+              label={t('subtitleTranslate.fontFamily')}
+              description={t('subtitleTranslate.chooseTheSubtitleFontFamily')}>
               <Select
                 value={subtitleSettings.subtitleStyle.fontFamily}
                 onChange={(value: string) => updateStyleSetting("fontFamily", value)}
                 style={{ width: 150 }}>
                 <Option value="Arial">Arial</Option>
-                <Option value="SimSun">{t("SimSun")}</Option>
-                <Option value="SimHei">{t("SimHei")}</Option>
-                <Option value="Microsoft YaHei">{t("Microsoft YaHei")}</Option>
+                <Option value="SimSun">{t('pdfTranslate.simsun')}</Option>
+                <Option value="SimHei">{t('pdfTranslate.simhei')}</Option>
+                <Option value="Microsoft YaHei">{t('pdfTranslate.microsoftYahei')}</Option>
               </Select>
             </SettingsItem>
 
             <SettingsItem
-              label={t("Subtitle Position")}
-              description={t("Choose where translated subtitles are shown.")}>
+              label={t('subtitleTranslate.subtitlePosition')}
+              description={t('subtitleTranslate.chooseWhereTranslatedSubtitlesAreShown')}>
               <Radio.Group
                 value={subtitleSettings.subtitleStyle.position}
                 onChange={(event) =>
                   updateStyleSetting("position", event.target.value)
                 }>
-                <Radio value="top">{t("Top")}</Radio>
-                <Radio value="center">{t("Center")}</Radio>
-                <Radio value="bottom">{t("Bottom")}</Radio>
+                <Radio value="top">{t('subtitleTranslate.top')}</Radio>
+                <Radio value="center">{t('subtitleTranslate.center')}</Radio>
+                <Radio value="bottom">{t('subtitleTranslate.bottom')}</Radio>
               </Radio.Group>
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t("Cache Settings")}>
+          <SettingsGroup title={t('subtitleTranslate.cacheSettings')}>
             <SettingsItem
-              label={t("Cache Duration")}
+              label={t('subtitleTranslate.cacheDuration')}
               description={t(
-                "Cache translated subtitle segments to reduce repeated requests.",
+                'subtitleTranslate.cacheTranslatedSubtitleSegmentsToReduce',
               )}>
               <InputNumber
                 min={0}
@@ -365,36 +365,36 @@ const SubtitleTranslateSettings: React.FC = () => {
                     updateSetting("cacheDuration", value)
                   }
                 }}
-                addonAfter={t("days")}
+                addonAfter={t('subtitleTranslate.days')}
                 style={{ width: 120 }}
               />
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t("Quick Actions")}>
+          <SettingsGroup title={t('subtitleTranslate.quickActions')}>
             <SettingsItem
-              label={t("Common Actions")}
+              label={t('subtitleTranslate.commonActions')}
               description={t(
-                "Placeholder actions for the upcoming subtitle workflow.",
+                'subtitleTranslate.placeholderActionsForTheUpcomingSubtitle',
               )}>
               <Space wrap>
                 <Button
                   icon={<Icon name="reload" size={16} />}
                   disabled={!subtitleSettings.enabled}>
-                  {t("Re-detect Subtitles")}
+                  {t('subtitleTranslate.reDetectSubtitles')}
                 </Button>
                 <Button
                   icon={<Icon name="download" size={16} />}
                   disabled={!subtitleSettings.enabled}>
-                  {t("Export Translated Subtitles")}
+                  {t('subtitleTranslate.exportTranslatedSubtitles')}
                 </Button>
                 <Button
                   icon={<Icon name="settings" size={16} />}
                   disabled={!subtitleSettings.enabled}>
-                  {t("Open Style Settings")}
+                  {t('subtitleTranslate.openStyleSettings')}
                 </Button>
                 <Button type="link" disabled={!subtitleSettings.enabled}>
-                  {t("View Translation History")}
+                  {t('subtitleTranslate.viewTranslationHistory')}
                 </Button>
               </Space>
             </SettingsItem>

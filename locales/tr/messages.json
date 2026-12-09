@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - Çoklu Motorlu Web ve Seçim Çeviricisi",
+    "description": "Chrome Web Mağazası ve tarayıcıda gösterilen eklenti adı"
+  },
+  "extensionDescription": {
+    "message": "Seçim, tam sayfa, giriş alanı çevirisi, TTS okuma, önbellek ve favorileri destekleyen hafif çoklu motorlu web çeviri eklentisi.",
+    "description": "Chrome Web Mağazası ve tarayıcıda gösterilen eklenti açıklaması"
+  }
+}

@@ -21,23 +21,23 @@ const TextTranslateSettings: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t('Text translation settings')}
-      description={t('Configure translation behavior for selected text')}
+      title={t('textTranslate.textTranslationSettings')}
+      description={t('textTranslate.configureTranslationBehaviorForSelectedText')}
     >
-      <SettingsGroup title={t('Basic settings')} first>
+      <SettingsGroup title={t('common.basicSettings')} first>
         <SettingsItem
-          label={t('Enable text translation')}
-          description={t('Translate selected text on the page')}
+          label={t('popup.enableTextTranslation')}
+          description={t('textTranslate.translateSelectedTextOnThePage')}
         >
           <Switch checked={textTranslateSettings.enabled} onChange={toggleEnabled} />
         </SettingsItem>
       </SettingsGroup>
 
       {textTranslateSettings.enabled && (
-        <SettingsGroup title={t('Trigger settings')}>
+        <SettingsGroup title={t('common.triggerSettings')}>
           <SettingsItem
-            label={t('Auto translate selected text')}
-            description={t('Translate immediately after selecting text')}
+            label={t('textTranslate.autoTranslateSelectedText')}
+            description={t('textTranslate.translateImmediatelyAfterSelectingText')}
           >
             <Switch
               checked={textTranslateSettings.selectTranslate}
@@ -46,8 +46,8 @@ const TextTranslateSettings: React.FC = () => {
           </SettingsItem>
 
           <SettingsItem
-            label={t('Translate with hotkey')}
-            description={t('Translate selected text only after pressing the shortcut')}
+            label={t('textTranslate.translateWithHotkey')}
+            description={t('textTranslate.translateSelectedTextOnlyAfterPressing')}
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
               <Switch
@@ -63,15 +63,15 @@ const TextTranslateSettings: React.FC = () => {
                     lineHeight: settingsDesign.lineHeight.hint,
                   }}
                 >
-                  {t('Enable global shortcuts in Shortcut settings to select this option')}
+                  {t('common.enableShortcutsHint')}
                 </Typography.Text>
               )}
             </div>
           </SettingsItem>
 
           <SettingsItem
-            label={t('Quick translate')}
-            description={t('Show translation quickly after hover or selection')}
+            label={t('textTranslate.quickTranslate')}
+            description={t('textTranslate.showTranslationQuicklyAfterHoverOr')}
           >
             <Switch
               checked={textTranslateSettings.quickTranslate}

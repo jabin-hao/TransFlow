@@ -217,7 +217,7 @@ const EngineSettings: React.FC = () => {
     }
 
     if (!values.apiUrl?.trim()) {
-      message.error(t('Please enter an API URL'));
+      message.error(t('engine.pleaseEnterAnApiUrl'));
       return;
     }
 
@@ -225,7 +225,7 @@ const EngineSettings: React.FC = () => {
     try {
       headers = parseHeadersInput(values.headers);
     } catch {
-      message.error(t('Please provide valid JSON headers'));
+      message.error(t('engine.pleaseProvideValidJsonHeaders'));
       return;
     }
 
@@ -246,16 +246,16 @@ const EngineSettings: React.FC = () => {
 
       setAvailableModels(models);
       if (models.length > 0) {
-        message.success(t('Loaded {{count}} models', { count: models.length }));
+        message.success(t('engine.loadedModels', { count: models.length }));
       } else {
-        message.info(t('No models returned'));
+        message.info(t('engine.noModelsReturned'));
       }
     } catch (error) {
       const detail = error instanceof Error ? error.message : '';
       message.error(
         detail
-          ? t('Failed to load models: {{error}}', { error: detail })
-          : t('Failed to load models')
+          ? t('engine.failedToLoadModels', { error: detail })
+          : t('engine.failedToLoadModels2')
       );
     } finally {
       setLoadingModels(false);
@@ -270,16 +270,16 @@ const EngineSettings: React.FC = () => {
       try {
         nextEngine = buildCustomEnginePayload(values, editingEngine);
       } catch {
-        message.error(t('Please provide valid JSON headers'));
+        message.error(t('engine.pleaseProvideValidJsonHeaders'));
         return;
       }
 
       if (editingEngine) {
         await updateCustomEngine(editingEngine.id, nextEngine);
-        message.success(t('Engine updated'));
+        message.success(t('engine.engineUpdated'));
       } else {
         await addCustomEngine(nextEngine);
-        message.success(t('Engine added'));
+        message.success(t('engine.engineAdded'));
       }
 
       closeModal();
@@ -296,12 +296,12 @@ const EngineSettings: React.FC = () => {
       try {
         nextEngine = buildCustomEnginePayload(values, editingEngine);
       } catch {
-        message.error(t('Please provide valid JSON headers'));
+        message.error(t('engine.pleaseProvideValidJsonHeaders'));
         return;
       }
 
       if (!testText.trim()) {
-        message.error(t('Please enter text to test'));
+        message.error(t('engine.pleaseEnterTextToTest'));
         return;
       }
 
@@ -316,11 +316,11 @@ const EngineSettings: React.FC = () => {
       );
 
       setTestResult(translatedText);
-      message.success(t('Test translation succeeded'));
+      message.success(t('engine.testTranslationSucceeded'));
     } catch (error) {
       console.error('Custom engine test failed:', error);
       setTestResult('');
-      message.error(error instanceof Error ? error.message : t('Test translation failed'));
+      message.error(error instanceof Error ? error.message : t('engine.testTranslationFailed'));
     } finally {
       setTestingEngine(false);
     }
@@ -331,18 +331,18 @@ const EngineSettings: React.FC = () => {
     if (engine === engineId) {
       await setDefaultEngine('google');
     }
-    message.success(t('Engine deleted'));
+    message.success(t('engine.engineDeleted'));
   };
 
   return (
     <SettingsPageContainer
-      title={t('Engine settings')}
-      description={t('Configure translation and speech engines')}
+      title={t('nav.engineSettings')}
+      description={t('engine.configureTranslationAndSpeechEngines')}
     >
-      <SettingsGroup title={t('Translation engine')} first>
+      <SettingsGroup title={t('common.translationEngine')} first>
         <SettingsItem
-          label={t('Default translation engine')}
-          description={t('Choose the default provider for translation')}
+          label={t('engine.defaultTranslationEngine')}
+          description={t('engine.chooseTheDefaultProviderForTranslation')}
         >
           <Select
             value={engine}
@@ -370,8 +370,8 @@ const EngineSettings: React.FC = () => {
         <Divider style={{ margin: '8px 0 20px' }} />
 
         <SettingsItem
-          label={t('Configured engines')}
-          description={t('Manage custom translation providers')}
+          label={t('engine.configuredEngines')}
+          description={t('engine.manageCustomTranslationProviders')}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {customEngines.length === 0 ? (
@@ -383,7 +383,7 @@ const EngineSettings: React.FC = () => {
                   padding: '20px 0',
                 }}
               >
-                {t('No custom engines yet')}
+                {t('engine.noCustomEnginesYet')}
               </div>
             ) : (
               customEngines.map((customEngine) => (
@@ -423,7 +423,7 @@ const EngineSettings: React.FC = () => {
                             }}
                           >
                             <Tag color={customEngine.type === 'llm' ? 'purple' : 'blue'}>
-                              {customEngine.type === 'llm' ? t('LLM') : t('Custom API')}
+                              {customEngine.type === 'llm' ? t('engine.llm') : t('engine.customApi')}
                             </Tag>
                             <Tag>{getProviderOption(customEngine.provider).label}</Tag>
                             {customEngine.model ? <Tag>{customEngine.model}</Tag> : null}
@@ -443,14 +443,14 @@ const EngineSettings: React.FC = () => {
                         size="small"
                         onClick={() => openEditModal(customEngine)}
                       >
-                        {t('Edit engine')}
+                        {t('engine.editEngine')}
                       </Button>
                       <Button
                         size="small"
                         danger
                         onClick={() => void handleDeleteEngine(customEngine.id)}
                       >
-                        {t('Delete')}
+                        {t('common.delete')}
                       </Button>
                     </Space>
                   </div>
@@ -461,11 +461,11 @@ const EngineSettings: React.FC = () => {
         </SettingsItem>
 
         <SettingsItem
-          label={t('Add engine')}
-          description={t('Support custom APIs and LLM-based translation engines')}
+          label={t('engine.addEngine')}
+          description={t('engine.supportCustomApisAndLlmBased')}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <Divider style={{ margin: '8px 0' }}>{t('Quick add templates')}</Divider>
+            <Divider style={{ margin: '8px 0' }}>{t('engine.quickAddTemplates')}</Divider>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {LLM_ENGINE_TEMPLATES.map((template) => (
@@ -487,7 +487,7 @@ const EngineSettings: React.FC = () => {
                 onClick={() => openCreateModal()}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
               >
-                {t('Add custom engine')}
+                {t('engine.addCustomEngine')}
               </Button>
             </div>
 
@@ -501,11 +501,11 @@ const EngineSettings: React.FC = () => {
               }}
             >
               <div style={{ fontSize: settingsDesign.font.hint, lineHeight: settingsDesign.lineHeight.hint, fontWeight: 600, marginBottom: 4 }}>
-                {t('Custom API protocol')}
+                {t('engine.customApiProtocol')}
               </div>
               <div style={{ fontSize: settingsDesign.font.hint, lineHeight: settingsDesign.lineHeight.hint, color: colors.secondary }}>
                 {t(
-                  'The custom API will receive a POST JSON body with text, sourceLang, targetLang, from, and to. Return a JSON object with translation or translatedText.',
+                  'engine.theCustomApiWillReceiveA',
                 )}
               </div>
             </div>
@@ -520,11 +520,11 @@ const EngineSettings: React.FC = () => {
               }}
             >
               <div style={{ fontSize: settingsDesign.font.hint, lineHeight: settingsDesign.lineHeight.hint, fontWeight: 600, marginBottom: 4 }}>
-                {t('Built-in LLM adapters')}
+                {t('engine.builtInLlmAdapters')}
               </div>
               <div style={{ fontSize: settingsDesign.font.hint, lineHeight: settingsDesign.lineHeight.hint, color: colors.secondary }}>
                 {t(
-                  'OpenAI uses the Responses API; compatible providers including Zhipu and Doubao use Chat Completions; Anthropic uses Messages; Gemini uses generateContent; Ollama uses the chat API.',
+                  'engine.openaiUsesTheResponsesApiCompatible',
                 )}
               </div>
             </div>
@@ -532,16 +532,16 @@ const EngineSettings: React.FC = () => {
         </SettingsItem>
       </SettingsGroup>
 
-      <SettingsGroup title={t('Speech engine')}>
+      <SettingsGroup title={t('common.speechEngine')}>
         <SettingsItem
-          label={t('Speech synthesis engine')}
-          description={t('Choose the engine used for reading text aloud')}
+          label={t('engine.speechSynthesisEngine')}
+          description={t('common.speechEngineDesc')}
         >
           <Segmented
             value={speechSettings.engine || 'google'}
             onChange={async (value) => {
               await setSpeechEngine(value as TTSEngineType);
-              message.success(t('Speech engine updated'));
+              message.success(t('common.speechEngineUpdated'));
             }}
             options={TTS_ENGINES.map((engineOption) => ({
               label: (
@@ -557,16 +557,16 @@ const EngineSettings: React.FC = () => {
       </SettingsGroup>
 
       <Modal
-        title={editingEngine ? t('Edit engine') : t('Add engine')}
+        title={editingEngine ? t('engine.editEngine') : t('engine.addEngine')}
         open={engineModalVisible}
         onCancel={closeModal}
         width={720}
         footer={[
           <Button key="cancel" onClick={closeModal}>
-            {t('Cancel')}
+            {t('common.cancel')}
           </Button>,
           <Button key="save" type="primary" onClick={() => void handleSaveEngine()}>
-            {t('Save')}
+            {t('common.save')}
           </Button>,
         ]}
       >
@@ -582,17 +582,17 @@ const EngineSettings: React.FC = () => {
         >
           <Form.Item
             name="name"
-            label={t('Engine name')}
-            rules={[{ required: true, message: t('Please enter an engine name') }]}
+            label={t('engine.engineName')}
+            rules={[{ required: true, message: t('engine.pleaseEnterAnEngineName') }]}
           >
-            <Input placeholder={t('Example: My Translation API')} />
+            <Input placeholder={t('engine.exampleMyTranslationApi')} />
           </Form.Item>
 
-          <Form.Item name="type" label={t('Engine type')} rules={[{ required: true }]}>
+          <Form.Item name="type" label={t('engine.engineType')} rules={[{ required: true }]}>
             <Segmented
               options={[
-                { label: t('Custom API'), value: 'api' },
-                { label: t('LLM'), value: 'llm' },
+                { label: t('engine.customApi'), value: 'api' },
+                { label: t('engine.llm'), value: 'llm' },
               ]}
               onChange={(value) => handleTypeChange(value as 'api' | 'llm')}
             />
@@ -604,8 +604,8 @@ const EngineSettings: React.FC = () => {
                 <>
                   <Form.Item
                     name="provider"
-                    label={t('Provider')}
-                    rules={[{ required: true, message: t('Please choose a provider') }]}
+                    label={t('engine.provider')}
+                    rules={[{ required: true, message: t('engine.pleaseChooseAProvider') }]}
                   >
                     <Select
                       options={CUSTOM_ENGINE_PROVIDER_OPTIONS.filter(
@@ -624,18 +624,18 @@ const EngineSettings: React.FC = () => {
 
           <Form.Item
             name="apiUrl"
-            label={t('API URL')}
-            rules={[{ required: true, message: t('Please enter an API URL') }]}
+            label={t('engine.apiUrl')}
+            rules={[{ required: true, message: t('engine.pleaseEnterAnApiUrl') }]}
           >
             <Input placeholder="https://api.example.com/translate" />
           </Form.Item>
 
           <Form.Item
             name="apiKey"
-            label={t('API key')}
-            extra={t('If you leave custom Authorization headers empty, the API key will be injected automatically for supported providers.')}
+            label={t('engine.apiKey')}
+            extra={t('engine.ifYouLeaveCustomAuthorizationHeaders')}
           >
-            <Input.Password placeholder={t('Enter API key')} />
+            <Input.Password placeholder={t('engine.enterApiKey')} />
           </Form.Item>
 
           <Form.Item dependencies={['type']} noStyle>
@@ -643,37 +643,37 @@ const EngineSettings: React.FC = () => {
               getFieldValue('type') === 'llm' ? (
                 <>
                   <Form.Item
-                    label={t('Model name')}
+                    label={t('engine.modelName')}
                     required
-                    extra={t('Refresh the list for models available to your key, or enter a model ID manually.')}
+                    extra={t('engine.refreshTheListForModelsAvailable')}
                   >
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                       <Form.Item
                         name="model"
                         noStyle
-                        rules={[{ required: true, message: t('Please enter a model name') }]}
+                        rules={[{ required: true, message: t('engine.pleaseEnterAModelName') }]}
                       >
                         <AutoComplete
                           style={{ flex: 1, minWidth: 220 }}
                           options={availableModels.map(({ id, label }) => ({ value: id, label }))}
                           optionFilterProp="label"
-                          placeholder={t('Enter or refresh model ID')}
+                          placeholder={t('engine.enterOrRefreshModelId')}
                         />
                       </Form.Item>
                       <Button
                         onClick={() => void handleRefreshModels()}
                         loading={loadingModels}
                       >
-                        {t('Refresh models')}
+                        {t('engine.refreshModels')}
                       </Button>
                     </div>
                   </Form.Item>
 
                   <Form.Item
                     name="prompt"
-                    label={t('Translation prompt')}
-                    rules={[{ required: true, message: t('Please enter a prompt') }]}
-                    extra={t('Use placeholders {text}, {sourceLang}, and {targetLang}.')}
+                    label={t('engine.translationPrompt')}
+                    rules={[{ required: true, message: t('engine.pleaseEnterAPrompt') }]}
+                    extra={t('engine.usePlaceholdersAnd')}
                   >
                     <Input.TextArea rows={4} placeholder={DEFAULT_LLM_PROMPT} />
                   </Form.Item>
@@ -684,8 +684,8 @@ const EngineSettings: React.FC = () => {
 
           <Form.Item
             name="headers"
-            label={t('Headers (JSON)')}
-            extra={t('Optional custom headers for the upstream provider or API gateway.')}
+            label={t('engine.headersJson')}
+            extra={t('engine.optionalCustomHeadersForTheUpstream')}
           >
             <Input.TextArea
               rows={4}
@@ -699,12 +699,12 @@ const EngineSettings: React.FC = () => {
             items={[
               {
                 key: 'test-translation',
-                label: t('Test translation'),
+                label: t('engine.testTranslation'),
                 children: (
                   <div style={{ paddingTop: 4 }}>
                     <Form.Item
-                      label={t('Target language')}
-                      extra={t('The test request uses the current form values and sends English text to the selected target language.')}
+                      label={t('engine.targetLanguage')}
+                      extra={t('engine.theTestRequestUsesTheCurrent')}
                     >
                       <Select
                         value={testTargetLang}
@@ -718,7 +718,7 @@ const EngineSettings: React.FC = () => {
                       />
                     </Form.Item>
 
-                    <Form.Item label={t('Test text')}>
+                    <Form.Item label={t('engine.testText')}>
                       <Input.TextArea
                         rows={3}
                         value={testText}
@@ -732,7 +732,7 @@ const EngineSettings: React.FC = () => {
                         onClick={() => void handleTestEngine()}
                         loading={testingEngine}
                       >
-                        {t('Test translation')}
+                        {t('engine.testTranslation')}
                       </Button>
                     </div>
 
@@ -747,7 +747,7 @@ const EngineSettings: React.FC = () => {
                         }}
                       >
                         <div style={{ fontSize: settingsDesign.font.hint, fontWeight: 600, marginBottom: 6, color: isDark ? '#b7eb8f' : '#389e0d' }}>
-                          {t('Test result')}
+                          {t('engine.testResult')}
                         </div>
                         <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: colors.text }}>{testResult}</div>
                       </div>

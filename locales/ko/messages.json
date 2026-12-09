@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - 멀티 엔진 웹 및 선택 텍스트 번역기",
+    "description": "Chrome Web Store 및 브라우저에 표시되는 확장 프로그램 이름"
+  },
+  "extensionDescription": {
+    "message": "선택 번역, 전체 페이지 번역, 입력창 번역, TTS 음성 읽기, 캐시 및 즐겨찾기를 지원하는 가벼운 멀티 엔진 웹 번역기입니다.",
+    "description": "Chrome Web Store 및 브라우저에 표시되는 확장 프로그램 설명"
+  }
+}

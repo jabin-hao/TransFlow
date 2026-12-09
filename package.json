@@ -1,7 +1,7 @@
 {
   "name": "transflow",
   "displayName": "__MSG_extensionName__",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "__MSG_extensionDescription__",
   "author": "haojianbin",
   "scripts": {
@@ -15,6 +15,7 @@
     "package:edge": "plasmo package --target=edge-mv3",
     "package:firefox": "node scripts/package-firefox.mjs",
     "package:all": "pnpm build:chrome && pnpm package:chrome && pnpm build:edge && pnpm package:edge && pnpm build:firefox && pnpm package:firefox",
+    "i18n:check": "node scripts/check-i18n.mjs",
     "changelog": "git-cliff --offline -o CHANGELOG.md",
     "changelog:preview": "git-cliff --offline"
   },

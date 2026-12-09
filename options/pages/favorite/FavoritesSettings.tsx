@@ -171,11 +171,11 @@ const FavoritesSettings: React.FC = () => {
     try {
       const success = await deleteFavorite(id);
       message[success ? 'success' : 'error'](
-        success ? t('Favorite removed') : t('Failed to remove favorite')
+        success ? t('content.favoriteRemoved') : t('content.failedRemoveFavorite')
       );
     } catch (error) {
       console.error('Failed to remove favorite:', error);
-      message.error(t('Failed to remove favorite'));
+      message.error(t('content.failedRemoveFavorite'));
     }
   };
 
@@ -183,11 +183,11 @@ const FavoritesSettings: React.FC = () => {
     try {
       const success = await clearFavorites();
       message[success ? 'success' : 'error'](
-        success ? t('All favorites cleared') : t('Failed to clear favorites')
+        success ? t('favorites.allFavoritesCleared') : t('favorites.failedToClearFavorites')
       );
     } catch (error) {
       console.error('Failed to clear favorites:', error);
-      message.error(t('Failed to clear favorites'));
+      message.error(t('favorites.failedToClearFavorites'));
     }
   };
 
@@ -202,7 +202,7 @@ const FavoritesSettings: React.FC = () => {
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    message.success(t('Favorites exported'));
+    message.success(t('favorites.favoritesExported'));
   };
 
   const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -218,26 +218,26 @@ const FavoritesSettings: React.FC = () => {
       importedData = parseFavoritesCsv(await file.text());
     } catch (error) {
       console.error('Invalid favorites CSV:', error);
-      message.error(t('Invalid CSV format'));
+      message.error(t('favorites.invalidCsvFormat'));
       return;
     }
 
     if (importedData.length === 0) {
-      message.error(t('Invalid CSV format'));
+      message.error(t('favorites.invalidCsvFormat'));
       return;
     }
 
     try {
       const success = await replaceFavorites([...favorites, ...importedData]);
       if (!success) {
-        message.error(t('Failed to import favorites'));
+        message.error(t('favorites.failedToImportFavorites'));
         return;
       }
 
-      message.success(t('Imported {{count}} favorites', { count: importedData.length }));
+      message.success(t('favorites.importedFavorites', { count: importedData.length }));
     } catch (error) {
       console.error('Failed to import favorites:', error);
-      message.error(t('Failed to import favorites'));
+      message.error(t('favorites.failedToImportFavorites'));
     }
   };
 
@@ -245,24 +245,24 @@ const FavoritesSettings: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t('Favorites')}
-      description={t('Manage, search, and export your saved words and phrases')}
+      title={t('nav.favorites')}
+      description={t('favorites.manageSearchAndExportYourSaved')}
     >
-      <SettingsGroup title={t('Basic settings')} first>
+      <SettingsGroup title={t('common.basicSettings')} first>
         <SettingsItem
-          label={t('Enable favorites')}
-          description={t('Allow saving words and phrases from translation results')}
+          label={t('favorites.enableFavorites')}
+          description={t('favorites.allowSavingWordsAndPhrasesFrom')}
         >
           <Switch checked={favoritesSettings.enabled} onChange={toggleEnabled} />
         </SettingsItem>
       </SettingsGroup>
 
       {favoritesSettings.enabled && (
-        <SettingsGroup title={t('My favorites')}>
-          <SettingsItem label={t('Search and manage')}>
+        <SettingsGroup title={t('favorites.myFavorites')}>
+          <SettingsItem label={t('favorites.searchAndManage')}>
             <Space direction="vertical" style={{ width: '100%' }}>
               <Search
-                placeholder={t('Search original or translated text')}
+                placeholder={t('favorites.searchOriginalOrTranslatedText')}
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
                 style={{ width: 320, maxWidth: '100%' }}
@@ -282,22 +282,22 @@ const FavoritesSettings: React.FC = () => {
                   onClick={handleExport}
                   disabled={favorites.length === 0}
                 >
-                  {t('Export favorites')}
+                  {t('favorites.exportFavorites')}
                 </Button>
                 <Button
                   icon={<Icon name="import" size={16} />}
                   onClick={() => importFileRef.current?.click()}
                 >
-                  {t('Import favorites')}
+                  {t('favorites.importFavorites')}
                 </Button>
                 <Popconfirm
-                  title={t('Clear all favorites?')}
+                  title={t('favorites.clearAllFavorites')}
                   onConfirm={handleBatchDelete}
-                  okText={t('Confirm')}
-                  cancelText={t('Cancel')}
+                  okText={t('common.confirm')}
+                  cancelText={t('common.cancel')}
                 >
                   <Button danger disabled={favorites.length === 0}>
-                    {t('Clear favorites')}
+                    {t('favorites.clearFavorites')}
                   </Button>
                 </Popconfirm>
               </Space>
@@ -305,8 +305,8 @@ const FavoritesSettings: React.FC = () => {
           </SettingsItem>
 
           <SettingsItem
-            label={t('Favorite list')}
-            description={t('Total {{total}}, showing {{shown}}', {
+            label={t('favorites.favoriteList')}
+            description={t('favorites.totalShowing', {
               total: favorites.length,
               shown: filteredFavorites.length
             })}
@@ -314,7 +314,7 @@ const FavoritesSettings: React.FC = () => {
             {filteredFavorites.length === 0 ? (
               <Empty
                 description={
-                  favorites.length === 0 ? t('No favorites yet') : t('No matching favorites')
+                  favorites.length === 0 ? t('favorites.noFavoritesYet') : t('favorites.noMatchingFavorites')
                 }
                 style={{ margin: '40px 0' }}
               />
@@ -328,12 +328,12 @@ const FavoritesSettings: React.FC = () => {
                       size="small"
                       hoverable
                       actions={[
-                        <Tooltip key="delete" title={t('Delete')}>
+                        <Tooltip key="delete" title={t('common.delete')}>
                           <Popconfirm
-                            title={t('Delete this favorite?')}
+                            title={t('favorites.deleteThisFavorite')}
                             onConfirm={() => handleDelete(item.id)}
-                            okText={t('Confirm')}
-                            cancelText={t('Cancel')}
+                            okText={t('common.confirm')}
+                            cancelText={t('common.cancel')}
                           >
                             <Button
                               type="text"

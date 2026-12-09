@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - Web- en selectievertaler met meerdere engines",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "Lichte webvertaler met meerdere engines voor selectie-, pagina- en invoervertaling, TTS, cache en favorieten.",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

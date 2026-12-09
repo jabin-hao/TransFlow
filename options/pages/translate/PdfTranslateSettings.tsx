@@ -70,13 +70,13 @@ const PdfTranslateSettings: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t('PDF translation')}
-      description={t('Configure translation behavior for PDF documents opened in the browser')}
+      title={t('nav.pdfTranslation')}
+      description={t('pdfTranslate.configureTranslationBehaviorForPdfDocuments')}
     >
-      <SettingsGroup title={t('Basic settings')} first>
+      <SettingsGroup title={t('common.basicSettings')} first>
         <SettingsItem
-          label={t('Enable PDF translation')}
-          description={t('Allow translating PDF documents opened in the browser')}
+          label={t('pdfTranslate.enablePdfTranslation')}
+          description={t('pdfTranslate.allowTranslatingPdfDocumentsOpenedIn')}
         >
           <Switch checked={pdfSettings.enabled} onChange={(checked) => updateSetting('enabled', checked)} />
         </SettingsItem>
@@ -84,10 +84,10 @@ const PdfTranslateSettings: React.FC = () => {
 
       {pdfSettings.enabled && (
         <>
-          <SettingsGroup title={t('Translation settings')}>
+          <SettingsGroup title={t('nav.translationSettings')}>
             <SettingsItem
-              label={t('Auto detect language')}
-              description={t('Detect the source language automatically')}
+              label={t('pdfTranslate.autoDetectLanguage')}
+              description={t('pdfTranslate.detectTheSourceLanguageAutomatically')}
             >
               <Switch
                 checked={pdfSettings.autoDetectLanguage}
@@ -96,29 +96,29 @@ const PdfTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t('Translate mode')}
-              description={t('Choose how translated PDF text should be displayed')}
+              label={t('pdfTranslate.translateMode')}
+              description={t('pdfTranslate.chooseHowTranslatedPdfTextShould')}
             >
               <Radio.Group
                 value={pdfSettings.translateMode}
                 onChange={(event) => updateSetting('translateMode', event.target.value as PdfTranslateMode)}
               >
-                <Radio value="overlay">{t('Overlay')}</Radio>
-                <Radio value="replace">{t('Replace original')}</Radio>
-                <Radio value="side-by-side">{t('Side by side')}</Radio>
+                <Radio value="overlay">{t('pdfTranslate.overlay')}</Radio>
+                <Radio value="replace">{t('pdfTranslate.replaceOriginal')}</Radio>
+                <Radio value="side-by-side">{t('pdfTranslate.sideBySide')}</Radio>
               </Radio.Group>
             </SettingsItem>
 
             <SettingsItem
-              label={t('Show original')}
-              description={t('Keep original text visible with the translation')}
+              label={t('pdfTranslate.showOriginal')}
+              description={t('pdfTranslate.keepOriginalTextVisibleWithThe')}
             >
               <Switch checked={pdfSettings.showOriginal} onChange={(checked) => updateSetting('showOriginal', checked)} />
             </SettingsItem>
 
             <SettingsItem
-              label={t('Translation position')}
-              description={t('Choose where translated text appears relative to the original')}
+              label={t('pdfTranslate.translationPosition')}
+              description={t('pdfTranslate.chooseWhereTranslatedTextAppearsRelative')}
             >
               <Select
                 value={pdfSettings.translationPosition}
@@ -126,40 +126,40 @@ const PdfTranslateSettings: React.FC = () => {
                 style={{ width: 140 }}
                 disabled={pdfSettings.translateMode === 'replace'}
               >
-                <Select.Option value="below">{t('Below')}</Select.Option>
-                <Select.Option value="above">{t('Above')}</Select.Option>
-                <Select.Option value="right">{t('Right')}</Select.Option>
+                <Select.Option value="below">{t('pdfTranslate.below')}</Select.Option>
+                <Select.Option value="above">{t('pdfTranslate.above')}</Select.Option>
+                <Select.Option value="right">{t('pdfTranslate.right')}</Select.Option>
               </Select>
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t('Trigger settings')}>
+          <SettingsGroup title={t('common.triggerSettings')}>
             <SettingsItem
-              label={t('Trigger method')}
-              description={t('Choose how PDF translation is triggered')}
+              label={t('pdfTranslate.triggerMethod')}
+              description={t('pdfTranslate.chooseHowPdfTranslationIsTriggered')}
             >
               <Radio.Group
                 value={pdfSettings.triggerMethod}
                 onChange={(event) => updateSetting('triggerMethod', event.target.value as PdfTriggerMethod)}
               >
-                <Radio value="hover">{t('Hover')}</Radio>
-                <Radio value="click">{t('Click')}</Radio>
-                <Radio value="selection">{t('Selection')}</Radio>
+                <Radio value="hover">{t('pdfTranslate.hover')}</Radio>
+                <Radio value="click">{t('pdfTranslate.click')}</Radio>
+                <Radio value="selection">{t('pdfTranslate.selection')}</Radio>
               </Radio.Group>
             </SettingsItem>
 
             <SettingsItem
-              label={t('Auto translate')}
-              description={t('Translate the document automatically when it opens')}
+              label={t('pdfTranslate.autoTranslate')}
+              description={t('pdfTranslate.translateTheDocumentAutomaticallyWhenIt')}
             >
               <Switch checked={pdfSettings.autoTranslate} onChange={(checked) => updateSetting('autoTranslate', checked)} />
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t('Display settings')}>
+          <SettingsGroup title={t('pdfTranslate.displaySettings')}>
             <SettingsItem
-              label={t('Font size')}
-              description={t('Control translated text size')}
+              label={t('pdfTranslate.fontSize')}
+              description={t('pdfTranslate.controlTranslatedTextSize')}
             >
               <Slider
                 min={10}
@@ -171,8 +171,8 @@ const PdfTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t('Font family')}
-              description={t('Choose the font used for translated text')}
+              label={t('pdfTranslate.fontFamily')}
+              description={t('pdfTranslate.chooseTheFontUsedForTranslated')}
             >
               <Select
                 value={pdfSettings.fontSettings.fontFamily}
@@ -180,17 +180,17 @@ const PdfTranslateSettings: React.FC = () => {
                 style={{ width: 160 }}
               >
                 <Select.Option value="Arial">Arial</Select.Option>
-                <Select.Option value="SimSun">{t('SimSun')}</Select.Option>
-                <Select.Option value="SimHei">{t('SimHei')}</Select.Option>
-                <Select.Option value="Microsoft YaHei">{t('Microsoft YaHei')}</Select.Option>
+                <Select.Option value="SimSun">{t('pdfTranslate.simsun')}</Select.Option>
+                <Select.Option value="SimHei">{t('pdfTranslate.simhei')}</Select.Option>
+                <Select.Option value="Microsoft YaHei">{t('pdfTranslate.microsoftYahei')}</Select.Option>
               </Select>
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t('Advanced settings')}>
+          <SettingsGroup title={t('common.advancedSettings')}>
             <SettingsItem
-              label={t('Preserve formatting')}
-              description={t('Keep the original layout and formatting where possible')}
+              label={t('pdfTranslate.preserveFormatting')}
+              description={t('pdfTranslate.keepTheOriginalLayoutAndFormatting')}
             >
               <Switch
                 checked={pdfSettings.preserveFormatting}
@@ -199,30 +199,30 @@ const PdfTranslateSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t('Scroll sync')}
-              description={t('Keep translated overlays aligned while scrolling')}
+              label={t('pdfTranslate.scrollSync')}
+              description={t('pdfTranslate.keepTranslatedOverlaysAlignedWhileScrolling')}
             >
               <Switch checked={pdfSettings.scrollSync} onChange={(checked) => updateSetting('scrollSync', checked)} />
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t('Quick actions')}>
+          <SettingsGroup title={t('pdfTranslate.quickActions')}>
             <SettingsItem
-              label={t('Common actions')}
-              description={t('Preview and maintenance actions for PDF translation')}
+              label={t('pdfTranslate.commonActions')}
+              description={t('pdfTranslate.previewAndMaintenanceActionsForPdf')}
             >
               <Space wrap>
                 <Button icon={<Icon name="book" size={16} />} disabled={!pdfSettings.enabled}>
-                  {t('Preview translation')}
+                  {t('pdfTranslate.previewTranslation')}
                 </Button>
                 <Button icon={<Icon name="reload" size={16} />} disabled={!pdfSettings.enabled}>
-                  {t('Retranslate page')}
+                  {t('pdfTranslate.retranslatePage')}
                 </Button>
                 <Button icon={<Icon name="export" size={16} />} disabled={!pdfSettings.enabled}>
-                  {t('Export translated text')}
+                  {t('pdfTranslate.exportTranslatedText')}
                 </Button>
                 <Button type="link" disabled={!pdfSettings.enabled}>
-                  {t('View translation history')}
+                  {t('pdfTranslate.viewTranslationHistory')}
                 </Button>
               </Space>
             </SettingsItem>

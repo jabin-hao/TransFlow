@@ -97,7 +97,7 @@ const SpeechSettings: React.FC = () => {
       }
     }
 
-    throw new Error(t('Speech test failed'));
+    throw new Error(t('content.speechFailed'));
   };
 
   const resolveTestLanguage = () => {
@@ -131,7 +131,7 @@ const SpeechSettings: React.FC = () => {
   const handleEngineChange = async (engine: TTSEngineType) => {
     stopTestAudio();
     await setEngine(engine);
-    message.success(t('Speech engine updated'));
+    message.success(t('common.speechEngineUpdated'));
   };
 
   const playArrayBuffer = async (audioData: ArrayBuffer) => {
@@ -191,9 +191,9 @@ const SpeechSettings: React.FC = () => {
     window.speechSynthesis.speak(utterance);
   };
 
-  const testSpeech = async (text = t('This is a speech test')) => {
+  const testSpeech = async (text = t('speech.thisIsASpeechTest')) => {
     try {
-      message.info(t('Playing test speech...'));
+      message.info(t('speech.playingTestSpeech'));
       stopTestAudio();
 
       if (engineKey === 'browser' || engineKey === 'local') {
@@ -225,7 +225,7 @@ const SpeechSettings: React.FC = () => {
       await playArrayBuffer(normalizeAudioBuffer(audioData));
     } catch (error) {
       console.error('Speech test failed:', error);
-      message.error(error instanceof Error ? error.message : t('Speech test failed'));
+      message.error(error instanceof Error ? error.message : t('content.speechFailed'));
     }
   };
 
@@ -233,11 +233,11 @@ const SpeechSettings: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t('Speech settings')}
-      description={t('Configure reading and playback behavior')}
+      title={t('nav.speechSettings')}
+      description={t('speech.configureReadingAndPlaybackBehavior')}
     >
-      <SettingsGroup title={t('Basic settings')} first>
-        <SettingsItem label={t('Enable speech')} description={t('Read translated text aloud')}>
+      <SettingsGroup title={t('common.basicSettings')} first>
+        <SettingsItem label={t('popup.enableSpeech')} description={t('speech.readTranslatedTextAloud')}>
           <Switch
             checked={speechSettings.enabled}
             onChange={(checked) => void handleSettingChange('enabled', checked)}
@@ -247,10 +247,10 @@ const SpeechSettings: React.FC = () => {
 
       {speechSettings.enabled && (
         <>
-          <SettingsGroup title={t('Voice settings')}>
+          <SettingsGroup title={t('speech.voiceSettings')}>
             <SettingsItem
-              label={t('Speech engine')}
-              description={t('Choose the engine used for reading text aloud')}
+              label={t('common.speechEngine')}
+              description={t('common.speechEngineDesc')}
             >
               <Select
                 value={speechSettings.engine || 'google'}
@@ -269,13 +269,13 @@ const SpeechSettings: React.FC = () => {
             </SettingsItem>
 
             <SettingsItem
-              label={t('Default voice')}
+              label={t('speech.defaultVoice')}
               description={
                 engineKey === 'edge'
-                  ? t('Choose the default Edge voice')
+                  ? t('speech.chooseTheDefaultEdgeVoice')
                   : engineKey === 'google'
-                    ? t('Google TTS does not expose selectable voices')
-                    : t('Choose the default browser voice')
+                    ? t('speech.googleTtsDoesNotExposeSelectable')
+                    : t('speech.chooseTheDefaultBrowserVoice')
               }
             >
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -285,17 +285,17 @@ const SpeechSettings: React.FC = () => {
                   style={{ width: 320, maxWidth: '100%' }}
                   disabled={!capabilities.supportsVoices}
                   options={[
-                    { value: 'auto', label: t('Auto select') },
+                    { value: 'auto', label: t('speech.autoSelect') },
                     ...voiceOptions,
                   ]}
                 />
-                <Button onClick={() => void testSpeech()}>{t('Test')}</Button>
+                <Button onClick={() => void testSpeech()}>{t('common.test')}</Button>
               </div>
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t('Playback')}>
-            <SettingsItem label={t('Speed')} description={t('Adjust the reading speed')}>
+          <SettingsGroup title={t('speech.playback')}>
+            <SettingsItem label={t('speech.speed')} description={t('speech.adjustTheReadingSpeed')}>
               <div style={{ width: 300, maxWidth: '100%' }}>
                 <Slider
                   min={0.5}
@@ -315,13 +315,13 @@ const SpeechSettings: React.FC = () => {
                       color: colors.secondary,
                     }}
                   >
-                    {t('This engine does not support adjusting this option')}
+                    {t('speech.thisEngineDoesNotSupportAdjusting')}
                   </div>
                 )}
               </div>
             </SettingsItem>
 
-            <SettingsItem label={t('Pitch')} description={t('Adjust the reading pitch')}>
+            <SettingsItem label={t('speech.pitch')} description={t('speech.adjustTheReadingPitch')}>
               <div style={{ width: 300, maxWidth: '100%' }}>
                 <Slider
                   min={0.5}
@@ -329,7 +329,7 @@ const SpeechSettings: React.FC = () => {
                   step={0.1}
                   value={speechSettings.pitch}
                   onChange={(value) => void handleSettingChange('pitch', value)}
-                  marks={{ 0.5: t('Low'), 1: t('Normal'), 1.5: t('High'), 2: t('Very high') }}
+                  marks={{ 0.5: t('speech.low'), 1: t('speech.normal'), 1.5: t('speech.high'), 2: t('speech.veryHigh') }}
                   disabled={!capabilities.supportsPitch}
                 />
                 {!capabilities.supportsPitch && (
@@ -341,13 +341,13 @@ const SpeechSettings: React.FC = () => {
                       color: colors.secondary,
                     }}
                   >
-                    {t('This engine does not support adjusting this option')}
+                    {t('speech.thisEngineDoesNotSupportAdjusting')}
                   </div>
                 )}
               </div>
             </SettingsItem>
 
-            <SettingsItem label={t('Volume')} description={t('Adjust the reading volume')}>
+            <SettingsItem label={t('speech.volume')} description={t('speech.adjustTheReadingVolume')}>
               <div style={{ width: 300, maxWidth: '100%' }}>
                 <Slider
                   min={0}
@@ -367,17 +367,17 @@ const SpeechSettings: React.FC = () => {
                       color: colors.secondary,
                     }}
                   >
-                    {t('This engine does not support adjusting this option')}
+                    {t('speech.thisEngineDoesNotSupportAdjusting')}
                   </div>
                 )}
               </div>
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t('Auto play')}>
+          <SettingsGroup title={t('speech.autoPlay')}>
             <SettingsItem
-              label={t('Auto play translated text')}
-              description={t('Play speech automatically after translation completes')}
+              label={t('speech.autoPlayTranslatedText')}
+              description={t('speech.playSpeechAutomaticallyAfterTranslationCompletes')}
             >
               <Switch
                 checked={speechSettings.autoPlay}

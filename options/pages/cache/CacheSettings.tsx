@@ -68,7 +68,7 @@ const CacheSettings: React.FC = () => {
       });
     } catch (error) {
       console.error('Failed to load cache stats:', error);
-      message.error(t('Failed to refresh statistics'));
+      message.error(t('cache.failedToRefreshStatistics'));
     }
   };
 
@@ -102,7 +102,7 @@ const CacheSettings: React.FC = () => {
     await loadStats();
     message.success({
       key: 'cache-settings-saved',
-      content: t('Cache settings saved')
+      content: t('cache.cacheSettingsSaved')
     });
   };
 
@@ -117,19 +117,19 @@ const CacheSettings: React.FC = () => {
 
   const handleClearCache = async () => {
     modal.confirm({
-      title: t('Confirm clearing cache'),
-      content: t('This will remove all translation cache entries. Continue?'),
-      okText: t('Confirm'),
-      cancelText: t('Cancel'),
+      title: t('cache.confirmClearingCache'),
+      content: t('cache.thisWillRemoveAllTranslationCache'),
+      okText: t('common.confirm'),
+      cancelText: t('common.cancel'),
       onOk: async () => {
         setLoading(true);
         try {
           await clearCache();
           await loadStats();
-          message.success(t('Cache cleared'));
+          message.success(t('cache.cacheCleared'));
         } catch (error) {
           console.error('Failed to clear cache:', error);
-          message.error(t('Failed to clear cache'));
+          message.error(t('cache.failedToClearCache'));
         } finally {
           setLoading(false);
         }
@@ -139,7 +139,7 @@ const CacheSettings: React.FC = () => {
 
   const handleCacheToggle = async (enabled: boolean) => {
     await toggleEnabled(enabled);
-    message.success(enabled ? t('Cache enabled') : t('Cache disabled'));
+    message.success(enabled ? t('popup.cacheEnabled') : t('popup.cacheDisabled'));
   };
 
   const updatePendingMaxAge = (
@@ -171,29 +171,29 @@ const CacheSettings: React.FC = () => {
     if (!Number.isFinite(bytes) || bytes < 0) {
       return '0 B';
     }
-    if (bytes < 1024) return `${bytes} ${t('B')}`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} ${t('KB')}`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} ${t('MB')}`;
+    if (bytes < 1024) return `${bytes} ${t('cache.b')}`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} ${t('cache.kb')}`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} ${t('cache.mb')}`;
   };
 
   const months = Math.floor(pendingConfig.maxAge / MS_PER_MONTH);
   const days = Math.floor((pendingConfig.maxAge % MS_PER_MONTH) / MS_PER_DAY);
   const hours = Math.floor((pendingConfig.maxAge % MS_PER_DAY) / MS_PER_HOUR);
   const totalAgeParts = [
-    months > 0 ? `${months}${t('Month')}` : '',
-    days > 0 ? `${days}${t('Day')}` : '',
-    hours > 0 ? `${hours}${t('Hour')}` : ''
+    months > 0 ? `${months}${t('cache.month')}` : '',
+    days > 0 ? `${days}${t('cache.day')}` : '',
+    hours > 0 ? `${hours}${t('cache.hour')}` : ''
   ].filter(Boolean);
 
   return (
     <SettingsPageContainer
-      title={t('Cache settings')}
-      description={t('Manage translation cache to improve repeated translation speed')}
+      title={t('cache.cacheSettings')}
+      description={t('cache.manageTranslationCacheToImproveRepeated')}
     >
-      <SettingsGroup title={t('Basic settings')} first>
+      <SettingsGroup title={t('common.basicSettings')} first>
         <SettingsItem
-          label={t('Enable cache')}
-          description={t('Enable cache to speed up repeated translations')}
+          label={t('cache.enableCache')}
+          description={t('cache.enableCacheToSpeedUpRepeated')}
         >
           <Switch checked={cacheSettings.enabled} onChange={handleCacheToggle} />
         </SettingsItem>
@@ -201,10 +201,10 @@ const CacheSettings: React.FC = () => {
 
       {cacheSettings.enabled && (
         <>
-          <SettingsGroup title={t('Cache statistics')}>
+          <SettingsGroup title={t('cache.cacheStatistics')}>
             <SettingsItem
-              label={t('Current cache')}
-              description={t('Show current cache entries and estimated storage size')}
+              label={t('cache.currentCache')}
+              description={t('cache.showCurrentCacheEntriesAndEstimated')}
             >
               <div
                 style={{
@@ -227,7 +227,7 @@ const CacheSettings: React.FC = () => {
                       {stats.count}
                     </span>
                     <span style={{ fontSize: settingsDesign.font.description, color: colors.secondary }}>
-                      {t('Entries')}
+                      {t('cache.entries')}
                     </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -242,7 +242,7 @@ const CacheSettings: React.FC = () => {
                       {formatSize(stats.size)}
                     </span>
                     <span style={{ fontSize: settingsDesign.font.hint, color: colors.secondary }}>
-                      {t('(Estimated)')}
+                      {t('cache.estimated')}
                     </span>
                   </div>
                   {stats.totalRequests > 0 && (
@@ -258,7 +258,7 @@ const CacheSettings: React.FC = () => {
                         {stats.hitRate.toFixed(1)}%
                       </span>
                       <span style={{ fontSize: settingsDesign.font.description, color: colors.secondary }}>
-                        {t('Hit rate')}
+                        {t('cache.hitRate')}
                       </span>
                     </div>
                   )}
@@ -272,7 +272,7 @@ const CacheSettings: React.FC = () => {
                       marginTop: 6,
                     }}
                   >
-                    {t('Total requests: {{total}}, hits: {{hit}}', {
+                    {t('cache.totalRequestsHits', {
                       total: stats.totalRequests,
                       hit: stats.hitCount
                     })}
@@ -282,10 +282,10 @@ const CacheSettings: React.FC = () => {
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t('Cache configuration')}>
+          <SettingsGroup title={t('cache.cacheConfiguration')}>
             <SettingsItem
-              label={t('Cache max age')}
-              description={t('Entries older than this duration will be removed automatically')}
+              label={t('cache.cacheMaxAge')}
+              description={t('cache.entriesOlderThanThisDurationWill')}
             >
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
                 <InputNumber
@@ -293,7 +293,7 @@ const CacheSettings: React.FC = () => {
                   max={24}
                   value={months}
                   onChange={(value) => updatePendingMaxAge('months', value, pendingConfig.maxAge)}
-                  addonAfter={t('Month')}
+                  addonAfter={t('cache.month')}
                   style={{ width: 120 }}
                 />
                 <InputNumber
@@ -301,7 +301,7 @@ const CacheSettings: React.FC = () => {
                   max={30}
                   value={days}
                   onChange={(value) => updatePendingMaxAge('days', value, pendingConfig.maxAge)}
-                  addonAfter={t('Day')}
+                  addonAfter={t('cache.day')}
                   style={{ width: 120 }}
                 />
                 <InputNumber
@@ -309,7 +309,7 @@ const CacheSettings: React.FC = () => {
                   max={24}
                   value={hours}
                   onChange={(value) => updatePendingMaxAge('hours', value, pendingConfig.maxAge)}
-                  addonAfter={t('Hour')}
+                  addonAfter={t('cache.hour')}
                   style={{ width: 120 }}
                 />
               </div>
@@ -321,13 +321,13 @@ const CacheSettings: React.FC = () => {
                   marginTop: 6,
                 }}
               >
-                {`${t('Total')}: ${totalAgeParts.join(' ') || `0 ${t('Hour')}`}`}
+                {`${t('cache.total')}: ${totalAgeParts.join(' ') || `0 ${t('cache.hour')}`}`}
               </div>
             </SettingsItem>
 
             <SettingsItem
-              label={t('Max cache entries')}
-              description={t('Oldest entries will be removed after this limit is reached')}
+              label={t('cache.maxCacheEntries')}
+              description={t('cache.oldestEntriesWillBeRemovedAfter')}
             >
               <InputNumber
                 min={100}
@@ -362,10 +362,10 @@ const CacheSettings: React.FC = () => {
             </SettingsItem>
           </SettingsGroup>
 
-          <SettingsGroup title={t('Cache actions')}>
+          <SettingsGroup title={t('cache.cacheActions')}>
             <SettingsItem
-              label={t('Clear cache')}
-              description={t('Delete all translation cache entries')}
+              label={t('cache.clearCache')}
+              description={t('cache.deleteAllTranslationCacheEntries')}
             >
               <Button
                 danger
@@ -373,7 +373,7 @@ const CacheSettings: React.FC = () => {
                 loading={loading}
                 icon={<Icon name="delete" size={16} />}
               >
-                {t('Clear all cache')}
+                {t('cache.clearAllCache')}
               </Button>
             </SettingsItem>
           </SettingsGroup>

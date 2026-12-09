@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - เครื่องมือแปลเว็บและข้อความหลายเอนจิน",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "ส่วนขยายแปลเว็บน้ำหนักเบาหลายเอนจิน รองรับแปลข้อความที่เลือก ทั้งหน้า ช่องกรอก เสียงอ่าน TTS แคช และรายการโปรด",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

@@ -1,4 +1,5 @@
 import type { LanguageItem, TranslateEngineType, UILanguageItem } from "./types"
+import { resolveUiLocale, UI_LOCALES, type UiLocaleCode } from "../../i18n/locales"
 
 export interface LanguageSelectOptionItem {
   label: string
@@ -275,10 +276,10 @@ export const LANGUAGES: LanguageItem[] = [
   { code: "zu", label: "isiZulu", abbr: "ZU", google: "zu", bing: "zu", tts: "zu" },
 ]
 
-export const UI_LANGUAGES: UILanguageItem[] = [
-  { code: "zh-CN", label: "中文（简体）" },
-  { code: "en", label: "English" },
-]
+export const UI_LANGUAGES: UILanguageItem[] = UI_LOCALES.map((item) => ({
+  code: item.code,
+  label: item.nativeLabel,
+}))
 
 const LANGUAGE_BY_CODE = new Map<string, LanguageItem>()
 const LANGUAGE_BY_LOWER_CODE = new Map<string, LanguageItem>()
@@ -287,33 +288,32 @@ for (const item of LANGUAGES) {
   LANGUAGE_BY_LOWER_CODE.set(item.code.toLowerCase(), item)
 }
 
-let zhDisplayNames: Intl.DisplayNames | null | undefined
-let enDisplayNames: Intl.DisplayNames | null | undefined
+const displayNamesCache = new Map<string, Intl.DisplayNames | null>()
 
-function getDisplayNames(localeKey: "zh" | "en"): Intl.DisplayNames | null {
-  if (localeKey === "zh") {
-    if (zhDisplayNames === undefined) {
-      try {
-        zhDisplayNames = new Intl.DisplayNames(["zh-Hans"], { type: "language" })
-      } catch {
-        zhDisplayNames = null
-      }
-    }
-    return zhDisplayNames
+function toIntlLocaleTag(uiLocale: UiLocaleCode): string {
+  if (uiLocale === "zh-CN") {
+    return "zh-Hans"
   }
-
-  if (enDisplayNames === undefined) {
-    try {
-      enDisplayNames = new Intl.DisplayNames(["en"], { type: "language" })
-    } catch {
-      enDisplayNames = null
-    }
+  if (uiLocale === "zh-TW") {
+    return "zh-Hant"
   }
-  return enDisplayNames
+  return uiLocale
 }
 
-function resolveDisplayName(code: string, localeKey: "zh" | "en"): string | undefined {
-  const displayNames = getDisplayNames(localeKey)
+function getDisplayNames(uiLocale: UiLocaleCode): Intl.DisplayNames | null {
+  const tag = toIntlLocaleTag(uiLocale)
+  if (!displayNamesCache.has(tag)) {
+    try {
+      displayNamesCache.set(tag, new Intl.DisplayNames([tag], { type: "language" }))
+    } catch {
+      displayNamesCache.set(tag, null)
+    }
+  }
+  return displayNamesCache.get(tag) ?? null
+}
+
+function resolveDisplayName(code: string, uiLocale: UiLocaleCode): string | undefined {
+  const displayNames = getDisplayNames(uiLocale)
   if (!displayNames) {
     return undefined
   }
@@ -411,32 +411,42 @@ export function getLocalizedLangLabel(
   code: string,
   uiLanguage: string | undefined,
 ): string {
-  const i18nKey = mapUiLangToI18nKey(uiLanguage) === "en" ? "en" : "zh"
+  const resolvedUi = resolveUiLocale(uiLanguage)
   const lang = LANGUAGE_BY_CODE.get(code) || normalizeLangCodeLookup(code)
   const canonicalCode = lang?.code || code
 
-  const explicit =
-    LANGUAGE_LABELS[i18nKey]?.[canonicalCode] ||
-    (i18nKey === "zh" ? lang?.zhLabel : lang?.enLabel)
-  if (explicit) {
-    return explicit
+  if (resolvedUi === "zh-CN" || resolvedUi === "en") {
+    const bucketKey = resolvedUi === "en" ? "en" : "zh"
+    const explicit =
+      LANGUAGE_LABELS[bucketKey]?.[canonicalCode] ||
+      (bucketKey === "zh" ? lang?.zhLabel : lang?.enLabel)
+    if (explicit) {
+      return explicit
+    }
+  } else if (resolvedUi === "zh-TW" && canonicalCode === "zh-TW") {
+    return "繁體中文"
   }
 
-  const intlLabel = resolveDisplayName(canonicalCode, i18nKey)
+  const intlLabel = resolveDisplayName(canonicalCode, resolvedUi)
   if (intlLabel) {
     return intlLabel
   }
 
-  return getLangLabel(canonicalCode)
+  return (
+    LANGUAGE_LABELS.en?.[canonicalCode] ||
+    lang?.enLabel ||
+    getLangLabel(canonicalCode)
+  )
 }
 
-export function getLanguageSearchText(code: string): string {
+export function getLanguageSearchText(code: string, uiLanguage?: string): string {
   const lang = LANGUAGE_BY_CODE.get(code) || normalizeLangCodeLookup(code)
   const canonicalCode = lang?.code || code
   const zhLabel = getLocalizedLangLabel(canonicalCode, "zh-CN")
   const enLabel = getLocalizedLangLabel(canonicalCode, "en")
+  const currentLabel = uiLanguage ? getLocalizedLangLabel(canonicalCode, uiLanguage) : ""
 
-  return [canonicalCode, lang?.abbr || "", lang?.label || "", zhLabel, enLabel]
+  return [canonicalCode, lang?.abbr || "", lang?.label || "", zhLabel, enLabel, currentLabel]
     .filter(Boolean)
     .join(" ")
     .toLowerCase()
@@ -459,7 +469,7 @@ export function buildLanguageSelectOptions(
   const toItem = (code: string): LanguageSelectOptionItem => ({
     value: code,
     label: getLocalizedLangLabel(code, uiLanguage),
-    searchText: getLanguageSearchText(code),
+    searchText: getLanguageSearchText(code, uiLanguage),
   })
 
   for (const favCode of options?.favorites || []) {
@@ -518,9 +528,8 @@ export function getBrowserLang() {
   return mapToStandardLangCode(navigator.language || "zh-CN")
 }
 
-export function mapUiLangToI18nKey(lang: string | undefined): string {
-  const normalized = mapToStandardLangCode(lang)
-  return normalized === "en" ? "en" : "zh"
+export function mapUiLangToI18nKey(lang: string | undefined): UiLocaleCode {
+  return resolveUiLocale(lang)
 }
 
 export function getTTSLang(code: string): string {

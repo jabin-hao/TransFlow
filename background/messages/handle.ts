@@ -1,5 +1,6 @@
 import type { PlasmoMessaging } from '@plasmohq/messaging';
 
+import { resolveUiLocale } from '~i18n/locales';
 import cacheHandler from './cache';
 import type { FavoritesMessageRequest } from './favorites';
 import { handleFavoritesMessage } from './favorites';
@@ -8,7 +9,27 @@ import { handleSpeechMessage } from './speech';
 import type { TranslateMessage, TranslateResponse } from './translate';
 import { handleTranslateMessage } from './translate';
 
-type HandlerService = 'translate' | 'speech' | 'cache' | 'favorites';
+type HandlerService = 'translate' | 'speech' | 'cache' | 'favorites' | 'i18n';
+
+const localeBundleCache = new Map<string, Record<string, unknown>>();
+
+async function loadLocaleBundleInBackground(rawLocale?: string): Promise<Record<string, unknown>> {
+  const locale = resolveUiLocale(rawLocale);
+  const cached = localeBundleCache.get(locale);
+  if (cached) {
+    return cached;
+  }
+
+  const url = chrome.runtime.getURL(`i18n/${locale}.json`);
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch locale bundle "${locale}": ${response.status}`);
+  }
+
+  const bundle = (await response.json()) as Record<string, unknown>;
+  localeBundleCache.set(locale, bundle);
+  return bundle;
+}
 
 type HandlerBody = {
   service: HandlerService;
@@ -86,6 +107,19 @@ const handler: PlasmoMessaging.MessageHandler<HandlerRequest, HandlerResponse> =
         });
 
         res.send(response);
+        return;
+      }
+
+      case 'i18n': {
+        if (body.action === 'getLocale') {
+          const localeData = await loadLocaleBundleInBackground(
+            typeof body.options?.locale === 'string' ? body.options.locale : undefined
+          );
+          res.send({ success: true, data: localeData });
+          return;
+        }
+
+        res.send({ success: false, error: `Unknown i18n action: ${body.action}` });
         return;
       }
 

@@ -3,6 +3,8 @@ import { Button, Space, Tag } from 'antd';
 import logoUrl from 'data-base64:~assets/logo.png';
 import { useTranslation } from 'react-i18next';
 
+import { getWebsiteLocalePath, resolveUiLocale } from '~i18n/locales';
+import type { TranslationKey } from '~i18n/types';
 import BrandBadgeIcon from '~lib/components/BrandBadgeIcon';
 import Icon from '~lib/components/Icon';
 import { CHANGELOG_RELEASES } from '~lib/constants/changelog';
@@ -12,31 +14,38 @@ import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
 import { settingsColors, settingsDesign } from '../../styles/design';
 
-const STORE_LINKS = [
+const RECENT_CHANGELOG_LIMIT = 2;
+
+const STORE_LINKS: readonly {
+  brand: 'chrome' | 'edge' | 'firefox';
+  labelKey: TranslationKey;
+  url: string;
+}[] = [
   {
     brand: 'chrome',
-    labelKey: 'Chrome Web Store',
+    labelKey: 'about.chromeWebStore',
     url: 'https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn',
   },
   {
     brand: 'edge',
-    labelKey: 'Microsoft Edge Add-ons',
+    labelKey: 'about.microsoftEdgeAddOns',
     url: 'https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh',
   },
   {
     brand: 'firefox',
-    labelKey: 'Firefox Add-ons',
+    labelKey: 'about.firefoxAddOns',
     url: 'https://addons.mozilla.org/firefox/addon/transflow/',
   },
-] as const;
+];
 
 const About: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { isDark } = useTheme();
   const colors = settingsColors(isDark);
 
-  const isZh = i18n.language.toLowerCase().startsWith('zh');
-  const localePrefix = isZh ? 'zh' : 'en';
+  const resolvedLocale = resolveUiLocale(i18n.language);
+  const isZh = resolvedLocale === 'zh-CN' || resolvedLocale === 'zh-TW';
+  const localePrefix = getWebsiteLocalePath(resolvedLocale);
   const runtimeVersion = chrome.runtime?.getManifest?.()?.version ?? '1.0.0';
 
   const renderSectionList = (title: string, items: string[]) => {
@@ -78,10 +87,10 @@ const About: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t('About TransFlow')}
-      description={t('Version information, store links, and release changelog')}
+      title={t('about.aboutTransflow')}
+      description={t('about.versionInformationStoreLinksAndRelease')}
     >
-      <SettingsGroup title={t('Extension information')} first>
+      <SettingsGroup title={t('about.extensionInformation')} first>
         <div
           style={{
             padding: '20px 24px',
@@ -130,7 +139,7 @@ const About: React.FC = () => {
                       color: colors.text,
                     }}
                   >
-                    {t('Web Translator Extension')}
+                    {t('about.webTranslatorExtension')}
                   </span>
                   <Tag color="blue">{`v${runtimeVersion}`}</Tag>
                   <Tag>Manifest V3</Tag>
@@ -144,7 +153,7 @@ const About: React.FC = () => {
                   }}
                 >
                   {t(
-                    'This extension supports selection translation, language switching, and automatic translation.'
+                    'about.thisExtensionSupportsSelectionTranslationLanguage'
                   )}
                 </div>
               </div>
@@ -158,7 +167,7 @@ const About: React.FC = () => {
                   window.open(`https://translator-publish-page.vercel.app/${localePrefix}/guide/`, '_blank')
                 }
               >
-                {t('Website & Docs')}
+                {t('about.websiteDocs')}
               </Button>
               <Button
                 icon={<Icon name="brand-github" size={16} />}
@@ -171,20 +180,20 @@ const About: React.FC = () => {
                   window.open('https://github.com/jabin-hao/TransFlow/issues', '_blank')
                 }
               >
-                {t('Issues')}
+                {t('about.issues')}
               </Button>
               <Button
                 onClick={() =>
                   window.open(`https://translator-publish-page.vercel.app/${localePrefix}/privacy/`, '_blank')
                 }
               >
-                {t('Privacy Policy')}
+                {t('about.privacyPolicy')}
               </Button>
             </Space>
           </div>
         </div>
 
-        <SettingsItem label={t('Version')}>
+        <SettingsItem label={t('about.version')}>
           <Space wrap size={12} align="center">
             <span style={{ fontWeight: 600, color: colors.text }}>{`v${runtimeVersion}`}</span>
             <a
@@ -193,16 +202,16 @@ const About: React.FC = () => {
               rel="noopener noreferrer"
               style={{ color: 'var(--ant-color-primary)' }}
             >
-              {t('Release notes')}
+              {t('about.releaseNotes')}
             </a>
           </Space>
         </SettingsItem>
 
-        <SettingsItem label={t('Author')}>
+        <SettingsItem label={t('about.author')}>
           <span style={{ color: colors.text }}>Jason Hao · Apache-2.0</span>
         </SettingsItem>
 
-        <SettingsItem label={t('Official stores')} style={{ marginBottom: 0 }}>
+        <SettingsItem label={t('about.officialStores')} style={{ marginBottom: 0 }}>
           <Space wrap size={8}>
             {STORE_LINKS.map((store) => (
               <Button
@@ -218,9 +227,9 @@ const About: React.FC = () => {
         </SettingsItem>
       </SettingsGroup>
 
-      <SettingsGroup title={t('Changelog')}>
+      <SettingsGroup title={t('about.changelog')}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {CHANGELOG_RELEASES.map((release) => {
+          {CHANGELOG_RELEASES.slice(0, RECENT_CHANGELOG_LIMIT).map((release) => {
             const localized = isZh ? release.zh : release.en;
 
             return (
@@ -255,7 +264,7 @@ const About: React.FC = () => {
                     >
                       {release.version}
                     </span>
-                    {release.latest && <Tag color="green">{t('Latest')}</Tag>}
+                    {release.latest && <Tag color="green">{t('about.latest')}</Tag>}
                     <span
                       style={{
                         fontSize: settingsDesign.font.description,
@@ -292,9 +301,9 @@ const About: React.FC = () => {
                   {localized.title}
                 </div>
 
-                {renderSectionList(t('New features'), localized.features)}
-                {renderSectionList(t('Improvements'), localized.improvements)}
-                {renderSectionList(t('Bug fixes'), localized.fixes)}
+                {renderSectionList(t('about.newFeatures'), localized.features)}
+                {renderSectionList(t('about.improvements'), localized.improvements)}
+                {renderSectionList(t('about.bugFixes'), localized.fixes)}
               </div>
             );
           })}
@@ -310,7 +319,7 @@ const About: React.FC = () => {
               color: 'var(--ant-color-primary)',
             }}
           >
-            {t('View full changelog on website')}
+            {t('about.viewFullChangelogOnWebsite')}
           </a>
         </div>
       </SettingsGroup>

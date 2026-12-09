@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "譯流 TransFlow - 多引擎網頁與選取翻譯",
+    "description": "顯示在瀏覽器與商店中的擴充功能名稱"
+  },
+  "extensionDescription": {
+    "message": "輕量多引擎網頁翻譯擴充功能，支援選取翻譯、整頁翻譯、輸入框翻譯、語音朗讀、快取與收藏夾。",
+    "description": "顯示在瀏覽器與商店中的擴充功能簡介"
+  }
+}

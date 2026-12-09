@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - मल्टी-इंजन वेब और चयन अनुवादक",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "हल्का मल्टी-इंजन वेब अनुवादक: चयन, पूर्ण पृष्ठ और इनपुट अनुवाद, TTS प्लेबैक, कैश और पसंदीदा के साथ।",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

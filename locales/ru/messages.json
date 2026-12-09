@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow — Мультидвижковый переводчик страниц и текста",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "Лёгкий мультидвижковый веб-переводчик: перевод выделения, страниц, полей ввода, озвучка TTS, кэш и избранное.",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

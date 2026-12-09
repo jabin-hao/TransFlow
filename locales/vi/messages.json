@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - Trình dịch web & chọn văn bản đa công cụ",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "Trình dịch web đa công cụ gọn nhẹ hỗ trợ dịch đoạn chọn, toàn trang, ô nhập liệu, đọc TTS, bộ nhớ đệm và mục yêu thích.",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

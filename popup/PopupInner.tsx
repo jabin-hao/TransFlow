@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { App, Button, Divider, Select, Space, Switch, Tooltip, Typography } from 'antd';
+import { App, Button, Divider, Dropdown, Select, Space, Switch, Tooltip, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
+import { changeUiLanguage } from '~i18n';
+import { getUiLocaleMeta, resolveUiLocale, UI_LOCALES } from '~i18n/locales';
 import EngineOptionLabel from '~lib/components/EngineOptionLabel';
 import Icon from '~lib/components/Icon';
 import ProviderBrandIcon from '~lib/components/ProviderBrandIcon';
@@ -11,7 +13,6 @@ import {
   buildLanguageSelectOptions,
   filterLanguageSelectOption,
   getLocalizedLangLabel,
-  mapUiLangToI18nKey
 } from '~lib/constants/languages';
 import type { DomainSetting, TranslateEngineType } from '~lib/constants/types';
 import {
@@ -98,12 +99,14 @@ const PopupInner: React.FC = () => {
   const { themeSettings, setUiLanguage } = useThemeSettings();
   const { themeMode, setThemeMode, isDark } = useTheme();
   const colors = settingsColors(isDark);
-  const currentUiLang =
-    themeSettings.uiLanguage || (i18n.language.toLowerCase().startsWith('en') ? 'en' : 'zh-CN');
+  const currentUiLang = themeSettings.uiLanguage
+    ? resolveUiLocale(themeSettings.uiLanguage)
+    : resolveUiLocale(i18n.language);
+  const currentLocaleMeta = getUiLocaleMeta(currentUiLang);
   const themeTextMap = {
-    auto: t('Auto'),
-    light: t('Light'),
-    dark: t('Dark')
+    auto: t('common.auto'),
+    light: t('common.light'),
+    dark: t('common.dark')
   };
   const { engineSettings, setDefaultEngine } = useEngineSettings();
   const { languageSettings, updateLanguages } = useLanguageSettings();
@@ -201,42 +204,42 @@ const PopupInner: React.FC = () => {
 
   const handleEngineChange = async (value: string) => {
     await setDefaultEngine(value as TranslateEngineType);
-    message.success(t('Translation engine saved'));
+    message.success(t('popup.engineSaved'));
   };
 
   const handleSpeechToggle = async (checked: boolean) => {
     await toggleSpeech();
-    message.success(checked ? t('Speech enabled') : t('Speech disabled'));
+    message.success(checked ? t('popup.speechEnabled') : t('popup.speechDisabled'));
   };
 
   const handleTextTranslateToggle = async (checked: boolean) => {
     await toggleTextTranslate();
-    message.success(checked ? t('Selection translation enabled') : t('Selection translation disabled'));
+    message.success(checked ? t('popup.textTranslationEnabled') : t('popup.textTranslationDisabled'));
   };
 
   const handleInputTranslateToggle = async (checked: boolean) => {
     await updateInputTranslate({ enabled: checked });
-    message.success(checked ? t('Input translation enabled') : t('Input translation disabled'));
+    message.success(checked ? t('popup.inputTranslationEnabled') : t('popup.inputTranslationDisabled'));
   };
 
   const handleCacheToggle = async (checked: boolean) => {
     await updateCache({ enabled: checked });
-    message.success(checked ? t('Cache enabled') : t('Cache disabled'));
+    message.success(checked ? t('popup.cacheEnabled') : t('popup.cacheDisabled'));
   };
 
   const handlePageLangChange = async (value: string) => {
     await updateLanguages({ pageTarget: value });
-    message.success(t('Page target language saved'));
+    message.success(t('popup.pageTargetSaved'));
   };
 
   const handleTextLangChange = async (value: string) => {
     await updateLanguages({ textTarget: value });
-    message.success(t('Text target language saved'));
+    message.success(t('popup.textTargetSaved'));
   };
 
   const handleInputLangChange = async (value: string) => {
     await updateLanguages({ inputTarget: value });
-    message.success(t('Input target language saved'));
+    message.success(t('popup.inputTargetSaved'));
   };
 
   const handleThemeSwitch = () => {
@@ -245,19 +248,35 @@ const PopupInner: React.FC = () => {
     setThemeMode(next);
   };
 
-  const handleLanguageSwitch = async () => {
-    const nextUiLang = mapUiLangToI18nKey(currentUiLang) === 'en' ? 'zh-CN' : 'en';
-    await setUiLanguage(nextUiLang);
-    const nextI18nKey = mapUiLangToI18nKey(nextUiLang);
-    if (i18n.language !== nextI18nKey) {
-      await i18n.changeLanguage(nextI18nKey);
-    }
-    message.success(i18n.t('Interface language saved'));
+  const handleLanguageSelect = async (nextUiLang: string) => {
+    const resolved = await changeUiLanguage(nextUiLang);
+    await setUiLanguage(resolved);
+    message.success(i18n.t('nav.interfaceLanguageSaved'));
   };
+
+  const languageMenuItems = useMemo(
+    () =>
+      UI_LOCALES.map((locale) => {
+        const localized = getLocalizedLangLabel(locale.code, i18n.language);
+        return {
+          key: locale.code,
+          label:
+            localized && localized !== locale.nativeLabel ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+                <span>{locale.nativeLabel}</span>
+                <span style={{ color: colors.secondary, fontSize: 12 }}>· {localized}</span>
+              </span>
+            ) : (
+              locale.nativeLabel
+            ),
+        };
+      }),
+    [colors.secondary, i18n.language]
+  );
 
   const handleSiteAutoTranslateChange = async (checked: boolean) => {
     await updatePageTranslateSettings({ autoTranslate: checked });
-    message.success(checked ? t('Site auto-translate enabled') : t('Site auto-translate disabled'));
+    message.success(checked ? t('popup.siteAutoTranslateEnabled') : t('popup.siteAutoTranslateDisabled'));
   };
 
   const handleAlways = async () => {
@@ -268,7 +287,7 @@ const PopupInner: React.FC = () => {
     try {
       if (alwaysTranslateCurrentSite) {
         await deleteDomainSetting(siteKey);
-        message.success(t('Removed from always translate sites'));
+        message.success(t('popup.removedAlwaysSite'));
         return;
       }
 
@@ -277,13 +296,13 @@ const PopupInner: React.FC = () => {
         enabled: true,
         type: 'whitelist'
       });
-      message.success(t('Added to always translate sites'));
+      message.success(t('popup.addedAlwaysSite'));
     } catch (error) {
       console.error('[Popup] whitelist update failed:', error);
       message.error(
         alwaysTranslateCurrentSite
-          ? t('Failed to remove site, please try again')
-          : t('Failed to add site, please try again')
+          ? t('popup.failedRemoveSite')
+          : t('popup.failedAddSite')
       );
     }
   };
@@ -300,10 +319,10 @@ const PopupInner: React.FC = () => {
       setIsPageTranslating(false);
       message.warning(
         response.error === 'Page language is excluded from translation'
-          ? t('This page language is excluded from translation')
+          ? t('popup.pageLangExcluded')
           : response.error === 'Page is already in the target language'
-            ? t('This page is already in the target language')
-          : response.error || t('Failed to translate current page')
+            ? t('popup.pageAlreadyTarget')
+          : response.error || t('popup.failedTranslatePage')
       );
     }
   };
@@ -316,8 +335,8 @@ const PopupInner: React.FC = () => {
     () =>
       buildLanguageSelectOptions(i18n.language, {
         favorites: languageSettings.favorites,
-        favoritesGroupLabel: t('Favorite languages'),
-        otherGroupLabel: t('Other languages')
+        favoritesGroupLabel: t('common.favoriteLanguages'),
+        otherGroupLabel: t('common.otherLanguages')
       }),
     [i18n.language, languageSettings.favorites, t]
   );
@@ -350,11 +369,11 @@ const PopupInner: React.FC = () => {
         }}
       >
         <Title level={5} style={{ margin: 0, fontWeight: 600, color: colors.text }}>
-          {t('Quick settings')}
+          {t('popup.quickSettings')}
         </Title>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <Tooltip
-            title={t('Open settings page')}
+            title={t('popup.openSettingsPage')}
             placement="bottom"
             getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
           >
@@ -368,21 +387,39 @@ const PopupInner: React.FC = () => {
               style={{ border: 'none' }}
             />
           </Tooltip>
-          <Tooltip
-            title={`${t('Interface language')}: ${getLocalizedLangLabel(currentUiLang, i18n.language)}`}
-            placement="bottom"
+          <Dropdown
+            menu={{
+              items: languageMenuItems,
+              selectedKeys: [currentUiLang],
+              style: {
+                maxHeight: 300,
+                minWidth: 220,
+                maxWidth: 340,
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
+                paddingInlineEnd: 6,
+              },
+              onClick: ({ key }) => void handleLanguageSelect(key),
+            }}
+            trigger={['click']}
+            placement="bottomRight"
             getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
           >
-            <Button
-              type="text"
-              shape="circle"
-              icon={<Icon name="language" size={16} />}
-              onClick={() => void handleLanguageSwitch()}
-              style={{ border: 'none' }}
-            />
-          </Tooltip>
+            <Tooltip
+              title={`${t('nav.interfaceLanguage')}: ${currentLocaleMeta.nativeLabel}`}
+              placement="bottom"
+              getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
+            >
+              <Button
+                type="text"
+                shape="circle"
+                icon={<Icon name="language" size={16} />}
+                style={{ border: 'none' }}
+              />
+            </Tooltip>
+          </Dropdown>
           <Tooltip
-            title={`${t('Current theme')}: ${themeTextMap[themeMode]}`}
+            title={`${t('nav.currentTheme')}: ${themeTextMap[themeMode]}`}
             placement="bottom"
             getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
           >
@@ -411,13 +448,13 @@ const PopupInner: React.FC = () => {
         <Space direction="vertical" size={8} style={{ width: '100%' }}>
           <div>
             <Text strong style={{ display: 'block', marginBottom: 6 }}>
-              {t('Translation engine')}
+              {t('common.translationEngine')}
             </Text>
             <Select
               value={engine}
               onChange={handleEngineChange}
               style={{ width: '100%' }}
-              placeholder={t('Select translation engine')}
+              placeholder={t('popup.selectEngine')}
             >
               {translateEngineOptions.map((entry) => (
                 <Select.Option
@@ -447,47 +484,47 @@ const PopupInner: React.FC = () => {
 
           <div>
             <Text strong style={{ display: 'block', marginBottom: 6 }}>
-              {t('Target languages')}
+              {t('common.targetLanguages')}
             </Text>
             <Space direction="vertical" size={6} style={{ width: '100%' }}>
               <div>
                 <Text type="secondary" style={{ fontSize: settingsDesign.font.hint, marginBottom: 4, display: 'block', color: colors.secondary }}>
-                  {t('Page translation')}
+                  {t('nav.pageTranslation')}
                 </Text>
                 <Select
                   value={pageTargetLang}
                   options={langOptions}
                   onChange={handlePageLangChange}
                   style={{ width: '100%' }}
-                  placeholder={t('Select page target language')}
+                  placeholder={t('popup.selectPageTarget')}
                   showSearch
                   filterOption={filterLanguageSelectOption}
                 />
               </div>
               <div>
                 <Text type="secondary" style={{ fontSize: settingsDesign.font.hint, marginBottom: 4, display: 'block', color: colors.secondary }}>
-                  {t('Text translation')}
+                  {t('nav.textTranslation')}
                 </Text>
                 <Select
                   value={textTargetLang}
                   options={langOptions}
                   onChange={handleTextLangChange}
                   style={{ width: '100%' }}
-                  placeholder={t('Select text target language')}
+                  placeholder={t('popup.selectTextTarget')}
                   showSearch
                   filterOption={filterLanguageSelectOption}
                 />
               </div>
               <div>
                 <Text type="secondary" style={{ fontSize: settingsDesign.font.hint, marginBottom: 4, display: 'block', color: colors.secondary }}>
-                  {t('Input translation')}
+                  {t('nav.inputTranslation')}
                 </Text>
                 <Select
                   value={inputTargetLang}
                   options={langOptions}
                   onChange={handleInputLangChange}
                   style={{ width: '100%' }}
-                  placeholder={t('Select input target language')}
+                  placeholder={t('popup.selectInputTarget')}
                   showSearch
                   filterOption={filterLanguageSelectOption}
                 />
@@ -499,27 +536,27 @@ const PopupInner: React.FC = () => {
 
           <div>
             <Text strong style={{ display: 'block', marginBottom: 6 }}>
-              {t('Features')}
+              {t('popup.features')}
             </Text>
             <Space direction="vertical" size={6} style={{ width: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text>{t('Enable text translation')}</Text>
+                <Text>{t('popup.enableTextTranslation')}</Text>
                 <Switch checked={textTranslateSettings.enabled} onChange={handleTextTranslateToggle} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text>{t('Enable input translation')}</Text>
+                <Text>{t('popup.enableInputTranslation')}</Text>
                 <Switch checked={inputTranslateSettings.enabled} onChange={handleInputTranslateToggle} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text>{t('Enable site auto-translate')}</Text>
+                <Text>{t('popup.enableSiteAutoTranslate')}</Text>
                 <Switch checked={pageTranslateSettings.autoTranslate} onChange={handleSiteAutoTranslateChange} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text>{t('Enable speech')}</Text>
+                <Text>{t('popup.enableSpeech')}</Text>
                 <Switch checked={speechSettings.enabled} onChange={handleSpeechToggle} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text>{t('Enable translation cache')}</Text>
+                <Text>{t('popup.enableTranslationCache')}</Text>
                 <Switch checked={cacheEnabled} onChange={handleCacheToggle} />
               </div>
             </Space>
@@ -530,7 +567,7 @@ const PopupInner: React.FC = () => {
               <Divider style={{ margin: 0 }} />
               <div>
                 <Text strong style={{ display: 'block', marginBottom: 6 }}>
-                  {t('Site rules')}
+                  {t('popup.siteRules')}
                 </Text>
                 <Space direction="vertical" size={4} style={{ width: '100%' }}>
                   <Button
@@ -540,8 +577,8 @@ const PopupInner: React.FC = () => {
                     style={{ borderRadius: 8 }}
                   >
                     {alwaysTranslateCurrentSite
-                      ? t('Always translate enabled for this site')
-                      : t('Always translate this site')}
+                      ? t('popup.alwaysTranslateEnabled')
+                      : t('popup.alwaysTranslateSite')}
                   </Button>
                 </Space>
               </div>
@@ -557,7 +594,7 @@ const PopupInner: React.FC = () => {
               block
               style={{ borderRadius: 8, height: 32, fontWeight: 500 }}
             >
-              {isPageTranslated ? t('Show original page') : t('Translate current page')}
+              {isPageTranslated ? t('popup.showOriginalPage') : t('popup.translateCurrentPage')}
             </Button>
           </div>
         </Space>

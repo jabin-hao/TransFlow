@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - مترجم الويب والنصوص متعدد المحركات",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "مترجم ويب خفيف متعدد المحركات يدعم ترجمة التحديد والصفحات وحقول الإدخال، والنطق TTS، والتخزين المؤقت، والمفضلة.",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

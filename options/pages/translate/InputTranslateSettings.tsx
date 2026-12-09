@@ -45,7 +45,7 @@ const InputTranslateSettings: React.FC = () => {
 
   const handleToggleEnabled = async (enabled: boolean) => {
     await updateInputTranslate({ enabled });
-    message.success(enabled ? t('Input translation enabled') : t('Input translation disabled'));
+    message.success(enabled ? t('popup.inputTranslationEnabled') : t('popup.inputTranslationDisabled'));
   };
 
   const handleTriggerModeChange = async (triggerMode: 'auto' | 'hotkey') => {
@@ -70,7 +70,7 @@ const InputTranslateSettings: React.FC = () => {
 
   const handleAutoReplaceChange = async (autoReplace: boolean) => {
     await updateInputTranslate({ autoReplace });
-    message.success(autoReplace ? t('Auto replace enabled') : t('Auto replace disabled'));
+    message.success(autoReplace ? t('inputTranslate.autoReplaceEnabled') : t('inputTranslate.autoReplaceDisabled'));
   };
 
   const handleAddInputType = async (inputType: string) => {
@@ -99,23 +99,23 @@ const InputTranslateSettings: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t('Input translation settings')}
-      description={t('Configure translation behavior for editable fields')}
+      title={t('inputTranslate.inputTranslationSettings')}
+      description={t('inputTranslate.configureTranslationBehaviorForEditableFields')}
     >
-      <SettingsGroup title={t('Basic settings')} first>
+      <SettingsGroup title={t('common.basicSettings')} first>
         <SettingsItem
-          label={t('Enable input translation')}
-          description={t('Turn on translation support inside page input fields')}
+          label={t('popup.enableInputTranslation')}
+          description={t('inputTranslate.turnOnTranslationSupportInsidePage')}
         >
           <Switch checked={inputTranslateSettings.enabled} onChange={handleToggleEnabled} />
         </SettingsItem>
       </SettingsGroup>
 
       {inputTranslateSettings.enabled && (
-        <SettingsGroup title={t('Trigger settings')}>
+        <SettingsGroup title={t('common.triggerSettings')}>
           <SettingsItem
-            label={t('Trigger mode')}
-            description={t('Choose how input translation starts')}
+            label={t('inputTranslate.triggerMode')}
+            description={t('inputTranslate.chooseHowInputTranslationStarts')}
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
               <Segmented
@@ -124,9 +124,9 @@ const InputTranslateSettings: React.FC = () => {
                   void handleTriggerModeChange(value as 'auto' | 'hotkey')
                 }
                 options={[
-                  { label: t('Automatic'), value: 'auto' },
+                  { label: t('inputTranslate.automatic'), value: 'auto' },
                   {
-                    label: t('Hotkey'),
+                    label: t('inputTranslate.hotkey'),
                     value: 'hotkey',
                     disabled: !shortcutSettings.enabled,
                   },
@@ -140,7 +140,7 @@ const InputTranslateSettings: React.FC = () => {
                     lineHeight: settingsDesign.lineHeight.hint,
                   }}
                 >
-                  {t('Enable global shortcuts in Shortcut settings to select this option')}
+                  {t('common.enableShortcutsHint')}
                 </Typography.Text>
               )}
             </div>
@@ -149,8 +149,8 @@ const InputTranslateSettings: React.FC = () => {
           {triggerMode === 'auto' && (
             <>
               <SettingsItem
-                label={t('Auto translate delay')}
-                description={t('Delay after typing stops before translation starts (ms)')}
+                label={t('inputTranslate.autoTranslateDelay')}
+                description={t('inputTranslate.delayAfterTypingStopsBeforeTranslation')}
               >
                 <InputNumber
                   value={inputTranslateSettings.autoTranslateDelay}
@@ -163,8 +163,8 @@ const InputTranslateSettings: React.FC = () => {
               </SettingsItem>
 
               <SettingsItem
-                label={t('Minimum text length')}
-                description={t('Minimum characters required before auto translation starts')}
+                label={t('inputTranslate.minimumTextLength')}
+                description={t('inputTranslate.minimumCharactersRequiredBeforeAutoTranslation')}
               >
                 <InputNumber
                   value={inputTranslateSettings.minTextLength}
@@ -178,8 +178,8 @@ const InputTranslateSettings: React.FC = () => {
           )}
 
           <SettingsItem
-            label={t('Auto replace')}
-            description={t('Replace the original input directly after translation')}
+            label={t('inputTranslate.autoReplace')}
+            description={t('inputTranslate.replaceTheOriginalInputDirectlyAfter')}
           >
             <Switch
               checked={inputTranslateSettings.autoReplace}
@@ -190,10 +190,10 @@ const InputTranslateSettings: React.FC = () => {
       )}
 
       {inputTranslateSettings.enabled && (
-        <SettingsGroup title={t('Advanced settings')}>
+        <SettingsGroup title={t('common.advancedSettings')}>
           <SettingsItem
-            label={t('Supported input types')}
-            description={t('Choose which editable field types can trigger translation')}
+            label={t('inputTranslate.supportedInputTypes')}
+            description={t('inputTranslate.chooseWhichEditableFieldTypesCan')}
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
               <Space wrap>
@@ -204,7 +204,7 @@ const InputTranslateSettings: React.FC = () => {
                 ))}
               </Space>
               <Select
-                placeholder={t('Add an input type')}
+                placeholder={t('inputTranslate.addAnInputType')}
                 style={{ width: 240, maxWidth: '100%' }}
                 onSelect={(value) => void handleAddInputType(value)}
                 value={undefined}
@@ -223,8 +223,8 @@ const InputTranslateSettings: React.FC = () => {
           </SettingsItem>
 
           <SettingsItem
-            label={t('Excluded selectors')}
-            description={t('Fields matching these CSS selectors will not use input translation')}
+            label={t('inputTranslate.excludedSelectors')}
+            description={t('inputTranslate.fieldsMatchingTheseCssSelectorsWill')}
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
               <Space wrap>
@@ -235,7 +235,7 @@ const InputTranslateSettings: React.FC = () => {
                 ))}
               </Space>
               <Input
-                placeholder={t('Add a CSS selector, for example .no-translate')}
+                placeholder={t('inputTranslate.addACssSelectorForExample')}
                 style={{ width: 320, maxWidth: '100%' }}
                 onPressEnter={(event) => {
                   const value = (event.target as HTMLInputElement).value.trim();

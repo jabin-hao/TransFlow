@@ -55,3 +55,21 @@ if (Array.isArray(manifest.web_accessible_resources)) {
 
 fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 console.log(`Sanitized ${manifestPath} (removed ${removedCount} phantom resource entries)`);
+
+const localesSrcDir = path.resolve(process.cwd(), 'i18n/locales');
+const localesDestDir = path.join(targetDir, 'i18n');
+
+if (fs.existsSync(localesSrcDir)) {
+  fs.mkdirSync(localesDestDir, { recursive: true });
+  let copiedLocales = 0;
+
+  for (const fileName of fs.readdirSync(localesSrcDir)) {
+    if (!fileName.endsWith('.json')) {
+      continue;
+    }
+    fs.copyFileSync(path.join(localesSrcDir, fileName), path.join(localesDestDir, fileName));
+    copiedLocales++;
+  }
+
+  console.log(`Copied ${copiedLocales} i18n locale bundles into ${localesDestDir}`);
+}

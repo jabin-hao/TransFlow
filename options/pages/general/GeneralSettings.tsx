@@ -1,9 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { App, Button, Modal, Select, Segmented, Typography, Upload } from 'antd';
 import { useTranslation } from 'react-i18next';
 
+import { changeUiLanguage } from '~i18n';
+import { resolveUiLocale, UI_LOCALES } from '~i18n/locales';
 import Icon from '~lib/components/Icon';
-import { getLocalizedLangLabel, mapUiLangToI18nKey, UI_LANGUAGES } from '~/lib/constants/languages';
+import { filterLanguageSelectOption, getLocalizedLangLabel } from '~/lib/constants/languages';
 import { GLOBAL_SETTINGS_KEY, useGlobalSettings, useThemeSettings } from '~lib/settings/settings';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
@@ -21,41 +23,33 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
   const { themeSettings, setThemeMode: saveThemeMode, setUiLanguage } = useThemeSettings();
   const [clearConfigModalVisible, setClearConfigModalVisible] = useState(false);
   const uiLang = themeSettings.uiLanguage;
-  const uiLanguageOptions = UI_LANGUAGES.map((language) => ({
-    value: language.code,
-    label: getLocalizedLangLabel(language.code, i18n.language)
-  }));
+  const resolvedUiLang = uiLang ? resolveUiLocale(uiLang) : resolveUiLocale(i18n.language);
+  const uiLanguageOptions = useMemo(
+    () =>
+      UI_LOCALES.map((locale) => {
+        const localized = getLocalizedLangLabel(locale.code, i18n.language);
+        const label =
+          localized && localized !== locale.nativeLabel
+            ? `${locale.nativeLabel} · ${localized}`
+            : locale.nativeLabel;
+        return {
+          value: locale.code,
+          label,
+          searchText: `${locale.code} ${locale.nativeLabel} ${localized}`.toLowerCase(),
+        };
+      }),
+    [i18n.language]
+  );
   const themeOptions = [
-    { label: t('Light'), value: 'light' as const },
-    { label: t('Dark'), value: 'dark' as const },
-    { label: t('Auto'), value: 'auto' as const }
+    { label: t('common.light'), value: 'light' as const },
+    { label: t('common.dark'), value: 'dark' as const },
+    { label: t('common.auto'), value: 'auto' as const }
   ];
 
-  useEffect(() => {
-    const initUiLang = async () => {
-      if (!uiLang) {
-        const browserLang = navigator.language;
-        const detectedLang = browserLang === 'en' || browserLang.startsWith('en-') ? 'en' : 'zh-CN';
-        await setUiLanguage(detectedLang);
-        return;
-      }
-
-      const nextLanguage = mapUiLangToI18nKey(uiLang);
-      if (i18n.language !== nextLanguage) {
-        await i18n.changeLanguage(nextLanguage);
-      }
-    };
-
-    void initUiLang();
-  }, [i18n, setUiLanguage, uiLang]);
-
   const saveUiLang = async (value: string) => {
-    await setUiLanguage(value);
-    const nextLanguage = mapUiLangToI18nKey(value);
-    if (i18n.language !== nextLanguage) {
-      await i18n.changeLanguage(nextLanguage);
-    }
-    message.success(t('Interface language saved'));
+    const resolved = await changeUiLanguage(value);
+    await setUiLanguage(resolved);
+    message.success(i18n.t('nav.interfaceLanguageSaved'));
   };
 
   const handleThemeChange = async (value: 'light' | 'dark' | 'auto') => {
@@ -74,7 +68,7 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
     anchor.click();
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
-    message.success(t('Settings exported'));
+    message.success(t('general.settingsExported'));
   }, [message, settings, t]);
 
   const handleImportConfig = useCallback(
@@ -84,16 +78,16 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
         const json = JSON.parse(text);
 
         if (!json[GLOBAL_SETTINGS_KEY]) {
-          message.error(t('Invalid config file'));
+          message.error(t('general.invalidConfigFile'));
           return false;
         }
 
         await updateSettings(json[GLOBAL_SETTINGS_KEY]);
-        message.success(t('Settings imported, page will refresh'));
+        message.success(t('general.settingsImportedPageWillRefresh'));
         setTimeout(() => window.location.reload(), 1000);
       } catch (error) {
         console.error('Failed to import config:', error);
-        message.error(t('Invalid config file'));
+        message.error(t('general.invalidConfigFile'));
       }
       return false;
     },
@@ -103,37 +97,39 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
   const handleClearConfig = useCallback(async () => {
     try {
       await resetSettings();
-      message.success(t('Settings reset, page will refresh'));
+      message.success(t('general.settingsResetPageWillRefresh'));
       setTimeout(() => window.location.reload(), 1000);
     } catch (error) {
       console.error('Failed to reset settings:', error);
-      message.error(t('Failed to reset settings'));
+      message.error(t('general.failedToResetSettings'));
     }
   }, [message, resetSettings, t]);
 
   return (
     <SettingsPageContainer
-      title={t('General settings')}
-      description={t('Configure the extension appearance and basic preferences')}
+      title={t('nav.generalSettings')}
+      description={t('general.configureTheExtensionAppearanceAndBasic')}
     >
-      <SettingsGroup title={t('Interface settings')} first>
+      <SettingsGroup title={t('general.interfaceSettings')} first>
         <SettingsItem
-          label={t('Interface language')}
-          description={t('Controls the language used by the extension UI')}
+          label={t('nav.interfaceLanguage')}
+          description={t('general.controlsTheLanguageUsedByThe')}
         >
           <Select
             key={i18n.language}
-            value={uiLang || 'zh-CN'}
+            value={resolvedUiLang}
             options={uiLanguageOptions}
             onChange={saveUiLang}
-            style={{ width: 240, maxWidth: '100%' }}
+            style={{ width: 280, maxWidth: '100%' }}
             size="middle"
+            showSearch
+            filterOption={filterLanguageSelectOption}
           />
         </SettingsItem>
 
         <SettingsItem
-          label={t('Theme')}
-          description={t('Controls the appearance of the settings UI')}
+          label={t('general.theme')}
+          description={t('general.controlsTheAppearanceOfTheSettings')}
         >
           <Segmented
             value={themeMode}
@@ -145,56 +141,56 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ themeMode, setThemeMo
         </SettingsItem>
       </SettingsGroup>
 
-      <SettingsGroup title={t('Data management')}>
+      <SettingsGroup title={t('general.dataManagement')}>
         <SettingsItem
-          label={t('Export settings')}
-          description={t('Export all settings to a file for backup or migration')}
+          label={t('general.exportSettings')}
+          description={t('general.exportAllSettingsToAFile')}
         >
           <Button icon={<Icon name="download" size={16} />} onClick={handleExportConfig}>
-            {t('Export settings file')}
+            {t('general.exportSettingsFile')}
           </Button>
         </SettingsItem>
 
         <SettingsItem
-          label={t('Import settings')}
-          description={t('Restore settings from a config file')}
+          label={t('general.importSettings')}
+          description={t('general.restoreSettingsFromAConfigFile')}
         >
           <Upload accept=".json" showUploadList={false} beforeUpload={handleImportConfig}>
-            <Button icon={<Icon name="upload" size={16} />}>{t('Choose config file')}</Button>
+            <Button icon={<Icon name="upload" size={16} />}>{t('general.chooseConfigFile')}</Button>
           </Upload>
         </SettingsItem>
 
         <SettingsItem
-          label={t('Reset settings')}
-          description={t('Clear all settings and restore defaults')}
+          label={t('general.resetSettings')}
+          description={t('general.clearAllSettingsAndRestoreDefaults')}
         >
           <Button danger onClick={() => setClearConfigModalVisible(true)}>
-            {t('Reset all settings')}
+            {t('general.resetAllSettings')}
           </Button>
         </SettingsItem>
       </SettingsGroup>
 
       <Modal
-        title={t('Confirm reset')}
+        title={t('general.confirmReset')}
         open={clearConfigModalVisible}
         onOk={handleClearConfig}
         onCancel={() => setClearConfigModalVisible(false)}
-        okText={t('Reset settings')}
-        cancelText={t('Cancel')}
+        okText={t('general.resetSettings')}
+        cancelText={t('common.cancel')}
         okButtonProps={{ danger: true }}
       >
         <div>
-          <p>{t('This will remove all saved settings and restore defaults, including:')}</p>
+          <p>{t('general.thisWillRemoveAllSavedSettings')}</p>
           <ul style={{ paddingLeft: 20 }}>
-            <li>{t('Translation engine settings')}</li>
-            <li>{t('Shortcut settings')}</li>
-            <li>{t('Language preferences')}</li>
-            <li>{t('Site auto-translate rules')}</li>
-            <li>{t('Theme settings')}</li>
-            <li>{t('All other saved configuration')}</li>
+            <li>{t('general.translationEngineSettings')}</li>
+            <li>{t('nav.shortcutSettings')}</li>
+            <li>{t('common.languagePreferences')}</li>
+            <li>{t('general.siteAutoTranslateRules')}</li>
+            <li>{t('general.themeSettings')}</li>
+            <li>{t('general.allOtherSavedConfiguration')}</li>
           </ul>
           <Typography.Text type="danger" strong style={{ display: 'block', marginTop: 8 }}>
-            {t('This action cannot be undone.')}
+            {t('general.thisActionCannotBeUndone')}
           </Typography.Text>
         </div>
       </Modal>

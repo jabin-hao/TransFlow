@@ -72,7 +72,7 @@ const ShortcutSettings: React.FC = () => {
   const stopRecording = async () => {
     if (recordingType && recordedShortcut) {
       await updateShortcut(recordingType, recordedShortcut);
-      message.success(t('Shortcut saved'));
+      message.success(t('shortcuts.shortcutSaved'));
     }
 
     setRecordingType(null);
@@ -91,30 +91,30 @@ const ShortcutSettings: React.FC = () => {
 
   const clearShortcut = async (type: ShortcutKey) => {
     await updateShortcut(type, '');
-    message.success(t('Shortcut cleared'));
+    message.success(t('shortcuts.shortcutCleared'));
   };
 
   const shortcutItems = useMemo(
     () => [
       {
         key: 'toggleTranslate' as const,
-        label: t('Toggle translation features'),
-        description: t('Quickly enable or disable selection translation')
+        label: t('shortcuts.toggleTranslationFeatures'),
+        description: t('shortcuts.quicklyEnableOrDisableSelectionTranslation')
       },
       {
         key: 'textTranslate' as const,
-        label: t('Translate selected text'),
-        description: t('Translate the currently selected text')
+        label: t('shortcuts.translateSelectedText'),
+        description: t('shortcuts.translateTheCurrentlySelectedText')
       },
       {
         key: 'inputTranslate' as const,
-        label: t('Translate input content'),
-        description: t('Translate content from the focused input field')
+        label: t('shortcuts.translateInputContent'),
+        description: t('shortcuts.translateContentFromTheFocusedInput')
       },
       {
         key: 'pageTranslate' as const,
-        label: t('Translate full page'),
-        description: t('Translate the current page')
+        label: t('shortcuts.translateFullPage'),
+        description: t('shortcuts.translateTheCurrentPage')
       }
     ],
     [t]
@@ -122,20 +122,20 @@ const ShortcutSettings: React.FC = () => {
 
   return (
     <SettingsPageContainer
-      title={t('Shortcut settings')}
-      description={t('Configure global shortcuts for translator actions')}
+      title={t('nav.shortcutSettings')}
+      description={t('shortcuts.configureGlobalShortcutsForTranslatorActions')}
     >
-      <SettingsGroup title={t('Basic settings')} first>
+      <SettingsGroup title={t('common.basicSettings')} first>
         <SettingsItem
-          label={t('Enable shortcuts')}
-          description={t('Use keyboard shortcuts to access translation features quickly')}
+          label={t('shortcuts.enableShortcuts')}
+          description={t('shortcuts.useKeyboardShortcutsToAccessTranslation')}
         >
           <Switch checked={shortcutSettings.enabled} onChange={toggleEnabled} />
         </SettingsItem>
       </SettingsGroup>
 
       {shortcutSettings.enabled && (
-        <SettingsGroup title={t('Shortcut bindings')}>
+        <SettingsGroup title={t('shortcuts.shortcutBindings')}>
           {shortcutItems.map((item) => (
             <SettingsItem key={item.key} label={item.label} description={item.description}>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
@@ -145,7 +145,7 @@ const ShortcutSettings: React.FC = () => {
                       ? recordedShortcut
                       : shortcutSettings[item.key] || ''
                   }
-                  placeholder={t('Click set shortcut, then press a key combination')}
+                  placeholder={t('shortcuts.clickSetShortcutThenPressA')}
                   readOnly
                   style={{ width: 240, maxWidth: '100%' }}
                 />
@@ -155,14 +155,14 @@ const ShortcutSettings: React.FC = () => {
                   }
                   type={recordingType === item.key ? 'primary' : 'default'}
                 >
-                  {recordingType === item.key ? t('Save shortcut') : t('Set shortcut')}
+                  {recordingType === item.key ? t('shortcuts.saveShortcut') : t('shortcuts.setShortcut')}
                 </Button>
                 {recordingType === item.key && (
-                  <Button onClick={cancelRecording}>{t('Cancel recording')}</Button>
+                  <Button onClick={cancelRecording}>{t('shortcuts.cancelRecording')}</Button>
                 )}
                 {shortcutSettings[item.key] && (
                   <Button onClick={() => void clearShortcut(item.key)} danger>
-                    {t('Clear')}
+                    {t('common.clear')}
                   </Button>
                 )}
               </div>
@@ -190,14 +190,14 @@ const ShortcutSettings: React.FC = () => {
                   color: 'inherit',
                 }}
               >
-                {t('Recording shortcut')}
+                {t('shortcuts.recordingShortcut')}
               </div>
               <Paragraph style={{ marginBottom: recordedShortcut ? 8 : 0, color: colors.secondary, fontSize: settingsDesign.font.description }}>
-                {t('Press the key combination you want to assign')} {t('Press Esc to cancel recording')}
+                {t('shortcuts.pressTheKeyCombinationYouWant')} {t('shortcuts.pressEscToCancelRecording')}
               </Paragraph>
               {recordedShortcut && (
                 <Text strong style={{ color: 'inherit' }}>
-                  {`${t('Current')}: ${recordedShortcut}`}
+                  {`${t('shortcuts.current')}: ${recordedShortcut}`}
                 </Text>
               )}
             </div>

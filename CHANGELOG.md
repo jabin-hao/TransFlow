@@ -1,3 +1,21 @@
+## [1.0.3] - 2026-12-09
+
+### 🚀 Features
+
+- Expand extension UI and browser store `_locales` to 20 major global languages with Arabic RTL layout support, on-demand locale lazy loading, Ant Design locale synchronization, and an automated `i18n:check` validator
+- Upgrade Options and Popup header language dropdowns to display all 20 languages with current-UI localized labels, alongside a full 20-locale official documentation website
+
+### 🎨 Improvements
+
+- Sync `data-theme` and `color-scheme` across extension pages, add sleek theme-aware thin scrollbars (`scrollbar.css`), and widen language dropdown spacing to prevent scrollbar overlap
+- Disable input translation by default for a cleaner initial editing experience and limit the About page changelog list to the 2 most recent releases
+
+### 🐛 Bug Fixes
+
+- Make selection translation popups and floating trigger icons follow page and nested-container scrolling smoothly via live `Range` anchoring, scroll-delta fallback, and `requestAnimationFrame` updates
+- Fix Popup UI language selection reverting to the browser default when opening/switching to Options by removing mount-time `uiLanguage` overwrite, syncing `global_settings` changes across contexts, and merging writes against latest persisted storage
+- Add missing official store button translations (`about.chromeWebStore`, `about.microsoftEdgeAddOns`, `about.firefoxAddOns`) across all 20 UI locales
+
 ## [1.0.2] - 2026-12-08
 
 ### 🚀 Features

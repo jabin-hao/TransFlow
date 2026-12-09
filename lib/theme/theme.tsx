@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ConfigProvider, theme } from 'antd';
+import type { Locale } from 'antd/es/locale';
 
+import { detectBrowserUiLocale, isRtlLocale, resolveUiLocale } from '~i18n/locales';
 import { useThemeSettings } from '../settings/settings';
 
 type ThemeMode = 'light' | 'dark' | 'auto';
@@ -19,7 +21,9 @@ const getSystemDarkMode = () =>
   window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 const isExtensionPage = () =>
-  typeof window !== 'undefined' && window.location.protocol === 'chrome-extension:';
+  typeof window !== 'undefined' &&
+  (window.location.protocol === 'chrome-extension:' ||
+    window.location.protocol === 'moz-extension:');
 
 const parseRgb = (value: string) => {
   const match = value.match(/\d+(\.\d+)?/g);
@@ -153,11 +157,16 @@ export const useTheme = () => {
 
 interface ThemeProviderProps {
   children: React.ReactNode;
+  antdLocale?: Locale;
 }
 
-export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
+export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children, antdLocale }) => {
   const { themeSettings, setThemeMode } = useThemeSettings();
   const themeMode = themeSettings.mode ?? 'auto';
+  const activeUiLocale = themeSettings.uiLanguage
+    ? resolveUiLocale(themeSettings.uiLanguage)
+    : detectBrowserUiLocale();
+  const direction = isRtlLocale(activeUiLocale) ? 'rtl' : 'ltr';
   const [isDark, setIsDark] = useState(() =>
     themeMode === 'auto'
       ? (isExtensionPage() ? getSystemDarkMode() : getPageDarkMode())
@@ -171,14 +180,23 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     }
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const extensionPage = isExtensionPage();
     const updateAutoTheme = () => {
-      setIsDark(isExtensionPage() ? mediaQuery.matches : getPageDarkMode());
+      setIsDark(extensionPage ? mediaQuery.matches : getPageDarkMode());
     };
     const handleChange = () => updateAutoTheme();
-    const observer = new MutationObserver(() => updateAutoTheme());
 
     updateAutoTheme();
     mediaQuery.addEventListener('change', handleChange);
+
+    if (extensionPage) {
+      return () => {
+        mediaQuery.removeEventListener('change', handleChange);
+      };
+    }
+
+    const observer = new MutationObserver(() => updateAutoTheme());
+
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['class', 'style', 'data-theme', 'data-color-mode'],
@@ -200,6 +218,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   useEffect(() => {
     const themeValue = isDark ? 'dark' : 'light';
     const hostElement = document.getElementById('translator-csui');
+
+    if (isExtensionPage() && typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-theme', themeValue);
+      document.documentElement.style.colorScheme = themeValue;
+    }
 
     hostElement?.setAttribute('data-theme', themeValue);
     hostElement?.shadowRoot?.host?.setAttribute('data-theme', themeValue);
@@ -252,6 +275,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       <ConfigProvider
         theme={themeConfig}
         tag={tagConfig}
+        locale={antdLocale}
+        direction={direction}
         getPopupContainer={(triggerNode) => triggerNode?.parentElement ?? document.body}
       >
         {children}

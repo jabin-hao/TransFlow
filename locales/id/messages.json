@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - Penerjemah Web & Teks Pilihan Multi-Mesin",
+    "description": "Nama ekstensi yang ditampilkan di Chrome Web Store dan browser"
+  },
+  "extensionDescription": {
+    "message": "Ekstensi penerjemah web multi-mesin ringan: terjemahan pilihan, halaman penuh, kolom input, TTS, cache, dan favorit.",
+    "description": "Deskripsi ekstensi yang ditampilkan di Chrome Web Store dan browser"
+  }
+}

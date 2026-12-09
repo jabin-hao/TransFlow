@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - マルチエンジンWeb・選択テキスト翻訳",
+    "description": "Chrome Web Storeおよびブラウザに表示される拡張機能名"
+  },
+  "extensionDescription": {
+    "message": "選択翻訳、ページ全体翻訳、入力欄翻訳、TTS音声読み上げ、キャッシュ、お気に入りに対応した軽量マルチエンジンWeb翻訳拡張機能。",
+    "description": "Chrome Web Storeおよびブラウザに表示される拡張機能の説明"
+  }
+}

@@ -57,7 +57,7 @@ const BatchSiteModal: React.FC<BatchSiteModalProps> = ({
           key="selectAll"
           onClick={() => setSelected(selected.length === sites.length ? [] : sites)}
         >
-          {selected.length === sites.length ? t('Clear selection') : t('Select all')}
+          {selected.length === sites.length ? t('pageTranslate.clearSelection') : t('pageTranslate.selectAll')}
         </Button>,
         <Button
           key="remove"
@@ -69,7 +69,7 @@ const BatchSiteModal: React.FC<BatchSiteModalProps> = ({
             onClose();
           }}
         >
-          {t('Remove selected')}
+          {t('pageTranslate.removeSelected')}
         </Button>
       ]}
     >
@@ -138,17 +138,17 @@ const PageTranslateSettings: React.FC = () => {
   const handlePageTranslateModeChange = async (value: string) => {
     try {
       await updatePageTranslateSettings({ mode: value as 'translated' | 'compare' });
-      message.success(t('Page translation mode updated'));
+      message.success(t('pageTranslate.pageTranslationModeUpdated'));
     } catch (error) {
       console.error('Failed to update page translation mode:', error);
-      message.error(t('Failed to save settings'));
+      message.error(t('pageTranslate.failedToSaveSettings'));
     }
   };
 
   const handleAddHost = async () => {
     const domain = hostInput.trim();
     if (!domain) {
-      message.error(t('Please enter a valid domain'));
+      message.error(t('pageTranslate.pleaseEnterAValidDomain'));
       return;
     }
 
@@ -159,20 +159,20 @@ const PageTranslateSettings: React.FC = () => {
         type: 'whitelist'
       });
       setHostInput('');
-      message.success(t('Site added to whitelist'));
+      message.success(t('pageTranslate.siteAddedToWhitelist'));
     } catch (error) {
       console.error('Failed to add domain:', error);
-      message.error(t('Failed to add site'));
+      message.error(t('pageTranslate.failedToAddSite'));
     }
   };
 
   const handleRemoveSite = async (host: string) => {
     try {
       await deleteDomainSetting(host);
-      message.success(t('Site removed from whitelist'));
+      message.success(t('pageTranslate.siteRemovedFromWhitelist'));
     } catch (error) {
       console.error('Failed to remove domain:', error);
-      message.error(t('Failed to remove site'));
+      message.error(t('pageTranslate.failedToRemoveSite'));
     }
   };
 
@@ -193,7 +193,7 @@ const PageTranslateSettings: React.FC = () => {
     const translation = dictTranslation.trim();
 
     if (!original || !translation) {
-      message.error(t('Please enter both original text and translation'));
+      message.error(t('pageTranslate.pleaseEnterBothOriginalTextAnd'));
       return;
     }
 
@@ -207,10 +207,10 @@ const PageTranslateSettings: React.FC = () => {
       await refreshDictionary(dictHost);
       setDictOriginal('');
       setDictTranslation('');
-      message.success(t('Dictionary entry added'));
+      message.success(t('pageTranslate.dictionaryEntryAdded'));
     } catch (error) {
       console.error('Failed to add dictionary entry:', error);
-      message.error(t('Failed to add dictionary entry'));
+      message.error(t('pageTranslate.failedToAddDictionaryEntry'));
     }
   };
 
@@ -226,7 +226,7 @@ const PageTranslateSettings: React.FC = () => {
       await refreshDictionary(dictHost);
     } catch (error) {
       console.error('Failed to update dictionary entry:', error);
-      message.error(t('Failed to update dictionary entry'));
+      message.error(t('pageTranslate.failedToUpdateDictionaryEntry'));
     }
   };
 
@@ -234,22 +234,22 @@ const PageTranslateSettings: React.FC = () => {
     try {
       await deleteDictionaryEntry(entryId);
       await refreshDictionary(dictHost);
-      message.success(t('Dictionary entry removed'));
+      message.success(t('pageTranslate.dictionaryEntryRemoved'));
     } catch (error) {
       console.error('Failed to remove dictionary entry:', error);
-      message.error(t('Failed to remove dictionary entry'));
+      message.error(t('pageTranslate.failedToRemoveDictionaryEntry'));
     }
   };
 
   return (
     <SettingsPageContainer
-      title={t('Page translation')}
-      description={t('Configure automatic page translation and site-specific dictionaries')}
+      title={t('nav.pageTranslation')}
+      description={t('pageTranslate.configureAutomaticPageTranslationAndSite')}
     >
-      <SettingsGroup title={t('Basic settings')} first>
+      <SettingsGroup title={t('common.basicSettings')} first>
         <SettingsItem
-          label={t('Automatic site translation')}
-          description={t('Translate matched sites automatically')}
+          label={t('pageTranslate.automaticSiteTranslation')}
+          description={t('pageTranslate.translateMatchedSitesAutomatically')}
         >
           <Switch checked={pageTranslateSettings.autoTranslate} onChange={toggleAutoTranslate} />
         </SettingsItem>
@@ -257,34 +257,34 @@ const PageTranslateSettings: React.FC = () => {
         {pageTranslateSettings.autoTranslate && (
           <>
             <SettingsItem
-              label={t('Page translation mode')}
-              description={t('Choose how translated pages are displayed')}
+              label={t('pageTranslate.pageTranslationMode')}
+              description={t('pageTranslate.chooseHowTranslatedPagesAreDisplayed')}
             >
               <Segmented
                 value={pageTranslateSettings.mode}
                 onChange={handlePageTranslateModeChange}
                 options={[
-                  { label: t('Translated only'), value: 'translated' },
-                  { label: t('Compare with original'), value: 'compare' }
+                  { label: t('pageTranslate.translatedOnly'), value: 'translated' },
+                  { label: t('pageTranslate.compareWithOriginal'), value: 'compare' }
                 ]}
               />
             </SettingsItem>
 
-            <SettingsItem label={t('Add site')}>
+            <SettingsItem label={t('pageTranslate.addSite')}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                 <Input
                   value={hostInput}
                   onChange={(event) => setHostInput(event.target.value)}
-                  placeholder={t('Enter a domain, for example github.com')}
+                  placeholder={t('pageTranslate.enterADomainForExampleGithub')}
                   style={{ width: 240, maxWidth: '100%' }}
                 />
-                <Button type="primary" onClick={handleAddHost}>{t('Add to whitelist')}</Button>
+                <Button type="primary" onClick={handleAddHost}>{t('pageTranslate.addToWhitelist')}</Button>
               </div>
             </SettingsItem>
 
             <SettingsItem
-              label={t('Whitelisted sites')}
-              description={t('Sites in this list will translate automatically')}
+              label={t('pageTranslate.whitelistedSites')}
+              description={t('pageTranslate.sitesInThisListWillTranslate')}
             >
               <div>
                 <List
@@ -295,7 +295,7 @@ const PageTranslateSettings: React.FC = () => {
                     <List.Item
                       actions={[
                         <Button key="dict" size="small" type="link" onClick={() => void handleOpenDictionary(host)}>
-                          {t('Custom dictionary')}
+                          {t('pageTranslate.customDictionary')}
                         </Button>,
                         <Button
                           key="remove"
@@ -304,7 +304,7 @@ const PageTranslateSettings: React.FC = () => {
                           danger
                           onClick={() => void handleRemoveSite(host)}
                         >
-                          {t('Remove')}
+                          {t('common.remove')}
                         </Button>
                       ]}
                       style={{ alignItems: 'center' }}
@@ -329,7 +329,7 @@ const PageTranslateSettings: React.FC = () => {
                 {whitelist.length > 5 && (
                   <div style={{ textAlign: 'center', marginTop: 8 }}>
                     <Button size="small" type="link" onClick={() => setShowAllSitesModal(true)}>
-                      {t('View all')} ({whitelist.length})
+                      {t('pageTranslate.viewAll')} ({whitelist.length})
                     </Button>
                   </div>
                 )}
@@ -341,7 +341,7 @@ const PageTranslateSettings: React.FC = () => {
 
       <BatchSiteModal
         open={showAllSitesModal}
-        title={t('All whitelisted sites')}
+        title={t('pageTranslate.allWhitelistedSites')}
         sites={whitelist}
         selected={selectedSites}
         setSelected={setSelectedSites}
@@ -357,22 +357,22 @@ const PageTranslateSettings: React.FC = () => {
         open={dictModalOpen}
         onCancel={closeDictionaryModal}
         onOk={closeDictionaryModal}
-        title={dictHost ? `${t('Custom dictionary')} - ${dictHost}` : t('Custom dictionary')}
+        title={dictHost ? `${t('pageTranslate.customDictionary')} - ${dictHost}` : t('pageTranslate.customDictionary')}
         width={480}
         styles={{ body: { display: 'block' } }}
-        cancelText={t('Cancel')}
-        okText={t('Done')}
+        cancelText={t('common.cancel')}
+        okText={t('common.done')}
       >
         <List
           size="small"
           dataSource={dictEntries}
-          locale={{ emptyText: t('No dictionary entries yet') }}
+          locale={{ emptyText: t('pageTranslate.noDictionaryEntriesYet') }}
           style={{ maxHeight: 320, minHeight: 40, overflowY: 'auto', marginBottom: 12 }}
           renderItem={(entry) => (
             <List.Item
               style={{ padding: '4px 0', alignItems: 'center' }}
               actions={[
-                <Tooltip key="delete" title={t('Delete')}>
+                <Tooltip key="delete" title={t('common.delete')}>
                   <Button
                     size="small"
                     type="text"
@@ -388,27 +388,27 @@ const PageTranslateSettings: React.FC = () => {
                 value={entry.translation}
                 onChange={(event) => void handleUpdateDictionaryEntry(entry, event.target.value)}
                 style={{ flex: 1 }}
-                placeholder={t('Custom translation')}
+                placeholder={t('pageTranslate.customTranslation')}
               />
             </List.Item>
           )}
         />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <Input
-            placeholder={t('Original text')}
+            placeholder={t('pageTranslate.originalText')}
             style={{ width: 120 }}
             value={dictOriginal}
             onChange={(event) => setDictOriginal(event.target.value)}
             onPressEnter={() => void handleAddDictionaryEntry()}
           />
           <Input
-            placeholder={t('Custom translation')}
+            placeholder={t('pageTranslate.customTranslation')}
             style={{ flex: 1, minWidth: 160 }}
             value={dictTranslation}
             onChange={(event) => setDictTranslation(event.target.value)}
             onPressEnter={() => void handleAddDictionaryEntry()}
           />
-          <Button type="primary" onClick={() => void handleAddDictionaryEntry()}>{t('Add')}</Button>
+          <Button type="primary" onClick={() => void handleAddDictionaryEntry()}>{t('common.add')}</Button>
         </div>
       </Modal>
     </SettingsPageContainer>

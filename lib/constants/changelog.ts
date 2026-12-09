@@ -16,9 +16,46 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: 'v1.0.3',
+    date: '2026-12-09',
+    latest: true,
+    releaseUrl: 'https://github.com/jabin-hao/TransFlow/releases/tag/v1.0.3',
+    zh: {
+      title: '20 国语言全栈国际化 · 滚动跟随 · 主题滚动条',
+      features: [
+        '将扩展界面与浏览器商店多语言（_locales）全面升级至 20 种全球常用语言，支持阿拉伯语 RTL 布局、按需懒加载与 Ant Design 语言包实时同步，并新增 i18n:check 自动化校验脚本。',
+        '重构设置页与快捷弹窗右上角界面语言切换菜单，列出全部 20 种语言并在母语名称旁附带当前界面语言的本地化说明，同时同步扩展官网为 20 国多语言文档站点。',
+      ],
+      improvements: [
+        '为扩展页面同步 data-theme 与原生 color-scheme，新增浅色/深色自适应细圆角滚动条并优化语言下拉菜单宽度与间距。',
+        '将输入框翻译默认调整为关闭，减少网页编辑器与表单输入时的干扰；关于页更新日志精简为仅展示最近两个版本。',
+      ],
+      fixes: [
+        '修复划词翻译结果弹出框与悬浮图标在滚轮滚动（含主页面与独立滚动容器）时不跟随移动的问题，通过选区 Range 锚点与 requestAnimationFrame 帧同步平滑更新坐标。',
+        '修复在快捷弹窗切换界面语言后打开或切回设置页被重置为默认语言的问题，通过跨页面存储监听同步与读取最新存储状态再合并写入消除首帧竞态覆盖。',
+        '补齐 Chrome 应用商店、Microsoft Edge 加载项与 Firefox 附加组件在全部 20 种语言下的官方商店按钮文案。',
+      ],
+    },
+    en: {
+      title: '20-Locale Full-Stack i18n · Scroll Follow · Theme Scrollbars',
+      features: [
+        'Expanded the extension UI and browser store _locales to 20 major global languages with Arabic RTL support, on-demand locale lazy loading, Ant Design locale sync, and automated i18n:check validation.',
+        'Upgraded the header interface language dropdown in Options and Popup to list all 20 languages with localized explanations, alongside a matching 20-locale documentation website.',
+      ],
+      improvements: [
+        'Synced data-theme and native color-scheme on extension pages, added sleek theme-aware thin scrollbars for light/dark modes, and refined language dropdown spacing.',
+        'Disabled input translation by default for a cleaner out-of-the-box typing experience, and scoped the About page changelog to display the 2 most recent releases.',
+      ],
+      fixes: [
+        'Fixed selection translation popups and floating trigger icons not following mouse-wheel scrolling across both main pages and nested scrollable containers using live Range anchoring and requestAnimationFrame updates.',
+        'Fixed UI language changes made in Popup reverting to the browser default when opening or switching to Options by removing a mount-time overwrite and adding cross-context storage sync with latest-state settings merges.',
+        'Added missing translations for the Chrome Web Store, Microsoft Edge Add-ons, and Firefox Add-ons buttons across all 20 UI locales.',
+      ],
+    },
+  },
+  {
     version: 'v1.0.2',
     date: '2026-12-08',
-    latest: true,
     releaseUrl: 'https://github.com/jabin-hao/TransFlow/releases/tag/v1.0.2',
     zh: {
       title: '139 种全球语言 · 输入框开关 · 编辑器光标修复',

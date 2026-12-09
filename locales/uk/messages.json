@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow — перекладач вебсторінок і виділеного тексту",
+    "description": "Extension name shown in Chrome Web Store and browser"
+  },
+  "extensionDescription": {
+    "message": "Легкий вебперекладач із кількома рушіями: переклад виділення, сторінок і полів вводу, TTS, кеш і вибране.",
+    "description": "Extension description shown in Chrome Web Store and browser"
+  }
+}

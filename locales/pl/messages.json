@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "TransFlow - Wielosilnikowy tłumacz stron i tekstu",
+    "description": "Nazwa rozszerzenia wyświetlana w Chrome Web Store i przeglądarce"
+  },
+  "extensionDescription": {
+    "message": "Lekki wielosilnikowy tłumacz stron: tłumaczenie zaznaczeń, całych stron, pól tekstu, TTS, pamięć podręczna i ulubione.",
+    "description": "Opis rozszerzenia wyświetlany w Chrome Web Store i przeglądarce"
+  }
+}

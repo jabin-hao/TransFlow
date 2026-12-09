@@ -1,9 +1,14 @@
 import { useCallback } from 'react';
 
 import type { GlobalSettings, PartialDeep } from '../../constants/types';
-import { useStorage } from '../../storage/storage';
+import { storageApi, useStorage } from '../../storage/storage';
 import { DEFAULT_SETTINGS, GLOBAL_SETTINGS_KEY } from '../constants';
 import { mergeSettings } from '../mergeSettings';
+
+async function readLatestSettings(): Promise<GlobalSettings> {
+  const stored = await storageApi.get<GlobalSettings>(GLOBAL_SETTINGS_KEY);
+  return stored ? mergeSettings(DEFAULT_SETTINGS, stored) : DEFAULT_SETTINGS;
+}
 
 export function useGlobalSettings() {
   const [settings, setStorageSettings] = useStorage<GlobalSettings>(
@@ -13,9 +18,10 @@ export function useGlobalSettings() {
 
   const updateSettings = useCallback(
     async (updates: PartialDeep<GlobalSettings>) => {
-      await setStorageSettings(mergeSettings(settings, updates));
+      const latest = await readLatestSettings();
+      await setStorageSettings(mergeSettings(latest, updates));
     },
-    [settings, setStorageSettings]
+    [setStorageSettings]
   );
 
   const resetSettings = useCallback(async () => {
@@ -32,13 +38,14 @@ export function useGlobalSettings() {
       module: K,
       updates: PartialDeep<GlobalSettings[K]>
     ) => {
+      const latest = await readLatestSettings();
       await setStorageSettings(
-        mergeSettings(settings, {
+        mergeSettings(latest, {
           [module]: updates,
         } as PartialDeep<GlobalSettings>)
       );
     },
-    [settings, setStorageSettings]
+    [setStorageSettings]
   );
 
   return {

@@ -1,11 +1,13 @@
 import 'antd/dist/reset.css';
-import React, { useEffect, useState } from 'react';
-import { App, Button, Layout, Menu, Space, Tooltip, Typography } from 'antd';
+import React, { useEffect, useMemo, useState } from 'react';
+import { App, Button, Dropdown, Layout, Menu, Space, Tooltip, Typography } from 'antd';
 import logoUrl from 'data-base64:~assets/logo.png';
 import { useTranslation } from 'react-i18next';
 
+import { changeUiLanguage } from '~i18n';
+import { getUiLocaleMeta, resolveUiLocale, UI_LOCALES } from '~i18n/locales';
 import Icon from '~lib/components/Icon';
-import { getLocalizedLangLabel, mapUiLangToI18nKey } from '~lib/constants/languages';
+import { getLocalizedLangLabel } from '~lib/constants/languages';
 import { useThemeSettings } from '~lib/settings/settings';
 import { useTheme } from '~lib/theme/theme';
 import { settingsColors, settingsDesign } from './styles/design';
@@ -40,12 +42,14 @@ const OptionsInner = () => {
   const { themeSettings, setUiLanguage } = useThemeSettings();
   const { themeMode, setThemeMode, isDark } = useTheme();
   const colors = settingsColors(isDark);
-  const currentUiLang =
-    themeSettings.uiLanguage || (i18n.language.toLowerCase().startsWith('en') ? 'en' : 'zh-CN');
+  const currentUiLang = themeSettings.uiLanguage
+    ? resolveUiLocale(themeSettings.uiLanguage)
+    : resolveUiLocale(i18n.language);
+  const currentLocaleMeta = getUiLocaleMeta(currentUiLang);
   const themeTextMap = {
-    auto: t('Auto'),
-    light: t('Light'),
-    dark: t('Dark'),
+    auto: t('common.auto'),
+    light: t('common.light'),
+    dark: t('common.dark'),
   };
   const [selectedKey, setSelectedKey] = useState('general');
   const [openKeys, setOpenKeys] = useState<string[]>([]);
@@ -64,15 +68,31 @@ const OptionsInner = () => {
     setThemeMode(next);
   };
 
-  const handleLanguageSwitch = async () => {
-    const nextUiLang = mapUiLangToI18nKey(currentUiLang) === 'en' ? 'zh-CN' : 'en';
-    await setUiLanguage(nextUiLang);
-    const nextI18nKey = mapUiLangToI18nKey(nextUiLang);
-    if (i18n.language !== nextI18nKey) {
-      await i18n.changeLanguage(nextI18nKey);
-    }
-    message.success(i18n.t('Interface language saved'));
+  const handleLanguageSelect = async (nextUiLang: string) => {
+    const resolved = await changeUiLanguage(nextUiLang);
+    await setUiLanguage(resolved);
+    message.success(i18n.t('nav.interfaceLanguageSaved'));
   };
+
+  const languageMenuItems = useMemo(
+    () =>
+      UI_LOCALES.map((locale) => {
+        const localized = getLocalizedLangLabel(locale.code, i18n.language);
+        return {
+          key: locale.code,
+          label:
+            localized && localized !== locale.nativeLabel ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+                <span>{locale.nativeLabel}</span>
+                <span style={{ color: colors.secondary, fontSize: 12 }}>· {localized}</span>
+              </span>
+            ) : (
+              locale.nativeLabel
+            ),
+        };
+      }),
+    [colors.secondary, i18n.language]
+  );
 
   const handleMenuClick = (event: { key: string }) => {
     if (event.key === 'translate') {
@@ -85,26 +105,26 @@ const OptionsInner = () => {
   };
 
   const menuItems = [
-    { key: 'general', icon: <Icon name="settings" size={22} />, label: t('General settings') },
-    { key: 'language', icon: <Icon name="language" size={22} />, label: t('Language settings') },
-    { key: 'engine', icon: <Icon name="manufacturing" size={22} />, label: t('Engine settings') },
+    { key: 'general', icon: <Icon name="settings" size={22} />, label: t('nav.generalSettings') },
+    { key: 'language', icon: <Icon name="language" size={22} />, label: t('nav.languageSettings') },
+    { key: 'engine', icon: <Icon name="manufacturing" size={22} />, label: t('nav.engineSettings') },
     {
       key: 'translate',
       icon: <Icon name="translate" size={22} />,
-      label: t('Translation settings'),
+      label: t('nav.translationSettings'),
       children: [
-        { key: 'translate-text', icon: <Icon name="select-all" size={18} />, label: t('Text translation') },
-        { key: 'translate-page', icon: <Icon name="web" size={18} />, label: t('Page translation') },
-        { key: 'translate-input', icon: <Icon name="keyboard" size={18} />, label: t('Input translation') },
-        { key: 'translate-speech', icon: <Icon name="volume" size={18} />, label: t('Speech settings') },
-        // { key: 'translate-pdf', icon: <Icon name="book" size={18} />, label: t('PDF translation') },
-        // { key: 'translate-subtitle', icon: <Icon name="edit" size={18} />, label: t('Subtitle translation') },
+        { key: 'translate-text', icon: <Icon name="select-all" size={18} />, label: t('nav.textTranslation') },
+        { key: 'translate-page', icon: <Icon name="web" size={18} />, label: t('nav.pageTranslation') },
+        { key: 'translate-input', icon: <Icon name="keyboard" size={18} />, label: t('nav.inputTranslation') },
+        { key: 'translate-speech', icon: <Icon name="volume" size={18} />, label: t('nav.speechSettings') },
+        // { key: 'translate-pdf', icon: <Icon name="book" size={18} />, label: t('nav.pdfTranslation') },
+        // { key: 'translate-subtitle', icon: <Icon name="edit" size={18} />, label: t('nav.subtitleTranslation') },
       ],
     },
-    { key: 'favorites', icon: <Icon name="favorite" size={22} />, label: t('Favorites') },
-    { key: 'cache', icon: <Icon name="storage" size={22} />, label: t('Cache') },
-    { key: 'shortcut', icon: <Icon name="keyboard" size={22} />, label: t('Shortcut settings') },
-    { key: 'about', icon: <Icon name="info" size={22} />, label: t('About') },
+    { key: 'favorites', icon: <Icon name="favorite" size={22} />, label: t('nav.favorites') },
+    { key: 'cache', icon: <Icon name="storage" size={22} />, label: t('nav.cache') },
+    { key: 'shortcut', icon: <Icon name="keyboard" size={22} />, label: t('nav.shortcutSettings') },
+    { key: 'about', icon: <Icon name="info" size={22} />, label: t('nav.about') },
   ];
 
   const contentMap: Record<string, React.ReactNode> = {
@@ -162,14 +182,14 @@ const OptionsInner = () => {
                 letterSpacing: '0.5px',
               }}
             >
-              {t('Translator')}
+              {t('nav.translator')}
             </Title>
           </Space>
 
           <div style={{ flex: 1 }} />
 
           <Space size={8}>
-            <Tooltip title={t('Open GitHub project')} placement="bottom">
+            <Tooltip title={t('nav.openGitHubProject')} placement="bottom">
               <Button
                 type="text"
                 shape="circle"
@@ -185,24 +205,40 @@ const OptionsInner = () => {
               />
             </Tooltip>
 
-            <Tooltip
-              title={`${t('Interface language')}: ${getLocalizedLangLabel(currentUiLang, i18n.language)}`}
-              placement="bottom"
+            <Dropdown
+              menu={{
+                items: languageMenuItems,
+                selectedKeys: [currentUiLang],
+                style: {
+                  maxHeight: 320,
+                  minWidth: 220,
+                  overflowY: 'auto',
+                  overscrollBehavior: 'contain',
+                  paddingInlineEnd: 6,
+                },
+                onClick: ({ key }) => void handleLanguageSelect(key),
+              }}
+              trigger={['click']}
+              placement="bottomRight"
             >
-              <Button
-                type="text"
-                shape="circle"
-                size="large"
-                icon={<Icon name="language" size={20} />}
-                onClick={() => void handleLanguageSwitch()}
-                style={{
-                  color: colors.secondary,
-                  border: 'none',
-                }}
-              />
-            </Tooltip>
+              <Tooltip
+                title={`${t('nav.interfaceLanguage')}: ${currentLocaleMeta.nativeLabel}`}
+                placement="bottom"
+              >
+                <Button
+                  type="text"
+                  shape="circle"
+                  size="large"
+                  icon={<Icon name="language" size={20} />}
+                  style={{
+                    color: colors.secondary,
+                    border: 'none',
+                  }}
+                />
+              </Tooltip>
+            </Dropdown>
 
-            <Tooltip title={`${t('Current theme')}: ${themeTextMap[themeMode]}`} placement="bottom">
+            <Tooltip title={`${t('nav.currentTheme')}: ${themeTextMap[themeMode]}`} placement="bottom">
               <Button
                 type="text"
                 shape="circle"
@@ -223,11 +259,11 @@ const OptionsInner = () => {
             width={240}
             style={{
               background: colors.surface,
-              borderRight: `1px solid ${colors.border}`,
+              borderInlineEnd: `1px solid ${colors.border}`,
               overflow: 'auto',
               height: 'calc(100vh - 64px)',
               position: 'fixed',
-              left: 0,
+              insetInlineStart: 0,
               top: 64,
               bottom: 0,
             }}
@@ -250,7 +286,7 @@ const OptionsInner = () => {
             />
           </Sider>
 
-          <Layout style={{ marginLeft: 240 }}>
+          <Layout style={{ marginInlineStart: 240 }}>
             <Content
               style={{
                 padding: 0,

@@ -7,7 +7,7 @@ import type { GlobalSettings, ThemeOption } from '../constants/types';
 export const DEFAULT_SETTINGS: GlobalSettings = {
   theme: {
     mode: 'auto',
-    uiLanguage: 'zh-CN',
+    uiLanguage: '',
   },
 
   engines: {
@@ -28,7 +28,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   },
 
   inputTranslate: {
-    enabled: true,
+    enabled: false,
     triggerMode: 'auto',
     autoTranslateDelay: 1000,
     minTextLength: 2,

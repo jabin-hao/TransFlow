@@ -65,28 +65,35 @@ export function useStorage<T>(key: string, defaultValue?: T) {
         logExtensionError(`Failed to read storage key "${key}"`, error);
       });
 
-    try {
-      storage.watch({
-        [key]: (change) => {
-          if (hasExtensionContextBeenInvalidated()) {
-            return;
-          }
+    const watchMap = {
+      [key]: (change: { newValue?: T } | T) => {
+        if (hasExtensionContextBeenInvalidated()) {
+          return;
+        }
 
-          if (mounted) {
-            const newValue =
-              change && typeof change === 'object' && 'newValue' in change
-                ? (change.newValue as T)
-                : (change as T);
-            setValue(newValue);
-          }
-        },
-      });
+        if (mounted) {
+          const newValue =
+            change && typeof change === 'object' && 'newValue' in change
+              ? (change.newValue as T)
+              : (change as T);
+          setValue(newValue === undefined ? (defaultValueRef.current as T) : newValue);
+        }
+      },
+    };
+
+    try {
+      storage.watch(watchMap);
     } catch (error) {
       logExtensionError(`Failed to watch storage key "${key}"`, error);
     }
 
     return () => {
       mounted = false;
+      try {
+        storage.unwatch(watchMap);
+      } catch (error) {
+        logExtensionError(`Failed to unwatch storage key "${key}"`, error);
+      }
     };
   }, [key]);
 

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Card, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
 
 import Icon from '../../lib/components/Icon';
 import type { InputTranslateSettings } from '../../lib/constants/types';
@@ -38,6 +39,7 @@ const TranslateResultCard: React.FC<{
   onReplace: () => void;
 }> = ({ x, y, originalText, translatedText, onReplace }) => {
   const { isDark } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Card
@@ -122,7 +124,7 @@ const TranslateResultCard: React.FC<{
             event.stopPropagation();
             await navigator.clipboard.writeText(translatedText);
           }}
-          title="复制"
+          title={t('common.copy')}
         />
         <Button
           type="text"
@@ -133,7 +135,7 @@ const TranslateResultCard: React.FC<{
             event.stopPropagation();
             onReplace();
           }}
-          title="替换"
+          title={t('inputTranslate.replace')}
         />
       </div>
     </Card>
@@ -147,6 +149,7 @@ const InputTranslateHandler: React.FC<InputTranslateHandlerProps> = ({
   callTranslateAPI,
   showMessage,
 }) => {
+  const { t } = useTranslation();
   const [translateState, setTranslateState] = useState<InputTranslateState | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
 
@@ -241,7 +244,7 @@ const InputTranslateHandler: React.FC<InputTranslateHandlerProps> = ({
 
         if (settings.autoReplace) {
           setInputText(element, result);
-          showMessage('success', '翻译完成');
+          showMessage('success', t('inputTranslate.translationCompleted'));
           return;
         }
 
@@ -253,7 +256,7 @@ const InputTranslateHandler: React.FC<InputTranslateHandlerProps> = ({
           targetElement: element,
         });
       } catch {
-        showMessage('error', '翻译失败，请重试');
+        showMessage('error', t('content.translationFailedRetry'));
       } finally {
         setIsTranslating(false);
       }
@@ -265,6 +268,7 @@ const InputTranslateHandler: React.FC<InputTranslateHandlerProps> = ({
       setInputText,
       settings.autoReplace,
       showMessage,
+      t,
       targetLanguage,
     ]
   );
@@ -273,14 +277,14 @@ const InputTranslateHandler: React.FC<InputTranslateHandlerProps> = ({
     const activeElement = document.activeElement as HTMLElement | null;
 
     if (!shouldEnableTranslateForInput(activeElement)) {
-      showMessage('warning', '当前焦点不在可翻译输入框中');
+      showMessage('warning', t('inputTranslate.notInEditableField'));
       return;
     }
 
     const text = getInputText(activeElement).trim();
 
     if (text.length < settings.minTextLength) {
-      showMessage('warning', `文本长度至少需要 ${settings.minTextLength} 个字符`);
+      showMessage('warning', t('inputTranslate.minLengthWarning', { count: settings.minTextLength }));
       return;
     }
 
@@ -291,6 +295,7 @@ const InputTranslateHandler: React.FC<InputTranslateHandlerProps> = ({
     settings.minTextLength,
     shouldEnableTranslateForInput,
     showMessage,
+    t,
   ]);
 
   const handleReplace = useCallback(() => {
@@ -300,8 +305,8 @@ const InputTranslateHandler: React.FC<InputTranslateHandlerProps> = ({
 
     setInputText(translateState.targetElement, translateState.translatedText);
     setTranslateState(null);
-    showMessage('success', '翻译已替换');
-  }, [setInputText, showMessage, translateState]);
+    showMessage('success', t('inputTranslate.translationReplaced'));
+  }, [setInputText, showMessage, t, translateState]);
 
   const handleInput = useCallback(
     (event: Event) => {
