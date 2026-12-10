@@ -30,7 +30,9 @@ const BATCH_TRANSLATE_ENGINE_FUNCTIONS: Record<string, BatchTranslateFunction | 
   yandex: yandexTranslateBatch,
 };
 
-const FALLBACK_ENGINE_ORDER = ['deepl', 'google', 'bing', 'yandex'] as const;
+const FALLBACK_ENGINE_ORDER = ['google', 'bing', 'yandex', 'deepl'] as const;
+const INVALID_ENGINE_NOTICE_REGEX =
+  /older version of deepl|ältere version von deepl/i;
 
 async function isCacheEnabled(): Promise<boolean> {
   try {
@@ -69,7 +71,8 @@ async function getCachedTranslation(
   const cachedTranslation = await translationCacheRepository.get(text, from, to, engine);
   const isSuspiciousHit =
     typeof cachedTranslation === 'string' &&
-    shouldRetryIndividually(text, cachedTranslation);
+    (INVALID_ENGINE_NOTICE_REGEX.test(cachedTranslation) ||
+      shouldRetryIndividually(text, cachedTranslation));
   const isHit = Boolean(cachedTranslation) && !isSuspiciousHit;
   cacheManager.recordRequest(isHit);
 
@@ -93,7 +96,11 @@ async function saveTranslationCache(
   engine: string,
   shouldUseCache: boolean
 ) {
-  if (!shouldUseCache || shouldRetryIndividually(text, translation)) {
+  if (
+    !shouldUseCache ||
+    INVALID_ENGINE_NOTICE_REGEX.test(translation) ||
+    shouldRetryIndividually(text, translation)
+  ) {
     return;
   }
 
@@ -121,19 +128,18 @@ async function withTimeout<T>(task: Promise<T>) {
   ]);
 }
 
-function assertValidTranslationResult(
-  sourceText: string,
+function assertEngineReturnedText(
   translation: string | null | undefined,
   engine: string
 ) {
   // Some engine adapters only log and return nothing on failure. Treat empty output
-  // as a hard error so the fallback chain can continue to the next engine.
+  // or client deprecation notices as hard errors so the fallback chain can continue.
   if (typeof translation !== 'string' || !translation.trim()) {
     throw new Error(`Engine "${engine}" returned an empty translation result`);
   }
 
-  if (shouldRetryIndividually(sourceText, translation)) {
-    throw new Error(`Engine "${engine}" returned unchanged translation text`);
+  if (INVALID_ENGINE_NOTICE_REGEX.test(translation)) {
+    throw new Error(`Engine "${engine}" returned a deprecation notice instead of translation`);
   }
 
   return translation;
@@ -179,13 +185,13 @@ function shouldRetryIndividually(
     return false;
   }
 
-  if (originalTrimmed.length < 12) {
+  if (originalTrimmed.length < 24 || originalTrimmed.split(/\s+/).length < 4) {
     return false;
   }
 
   // Sentences and longer prose segments should rarely survive a successful
   // translation request unchanged unless the engine silently passed them through.
-  return /[a-zA-Z]/.test(originalTrimmed) && /\s/.test(originalTrimmed);
+  return /[a-zA-Z]/.test(originalTrimmed);
 }
 
 async function translateWithEngine(
@@ -197,7 +203,7 @@ async function translateWithEngine(
   const translateFunction = TRANSLATE_ENGINE_FUNCTIONS[engine];
   if (translateFunction) {
     const translation = await withTimeout(translateFunction(text, from, to));
-    return assertValidTranslationResult(text, translation, engine);
+    return assertEngineReturnedText(translation, engine);
   }
 
   const customEngine = await getCustomEngineById(engine);
@@ -206,7 +212,7 @@ async function translateWithEngine(
   }
 
   const translation = await withTimeout(customTranslate(text, from, to, customEngine));
-  return assertValidTranslationResult(text, translation, engine);
+  return assertEngineReturnedText(translation, engine);
 }
 
 function createResult(
@@ -254,26 +260,35 @@ async function translateWithFallbacks(
   text: string,
   from: string,
   to: string,
-  engine: string
+  engine: string,
+  initialUnchanged?: { translation: string; engine: string }
 ) {
-  // Keep the requested engine first, then walk the remaining built-in engines,
-  // skipping built-in engines known not to support the target/source language.
-  const candidates = [
-    engine,
-    ...FALLBACK_ENGINE_ORDER.filter((item) => item !== engine),
-  ];
+  // Keep the requested engine first (unless already tried in batch), then walk remaining
+  // built-in engines, skipping engines known not to support the target/source language.
+  const remaining = FALLBACK_ENGINE_ORDER.filter((item) => item !== engine);
+  const candidates = initialUnchanged ? remaining : [engine, ...remaining];
   const supported = candidates.filter((candidate) => engineSupportsPair(candidate, from, to));
   const enginesToTry = supported.length > 0 ? supported : candidates;
   let lastError: Error | null = null;
+  let unchangedFallback: { translation: string; engine: string } | undefined = initialUnchanged;
 
   for (const engineToTry of enginesToTry) {
     try {
       const translation = await translateWithEngine(text, from, to, engineToTry);
-      return { translation, engine: engineToTry };
+      if (!shouldRetryIndividually(text, translation)) {
+        return { translation, engine: engineToTry };
+      }
+      if (!unchangedFallback) {
+        unchangedFallback = { translation, engine: engineToTry };
+      }
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
       console.warn(`Translation failed with engine "${engineToTry}":`, lastError.message);
     }
+  }
+
+  if (unchangedFallback) {
+    return unchangedFallback;
   }
 
   throw lastError || new Error('All translation engines failed');
@@ -379,7 +394,10 @@ export async function translateBatch(
         !Array.isArray(translations) ||
         translations.length !== pendingTexts.length ||
         translations.some(
-          (translation) => typeof translation !== 'string' || !translation.trim()
+          (translation) =>
+            typeof translation !== 'string' ||
+            !translation.trim() ||
+            INVALID_ENGINE_NOTICE_REGEX.test(translation)
         )
       ) {
         throw new Error('Batch translation returned incomplete results');
@@ -395,14 +413,19 @@ export async function translateBatch(
         let usedEngine = resolvedBatchEngine;
 
         if (shouldRetryIndividually(pendingTexts[index], translation)) {
-          const fallbackResult = await translateWithFallbacks(
-            pendingTexts[index],
-            from,
-            to,
-            resolvedBatchEngine
-          );
-          translation = fallbackResult.translation;
-          usedEngine = fallbackResult.engine;
+          try {
+            const fallbackResult = await translateWithFallbacks(
+              pendingTexts[index],
+              from,
+              to,
+              resolvedBatchEngine,
+              { translation, engine: resolvedBatchEngine }
+            );
+            translation = fallbackResult.translation;
+            usedEngine = fallbackResult.engine;
+          } catch {
+            // Keep the valid batch item text instead of failing all segments.
+          }
         }
 
         results[originalIndex] = createResult(
@@ -427,7 +450,11 @@ export async function translateBatch(
               to,
               engine,
             }))
-            .filter((item) => !shouldRetryIndividually(item.text, item.translation))
+            .filter(
+              (item) =>
+                !INVALID_ENGINE_NOTICE_REGEX.test(item.translation) &&
+                !shouldRetryIndividually(item.text, item.translation)
+            )
         );
       }
 

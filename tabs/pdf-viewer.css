@@ -1,0 +1,332 @@
+:root {
+  --tf-pdf-bg: #eef2f6;
+  --tf-pdf-surface: #ffffff;
+  --tf-pdf-subtle: #f8fafc;
+  --tf-pdf-border: #e2e8f0;
+  --tf-pdf-text: #0f172a;
+  --tf-pdf-secondary: #64748b;
+  --tf-pdf-page-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+  --tf-pdf-accent-soft: rgba(37, 99, 235, 0.08);
+}
+
+:root[data-theme='dark'] {
+  --tf-pdf-bg: #111317;
+  --tf-pdf-surface: #181b20;
+  --tf-pdf-subtle: #20242b;
+  --tf-pdf-border: #2c323b;
+  --tf-pdf-text: #f1f5f9;
+  --tf-pdf-secondary: #94a3b8;
+  --tf-pdf-page-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+  --tf-pdf-accent-soft: rgba(59, 130, 246, 0.15);
+}
+
+html,
+body,
+#__plasmo {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--tf-pdf-bg);
+  color: var(--tf-pdf-text);
+}
+
+.tf-pdf-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--tf-pdf-bg);
+  color: var(--tf-pdf-text);
+}
+
+.tf-pdf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--tf-pdf-surface);
+  border-bottom: 1px solid var(--tf-pdf-border);
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.tf-pdf-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tf-pdf-title {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--tf-pdf-text);
+}
+
+.tf-pdf-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+
+.tf-pdf-canvas-pane {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: auto;
+  padding: 16px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.tf-pdf-side-pane {
+  min-width: 260px;
+  max-width: 74%;
+  position: relative;
+  flex-shrink: 0;
+  background: var(--tf-pdf-surface);
+  overflow-y: auto;
+  padding: 18px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tf-pdf-resizer {
+  width: 9px;
+  margin-inline: -4px;
+  cursor: col-resize;
+  position: relative;
+  flex-shrink: 0;
+  touch-action: none;
+  user-select: none;
+  z-index: 15;
+}
+
+.tf-pdf-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: var(--tf-pdf-border);
+  transition: width 0.12s ease, background-color 0.12s ease;
+}
+
+.tf-pdf-resizer:hover::after,
+.tf-pdf-resizer.dragging::after {
+  width: 3px;
+  background: #2563eb;
+}
+
+.tf-pdf-page-shell {
+  position: relative;
+  background: #ffffff;
+  box-shadow: var(--tf-pdf-page-shadow);
+  border-radius: 4px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.tf-pdf-page-shell canvas {
+  display: block;
+}
+
+.tf-pdf-page-badge {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.58);
+  color: #ffffff;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Official PDF.js TextLayer styling scoped for native text selection */
+.tf-pdf-text-layer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 2;
+  user-select: text;
+}
+
+.tf-pdf-text-layer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.tf-pdf-text-layer > :not(.markedContent),
+.tf-pdf-text-layer .markedContent span:not(.markedContent) {
+  z-index: 1;
+}
+
+.tf-pdf-text-layer span.markedContent {
+  top: 0;
+  height: 0;
+}
+
+.tf-pdf-text-layer span[role='img'] {
+  user-select: none;
+  cursor: default;
+}
+
+.tf-pdf-text-layer br::selection {
+  background: transparent;
+}
+
+.tf-pdf-text-layer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+
+.tf-pdf-text-layer.selecting .endOfContent {
+  top: 0;
+}
+
+.tf-pdf-text-layer ::selection {
+  background: rgba(37, 99, 235, 0.3);
+}
+
+.tf-pdf-side-card {
+  border: 1px solid var(--tf-pdf-border);
+  background: var(--tf-pdf-subtle);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.tf-pdf-side-card.active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px var(--tf-pdf-accent-soft);
+}
+
+.tf-pdf-compare-sheet {
+  width: 100%;
+  min-height: 140px;
+  box-sizing: border-box;
+  background: var(--tf-pdf-subtle);
+  border: 1px solid var(--tf-pdf-border);
+  box-shadow: var(--tf-pdf-page-shadow);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.tf-pdf-compare-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--tf-pdf-border);
+  background: var(--tf-pdf-subtle);
+  flex-shrink: 0;
+}
+
+.tf-pdf-compare-sheet-body {
+  flex: 1;
+  padding: 20px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tf-pdf-compare-block {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--tf-pdf-border);
+  text-align: left;
+}
+
+.tf-pdf-compare-block:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.tf-pdf-drop-landing {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.tf-pdf-drop-card {
+  width: 100%;
+  max-width: 620px;
+  border: 2px dashed var(--tf-pdf-border);
+  background: var(--tf-pdf-surface);
+  border-radius: 16px;
+  padding: 40px 32px;
+  text-align: center;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.tf-pdf-drop-card.dragging {
+  border-color: #2563eb;
+  background: var(--tf-pdf-accent-soft);
+}
+
+.tf-pdf-drag-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(37, 99, 235, 0.14);
+  border: 3px dashed #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-size: 20px;
+  font-weight: 600;
+  color: #2563eb;
+  backdrop-filter: blur(2px);
+}
+
+@media (max-width: 1024px) {
+  .tf-pdf-workspace {
+    flex-direction: column;
+  }
+
+  .tf-pdf-resizer {
+    display: none;
+  }
+
+  .tf-pdf-side-pane {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    height: 44%;
+    border-inline-start: none;
+    border-top: 1px solid var(--tf-pdf-border);
+  }
+}

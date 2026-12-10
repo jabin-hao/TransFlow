@@ -16,6 +16,13 @@
   <a href="https://translator-publish-page.vercel.app/zh/"><img src="https://img.shields.io/badge/%E5%AE%98%E7%BD%91-%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3-1D6FE8?style=for-the-badge&logo=vercel&logoColor=white" alt="官方网站" /></a>
 </p>
 
+<p align="center">
+  <a href="https://translator-publish-page.vercel.app/zh/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-total.json&style=flat-square" alt="总用户数" /></a>
+  <a href="https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-chrome.json&style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome 用户数" /></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-edge.json&style=flat-square&logo=microsoftedge&logoColor=white" alt="Edge 用户数" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/transflow/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-firefox.json&style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox 用户数" /></a>
+</p>
+
 ## 项目简介
 
 `TransFlow（译流）` 是一个基于 `Plasmo + React + TypeScript` 构建的浏览器扩展，专注网页翻译场景。它覆盖划词翻译、整页翻译、输入框翻译、语音朗读、缓存、收藏、快捷键和多翻译引擎切换，目标是提供一个轻量、直接、可扩展的沉浸式翻译工具。

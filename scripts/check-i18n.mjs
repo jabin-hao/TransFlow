@@ -144,7 +144,7 @@ for (const { code, chromeLocale } of declaredLocales) {
 }
 
 // 3. Validate all static t('...') calls and labelKey: '...' properties resolve in en.json
-const codeFiles = ['options', 'popup', 'contents', 'lib'].flatMap((dir) =>
+const codeFiles = ['options', 'popup', 'contents', 'lib', 'tabs'].flatMap((dir) =>
   walkTsFiles(path.join(REPO_ROOT, dir))
 );
 for (const file of codeFiles) {

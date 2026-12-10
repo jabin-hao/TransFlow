@@ -20,7 +20,7 @@ import LanguageSettings from './pages/language/LanguageSettings';
 import ShortcutSettings from './pages/shortcut/ShortcutSettings';
 import InputTranslateSettings from './pages/translate/InputTranslateSettings';
 import PageTranslateSettings from './pages/translate/PageTranslateSettings';
-// import PdfTranslateSettings from './pages/translate/PdfTranslateSettings';
+import PdfTranslateSettings from './pages/translate/PdfTranslateSettings';
 import SpeechSettings from './pages/translate/SpeechSettings';
 // import SubtitleTranslateSettings from './pages/translate/SubtitleTranslateSettings';
 import TextTranslateSettings from './pages/translate/TextTranslateSettings';
@@ -117,7 +117,7 @@ const OptionsInner = () => {
         { key: 'translate-page', icon: <Icon name="web" size={18} />, label: t('nav.pageTranslation') },
         { key: 'translate-input', icon: <Icon name="keyboard" size={18} />, label: t('nav.inputTranslation') },
         { key: 'translate-speech', icon: <Icon name="volume" size={18} />, label: t('nav.speechSettings') },
-        // { key: 'translate-pdf', icon: <Icon name="book" size={18} />, label: t('nav.pdfTranslation') },
+        { key: 'translate-pdf', icon: <Icon name="book" size={18} />, label: t('nav.pdfTranslation') },
         // { key: 'translate-subtitle', icon: <Icon name="edit" size={18} />, label: t('nav.subtitleTranslation') },
       ],
     },
@@ -135,7 +135,7 @@ const OptionsInner = () => {
     'translate-page': <PageTranslateSettings />,
     'translate-input': <InputTranslateSettings />,
     'translate-speech': <SpeechSettings />,
-    // 'translate-pdf': <PdfTranslateSettings />,
+    'translate-pdf': <PdfTranslateSettings />,
     // 'translate-subtitle': <SubtitleTranslateSettings />,
     favorites: <FavoritesSettings />,
     cache: <CacheSettings />,

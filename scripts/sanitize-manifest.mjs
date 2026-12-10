@@ -11,6 +11,19 @@ if (!fs.existsSync(manifestPath)) {
 }
 
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+if (Array.isArray(manifest.content_scripts)) {
+  const leakedCss = manifest.content_scripts.flatMap((entry) =>
+    Array.isArray(entry?.css) ? entry.css : []
+  );
+  if (leakedCss.length > 0) {
+    console.error(
+      `Host CSS leak detected in manifest.json content_scripts: ${leakedCss.join(', ')}. All content-script styles must be injected via Shadow DOM getStyle().`
+    );
+    process.exit(1);
+  }
+}
+
 let removedCount = 0;
 
 if (Array.isArray(manifest.web_accessible_resources)) {
@@ -72,4 +85,30 @@ if (fs.existsSync(localesSrcDir)) {
   }
 
   console.log(`Copied ${copiedLocales} i18n locale bundles into ${localesDestDir}`);
+}
+
+const pdfjsRootDir = path.resolve(process.cwd(), 'node_modules/pdfjs-dist');
+const pdfjsDestDir = path.join(targetDir, 'pdfjs');
+
+if (fs.existsSync(pdfjsRootDir)) {
+  fs.mkdirSync(pdfjsDestDir, { recursive: true });
+
+  const workerCandidates = [
+    path.join(pdfjsRootDir, 'build/pdf.worker.min.mjs'),
+    path.join(pdfjsRootDir, 'legacy/build/pdf.worker.min.mjs'),
+  ];
+  const workerSrc = workerCandidates.find((candidate) => fs.existsSync(candidate));
+  if (workerSrc) {
+    fs.copyFileSync(workerSrc, path.join(pdfjsDestDir, 'pdf.worker.min.mjs'));
+  }
+
+  for (const assetDir of ['cmaps', 'standard_fonts']) {
+    const srcDir = path.join(pdfjsRootDir, assetDir);
+    const destDir = path.join(pdfjsDestDir, assetDir);
+    if (fs.existsSync(srcDir)) {
+      fs.cpSync(srcDir, destDir, { recursive: true, force: true });
+    }
+  }
+
+  console.log(`Copied PDF.js worker and font assets into ${pdfjsDestDir}`);
 }

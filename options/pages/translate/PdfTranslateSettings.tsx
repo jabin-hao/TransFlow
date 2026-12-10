@@ -1,71 +1,23 @@
-import React, { useState } from 'react';
-import { Button, Radio, Select, Slider, Space, Switch } from 'antd';
+import React from 'react';
+import { App, Button, Radio, Slider, Space, Switch } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '~lib/components/Icon';
+import type { PdfSideBySideLayout, PdfTranslateMode } from '~lib/constants/types';
+import { buildPdfViewerUrl } from '~lib/pdf/url';
+import { usePdfTranslateSettings } from '~lib/settings/settings';
 import SettingsGroup from '../../components/SettingsGroup';
 import SettingsItem from '../../components/SettingsItem';
 import SettingsPageContainer from '../../components/SettingsPageContainer';
 
-type PdfTranslateMode = 'overlay' | 'replace' | 'side-by-side';
-type PdfTranslationPosition = 'below' | 'above' | 'right';
-type PdfTriggerMethod = 'hover' | 'click' | 'selection';
-
-type PdfFontSettings = {
-  fontSize: number;
-  fontFamily: string;
-  color: string;
-  backgroundColor: string;
-};
-
-type PdfSettingsState = {
-  enabled: boolean;
-  autoDetectLanguage: boolean;
-  translateMode: PdfTranslateMode;
-  showOriginal: boolean;
-  translationPosition: PdfTranslationPosition;
-  fontSettings: PdfFontSettings;
-  triggerMethod: PdfTriggerMethod;
-  autoTranslate: boolean;
-  preserveFormatting: boolean;
-  scrollSync: boolean;
-};
-
 const PdfTranslateSettings: React.FC = () => {
   const { t } = useTranslation();
-  const [pdfSettings, setPdfSettings] = useState<PdfSettingsState>({
-    enabled: true,
-    autoDetectLanguage: true,
-    translateMode: 'overlay',
-    showOriginal: true,
-    translationPosition: 'below',
-    fontSettings: {
-      fontSize: 14,
-      fontFamily: 'Arial',
-      color: '#000000',
-      backgroundColor: 'rgba(255,255,255,0.9)',
-    },
-    triggerMethod: 'hover',
-    autoTranslate: false,
-    preserveFormatting: true,
-    scrollSync: true,
-  });
+  const { message } = App.useApp();
+  const { pdfTranslateSettings, updatePdfTranslateSettings } = usePdfTranslateSettings();
+  const isSideBySide = pdfTranslateSettings.translateMode === 'side-by-side';
 
-  const updateSetting = <K extends keyof PdfSettingsState>(key: K, value: PdfSettingsState[K]) => {
-    setPdfSettings((current) => ({ ...current, [key]: value }));
-  };
-
-  const updateFontSetting = <K extends keyof PdfFontSettings>(
-    key: K,
-    value: PdfFontSettings[K]
-  ) => {
-    setPdfSettings((current) => ({
-      ...current,
-      fontSettings: {
-        ...current.fontSettings,
-        [key]: value,
-      },
-    }));
+  const handleOpenPdfReader = () => {
+    window.open(buildPdfViewerUrl(), '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -78,155 +30,132 @@ const PdfTranslateSettings: React.FC = () => {
           label={t('pdfTranslate.enablePdfTranslation')}
           description={t('pdfTranslate.allowTranslatingPdfDocumentsOpenedIn')}
         >
-          <Switch checked={pdfSettings.enabled} onChange={(checked) => updateSetting('enabled', checked)} />
+          <Switch
+            checked={pdfTranslateSettings.enabled}
+            onChange={async (checked) => {
+              await updatePdfTranslateSettings({ enabled: checked });
+              message.success(t('common.saved'));
+            }}
+          />
+        </SettingsItem>
+
+        <SettingsItem
+          label={t('pdfTranslate.openPdfReader')}
+          description={t('pdfTranslate.openPdfReaderDesc')}
+        >
+          <Button
+            type="primary"
+            icon={<Icon name="book" size={16} />}
+            onClick={handleOpenPdfReader}
+            disabled={!pdfTranslateSettings.enabled}
+          >
+            {t('pdfTranslate.openPdfReader')}
+          </Button>
         </SettingsItem>
       </SettingsGroup>
 
-      {pdfSettings.enabled && (
+      {pdfTranslateSettings.enabled && (
         <>
           <SettingsGroup title={t('nav.translationSettings')}>
-            <SettingsItem
-              label={t('pdfTranslate.autoDetectLanguage')}
-              description={t('pdfTranslate.detectTheSourceLanguageAutomatically')}
-            >
-              <Switch
-                checked={pdfSettings.autoDetectLanguage}
-                onChange={(checked) => updateSetting('autoDetectLanguage', checked)}
-              />
-            </SettingsItem>
-
             <SettingsItem
               label={t('pdfTranslate.translateMode')}
               description={t('pdfTranslate.chooseHowTranslatedPdfTextShould')}
             >
               <Radio.Group
-                value={pdfSettings.translateMode}
-                onChange={(event) => updateSetting('translateMode', event.target.value as PdfTranslateMode)}
+                value={pdfTranslateSettings.translateMode}
+                onChange={async (event) => {
+                  await updatePdfTranslateSettings({
+                    translateMode: event.target.value as PdfTranslateMode,
+                  });
+                  message.success(t('common.saved'));
+                }}
               >
-                <Radio value="overlay">{t('pdfTranslate.overlay')}</Radio>
-                <Radio value="replace">{t('pdfTranslate.replaceOriginal')}</Radio>
+                <Radio value="selection">{t('pdfTranslate.selectionOnly')}</Radio>
                 <Radio value="side-by-side">{t('pdfTranslate.sideBySide')}</Radio>
               </Radio.Group>
             </SettingsItem>
 
-            <SettingsItem
-              label={t('pdfTranslate.showOriginal')}
-              description={t('pdfTranslate.keepOriginalTextVisibleWithThe')}
-            >
-              <Switch checked={pdfSettings.showOriginal} onChange={(checked) => updateSetting('showOriginal', checked)} />
-            </SettingsItem>
+            {isSideBySide && (
+              <>
+                <SettingsItem
+                  label={t('pdfTranslate.sideBySideStyle')}
+                  description={t('pdfTranslate.sideBySideStyleDesc')}
+                >
+                  <Radio.Group
+                    value={pdfTranslateSettings.sideBySideLayout}
+                    onChange={async (event) => {
+                      await updatePdfTranslateSettings({
+                        sideBySideLayout: event.target.value as PdfSideBySideLayout,
+                      });
+                      message.success(t('common.saved'));
+                    }}
+                  >
+                    <Radio value="paragraphs">{t('pdfTranslate.paragraphView')}</Radio>
+                    <Radio value="page-compare">{t('pdfTranslate.fullPageCompare')}</Radio>
+                  </Radio.Group>
+                </SettingsItem>
 
-            <SettingsItem
-              label={t('pdfTranslate.translationPosition')}
-              description={t('pdfTranslate.chooseWhereTranslatedTextAppearsRelative')}
-            >
-              <Select
-                value={pdfSettings.translationPosition}
-                onChange={(value) => updateSetting('translationPosition', value)}
-                style={{ width: 140 }}
-                disabled={pdfSettings.translateMode === 'replace'}
+                <SettingsItem
+                  label={t('pdfTranslate.showOriginal')}
+                  description={t('pdfTranslate.keepOriginalTextVisibleWithThe')}
+                >
+                  <Switch
+                    checked={pdfTranslateSettings.showOriginal}
+                    onChange={async (checked) => {
+                      await updatePdfTranslateSettings({ showOriginal: checked });
+                      message.success(t('common.saved'));
+                    }}
+                  />
+                </SettingsItem>
+
+                <SettingsItem
+                  label={t('pdfTranslate.autoTranslate')}
+                  description={t('pdfTranslate.translateTheDocumentAutomaticallyWhenIt')}
+                >
+                  <Switch
+                    checked={pdfTranslateSettings.autoTranslate}
+                    onChange={async (checked) => {
+                      await updatePdfTranslateSettings({ autoTranslate: checked });
+                      message.success(t('common.saved'));
+                    }}
+                  />
+                </SettingsItem>
+              </>
+            )}
+          </SettingsGroup>
+
+          {isSideBySide && (
+            <SettingsGroup title={t('pdfTranslate.displaySettings')}>
+              <SettingsItem
+                label={t('pdfTranslate.fontSize')}
+                description={t('pdfTranslate.controlTranslatedTextSize')}
               >
-                <Select.Option value="below">{t('pdfTranslate.below')}</Select.Option>
-                <Select.Option value="above">{t('pdfTranslate.above')}</Select.Option>
-                <Select.Option value="right">{t('pdfTranslate.right')}</Select.Option>
-              </Select>
-            </SettingsItem>
-          </SettingsGroup>
+                <Space align="center">
+                  <Slider
+                    min={12}
+                    max={22}
+                    value={pdfTranslateSettings.fontSize}
+                    onChange={(value) => void updatePdfTranslateSettings({ fontSize: value })}
+                    style={{ width: 200 }}
+                  />
+                  <span>{pdfTranslateSettings.fontSize}px</span>
+                </Space>
+              </SettingsItem>
 
-          <SettingsGroup title={t('common.triggerSettings')}>
-            <SettingsItem
-              label={t('pdfTranslate.triggerMethod')}
-              description={t('pdfTranslate.chooseHowPdfTranslationIsTriggered')}
-            >
-              <Radio.Group
-                value={pdfSettings.triggerMethod}
-                onChange={(event) => updateSetting('triggerMethod', event.target.value as PdfTriggerMethod)}
+              <SettingsItem
+                label={t('pdfTranslate.scrollSync')}
+                description={t('pdfTranslate.keepTranslatedOverlaysAlignedWhileScrolling')}
               >
-                <Radio value="hover">{t('pdfTranslate.hover')}</Radio>
-                <Radio value="click">{t('pdfTranslate.click')}</Radio>
-                <Radio value="selection">{t('pdfTranslate.selection')}</Radio>
-              </Radio.Group>
-            </SettingsItem>
-
-            <SettingsItem
-              label={t('pdfTranslate.autoTranslate')}
-              description={t('pdfTranslate.translateTheDocumentAutomaticallyWhenIt')}
-            >
-              <Switch checked={pdfSettings.autoTranslate} onChange={(checked) => updateSetting('autoTranslate', checked)} />
-            </SettingsItem>
-          </SettingsGroup>
-
-          <SettingsGroup title={t('pdfTranslate.displaySettings')}>
-            <SettingsItem
-              label={t('pdfTranslate.fontSize')}
-              description={t('pdfTranslate.controlTranslatedTextSize')}
-            >
-              <Slider
-                min={10}
-                max={24}
-                value={pdfSettings.fontSettings.fontSize}
-                onChange={(value) => updateFontSetting('fontSize', value)}
-                style={{ width: 200 }}
-              />
-            </SettingsItem>
-
-            <SettingsItem
-              label={t('pdfTranslate.fontFamily')}
-              description={t('pdfTranslate.chooseTheFontUsedForTranslated')}
-            >
-              <Select
-                value={pdfSettings.fontSettings.fontFamily}
-                onChange={(value) => updateFontSetting('fontFamily', value)}
-                style={{ width: 160 }}
-              >
-                <Select.Option value="Arial">Arial</Select.Option>
-                <Select.Option value="SimSun">{t('pdfTranslate.simsun')}</Select.Option>
-                <Select.Option value="SimHei">{t('pdfTranslate.simhei')}</Select.Option>
-                <Select.Option value="Microsoft YaHei">{t('pdfTranslate.microsoftYahei')}</Select.Option>
-              </Select>
-            </SettingsItem>
-          </SettingsGroup>
-
-          <SettingsGroup title={t('common.advancedSettings')}>
-            <SettingsItem
-              label={t('pdfTranslate.preserveFormatting')}
-              description={t('pdfTranslate.keepTheOriginalLayoutAndFormatting')}
-            >
-              <Switch
-                checked={pdfSettings.preserveFormatting}
-                onChange={(checked) => updateSetting('preserveFormatting', checked)}
-              />
-            </SettingsItem>
-
-            <SettingsItem
-              label={t('pdfTranslate.scrollSync')}
-              description={t('pdfTranslate.keepTranslatedOverlaysAlignedWhileScrolling')}
-            >
-              <Switch checked={pdfSettings.scrollSync} onChange={(checked) => updateSetting('scrollSync', checked)} />
-            </SettingsItem>
-          </SettingsGroup>
-
-          <SettingsGroup title={t('pdfTranslate.quickActions')}>
-            <SettingsItem
-              label={t('pdfTranslate.commonActions')}
-              description={t('pdfTranslate.previewAndMaintenanceActionsForPdf')}
-            >
-              <Space wrap>
-                <Button icon={<Icon name="book" size={16} />} disabled={!pdfSettings.enabled}>
-                  {t('pdfTranslate.previewTranslation')}
-                </Button>
-                <Button icon={<Icon name="reload" size={16} />} disabled={!pdfSettings.enabled}>
-                  {t('pdfTranslate.retranslatePage')}
-                </Button>
-                <Button icon={<Icon name="export" size={16} />} disabled={!pdfSettings.enabled}>
-                  {t('pdfTranslate.exportTranslatedText')}
-                </Button>
-                <Button type="link" disabled={!pdfSettings.enabled}>
-                  {t('pdfTranslate.viewTranslationHistory')}
-                </Button>
-              </Space>
-            </SettingsItem>
-          </SettingsGroup>
+                <Switch
+                  checked={pdfTranslateSettings.scrollSync}
+                  onChange={async (checked) => {
+                    await updatePdfTranslateSettings({ scrollSync: checked });
+                    message.success(t('common.saved'));
+                  }}
+                />
+              </SettingsItem>
+            </SettingsGroup>
+          )}
         </>
       )}
     </SettingsPageContainer>

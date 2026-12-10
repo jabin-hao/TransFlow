@@ -27,23 +27,28 @@ function isInEditableContext(path?: EventTarget[]): boolean {
 }
 
 // 检查是否点击在翻译组件内部
-function isClickOnTranslatorComponent(path: EventTarget[], shadowRoot: ShadowRoot | null): boolean {
-  if (!shadowRoot) return false;
-  
-  const resultElement = shadowRoot.querySelector('[data-translator-result]');
-  const iconElement = shadowRoot.querySelector('.translator-icon');
-  
-  return path.some(target => {
-    return (resultElement && target === resultElement) ||
-           (iconElement && target === iconElement) ||
-           (resultElement && target instanceof Node && resultElement.contains(target)) ||
-           (iconElement && target instanceof Node && iconElement.contains(target));
+function isClickOnTranslatorComponent(
+  path: EventTarget[],
+  root: ShadowRoot | Document | null
+): boolean {
+  if (!root) return false;
+
+  const resultElement = root.querySelector('[data-translator-result]');
+  const iconElement = root.querySelector('.translator-icon');
+
+  return path.some((target) => {
+    return (
+      (resultElement && target === resultElement) ||
+      (iconElement && target === iconElement) ||
+      (resultElement && target instanceof Node && resultElement.contains(target)) ||
+      (iconElement && target instanceof Node && iconElement.contains(target))
+    );
   });
 }
 
 // 文本选择和翻译触发逻辑
 export const setupSelectionHandler = (
-  shadowRoot: ShadowRoot | null,
+  root: ShadowRoot | Document | null,
   showTranslationIcon: (
     text: string,
     rect: DOMRect,
@@ -75,7 +80,7 @@ export const setupSelectionHandler = (
     }
 
     // 1. 如果点击在翻译组件内部，直接返回
-    if (isClickOnTranslatorComponent(path, shadowRoot)) {
+    if (isClickOnTranslatorComponent(path, root)) {
       isUserSelecting = false;
       return;
     }
@@ -145,7 +150,7 @@ export const setupSelectionHandler = (
     }
 
     // 如果点击在翻译组件内部，不处理
-    if (isClickOnTranslatorComponent(path, shadowRoot)) {
+    if (isClickOnTranslatorComponent(path, root)) {
       isUserSelecting = false;
       return;
     }
@@ -215,7 +220,7 @@ export const setupSelectionHandler = (
     const path = e.composedPath();
 
     // 如果鼠标在输入元素或翻译组件内部，不处理
-    if (isInEditableContext(path) || isClickOnTranslatorComponent(path, shadowRoot)) {
+    if (isInEditableContext(path) || isClickOnTranslatorComponent(path, root)) {
       return;
     }
 

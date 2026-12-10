@@ -13,6 +13,7 @@ export { useCacheSettings } from './hooks/useCacheSettings';
 export { useShortcutSettings } from './hooks/useShortcutSettings';
 export { useFavoritesSettings } from './hooks/useFavoritesSettings';
 export { usePageTranslateSettings } from './hooks/usePageTranslateSettings';
+export { usePdfTranslateSettings } from './hooks/usePdfTranslateSettings';
 
 export { useFavoritesData } from './hooks/useFavoritesData';
 export { useTranslationCacheData } from './hooks/useTranslationCacheData';

@@ -17,7 +17,8 @@
     "package:all": "pnpm build:chrome && pnpm package:chrome && pnpm build:edge && pnpm package:edge && pnpm build:firefox && pnpm package:firefox",
     "i18n:check": "node scripts/check-i18n.mjs",
     "changelog": "git-cliff --offline -o CHANGELOG.md",
-    "changelog:preview": "git-cliff --offline"
+    "changelog:preview": "git-cliff --offline",
+    "stats:update": "node scripts/fetch-store-stats.mjs"
   },
   "dependencies": {
     "@ant-design/cssinjs": "^2.0.3",
@@ -29,6 +30,7 @@
     "antd": "^6.2.3",
     "i18next": "^25.3.2",
     "immer": "^10.1.1",
+    "pdfjs-dist": "4.10.38",
     "plasmo": "0.90.5",
     "react": "19.2.4",
     "react-dom": "19.2.4",

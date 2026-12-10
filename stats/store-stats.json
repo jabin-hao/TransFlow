@@ -1,0 +1,18 @@
+{
+  "updatedAt": "2026-12-10T12:57:05.236Z",
+  "totalUsers": 6,
+  "stores": {
+    "chrome": {
+      "users": null,
+      "url": "https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn"
+    },
+    "edge": {
+      "users": 5,
+      "url": "https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh"
+    },
+    "firefox": {
+      "users": 1,
+      "url": "https://addons.mozilla.org/firefox/addon/transflow/"
+    }
+  }
+}

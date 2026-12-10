@@ -42,6 +42,16 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
     autoTranslate: false,
   },
 
+  pdfTranslate: {
+    enabled: true,
+    translateMode: 'side-by-side',
+    sideBySideLayout: 'paragraphs',
+    showOriginal: true,
+    autoTranslate: false,
+    fontSize: 14,
+    scrollSync: true,
+  },
+
   speech: {
     enabled: true,
     engine: 'google',

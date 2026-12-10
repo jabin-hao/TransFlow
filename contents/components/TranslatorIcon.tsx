@@ -1,5 +1,4 @@
 import React from 'react';
-import '../styles/index.css';
 import logoUrl from 'data-base64:~assets/logo.png';
 import { useTheme } from '~lib/theme/theme';
 

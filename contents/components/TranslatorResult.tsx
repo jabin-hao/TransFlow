@@ -18,7 +18,6 @@ import {
   useSpeechSettings,
 } from '~lib/settings/settings';
 import { useTranslatorSpeech } from '../hooks/useTranslatorSpeech';
-import '../styles/index.css';
 
 const getEngineDisplayName = (
   engine: string,

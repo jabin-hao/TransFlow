@@ -6,10 +6,11 @@ const DEEPL_HEADERS = {
   'Accept-Language': 'en-US,en;q=0.9',
   'Content-Type': 'application/json',
   'User-Agent':
-    'Mozilla/5.0 (iPhone; CPU iPhone OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
-  'x-app-os-name': 'iOS',
-  'x-app-os-version': '16.3.0',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 };
+
+const DEEPL_DEPRECATION_REGEX =
+  /older version of deepl|ältere version von deepl|update to the latest version/i;
 
 let requestId = Math.floor(Math.random() * 10_000) * 10_000 + 1;
 
@@ -114,6 +115,10 @@ async function requestDeepL(text: string, from: string, to: string) {
   const translation = data?.result?.texts?.[0]?.text?.trim();
   if (!translation) {
     throw new Error('DeepL web response did not include translated text');
+  }
+
+  if (DEEPL_DEPRECATION_REGEX.test(translation)) {
+    throw new Error('DeepL web endpoint rejected the request with a client deprecation notice');
   }
 
   return translation;

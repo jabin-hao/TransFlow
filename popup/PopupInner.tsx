@@ -15,6 +15,7 @@ import {
   getLocalizedLangLabel,
 } from '~lib/constants/languages';
 import type { DomainSetting, TranslateEngineType } from '~lib/constants/types';
+import { buildPdfViewerUrl, isPdfTabUrl } from '~lib/pdf/url';
 import {
   useCacheSettings,
   useDomainSettingsData,
@@ -22,6 +23,7 @@ import {
   useInputTranslateSettings,
   useLanguageSettings,
   usePageTranslateSettings,
+  usePdfTranslateSettings,
   useSpeechSettings,
   useTextTranslateSettings,
   useThemeSettings
@@ -116,10 +118,12 @@ const PopupInner: React.FC = () => {
   const { textTranslateSettings, toggleEnabled: toggleTextTranslate } = useTextTranslateSettings();
   const { inputTranslateSettings, updateInputTranslate } = useInputTranslateSettings();
   const { speechSettings, toggleEnabled: toggleSpeech } = useSpeechSettings();
+  const { pdfTranslateSettings } = usePdfTranslateSettings();
 
   const [isPageTranslated, setIsPageTranslated] = useState(false);
   const [isPageTranslating, setIsPageTranslating] = useState(false);
   const [siteKey, setSiteKey] = useState('');
+  const [activeTabUrl, setActiveTabUrl] = useState('');
 
   const engine = engineSettings.default;
   const cacheEnabled = cacheSettings.enabled;
@@ -154,6 +158,7 @@ const PopupInner: React.FC = () => {
         return;
       }
 
+      setActiveTabUrl(url);
       try {
         setSiteKey(new URL(url).hostname);
       } catch (error) {
@@ -372,6 +377,23 @@ const PopupInner: React.FC = () => {
           {t('popup.quickSettings')}
         </Title>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          {pdfTranslateSettings.enabled && (
+            <Tooltip
+              title={t('popup.openPdfReader')}
+              placement="bottom"
+              getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
+            >
+              <Button
+                type="text"
+                shape="circle"
+                icon={<Icon name="book" size={16} />}
+                onClick={() => {
+                  void chrome.tabs.create({ url: buildPdfViewerUrl() });
+                }}
+                style={{ border: 'none' }}
+              />
+            </Tooltip>
+          )}
           <Tooltip
             title={t('popup.openSettingsPage')}
             placement="bottom"
@@ -586,16 +608,30 @@ const PopupInner: React.FC = () => {
           )}
 
           <div style={{ paddingTop: 4 }}>
-            <Button
-              type={isPageTranslated ? 'default' : 'primary'}
-              icon={isPageTranslated ? <Icon name="reload" size={16} /> : <Icon name="translate" size={16} />}
-              loading={isPageTranslating}
-              onClick={isPageTranslated ? handleRestorePage : handleFullPageTranslate}
-              block
-              style={{ borderRadius: 8, height: 32, fontWeight: 500 }}
-            >
-              {isPageTranslated ? t('popup.showOriginalPage') : t('popup.translateCurrentPage')}
-            </Button>
+            {pdfTranslateSettings.enabled && isPdfTabUrl(activeTabUrl) ? (
+              <Button
+                type="primary"
+                icon={<Icon name="book" size={16} />}
+                onClick={() => {
+                  void chrome.tabs.create({ url: buildPdfViewerUrl(activeTabUrl) });
+                }}
+                block
+                style={{ borderRadius: 8, height: 32, fontWeight: 500 }}
+              >
+                {t('popup.openInPdfReader')}
+              </Button>
+            ) : (
+              <Button
+                type={isPageTranslated ? 'default' : 'primary'}
+                icon={isPageTranslated ? <Icon name="reload" size={16} /> : <Icon name="translate" size={16} />}
+                loading={isPageTranslating}
+                onClick={isPageTranslated ? handleRestorePage : handleFullPageTranslate}
+                block
+                style={{ borderRadius: 8, height: 32, fontWeight: 500 }}
+              >
+                {isPageTranslated ? t('popup.showOriginalPage') : t('popup.translateCurrentPage')}
+              </Button>
+            )}
           </div>
         </Space>
       </div>
