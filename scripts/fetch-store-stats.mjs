@@ -103,22 +103,21 @@ async function fetchFirefoxUsers() {
 
 async function fetchChromeUsers() {
   try {
-    const res = await fetch(
-      `https://chromewebstore.google.com/detail/${STORES.chrome.id}?hl=en`,
-      {
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-          'Accept-Language': 'en-US,en;q=0.9',
-        },
-      }
-    );
+    const res = await fetch(`${STORES.chrome.url}?hl=en`, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
+    });
     if (res.ok) {
       const html = await res.text();
-      const match = /([0-9][0-9,]*)\+?\s+users/i.exec(html);
-      if (match?.[1]) {
-        const parsed = parseValidCount(match[1].replace(/,/g, ''));
+      const spanMatch = />([0-9][0-9,]*)\+?<\/span>\s*<span[^>]*>\s*users?\s*<\/span>/i.exec(html);
+      const plainMatch = /([0-9][0-9,]*)\+?\s+users?\b/i.exec(html);
+      const rawCount = spanMatch?.[1] || plainMatch?.[1];
+      if (rawCount) {
+        const parsed = parseValidCount(rawCount.replace(/,/g, ''));
         if (parsed !== null) {
           return parsed;
         }
