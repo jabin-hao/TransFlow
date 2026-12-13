@@ -143,7 +143,7 @@ const About: React.FC = () => {
                   </span>
                   <Tag color="blue">{`v${runtimeVersion}`}</Tag>
                   <Tag>Manifest V3</Tag>
-                  <Tag>Apache-2.0</Tag>
+                  <Tag>MPL-2.0</Tag>
                 </div>
                 <div
                   style={{
@@ -164,7 +164,7 @@ const About: React.FC = () => {
                 type="primary"
                 icon={<Icon name="web" size={16} />}
                 onClick={() =>
-                  window.open(`https://translator-publish-page.vercel.app/${localePrefix}/guide/`, '_blank')
+                  window.open(`https://transflow-app.vercel.app/${localePrefix}/guide/`, '_blank')
                 }
               >
                 {t('about.websiteDocs')}
@@ -184,7 +184,7 @@ const About: React.FC = () => {
               </Button>
               <Button
                 onClick={() =>
-                  window.open(`https://translator-publish-page.vercel.app/${localePrefix}/privacy/`, '_blank')
+                  window.open(`https://transflow-app.vercel.app/${localePrefix}/privacy/`, '_blank')
                 }
               >
                 {t('about.privacyPolicy')}
@@ -208,7 +208,7 @@ const About: React.FC = () => {
         </SettingsItem>
 
         <SettingsItem label={t('about.author')}>
-          <span style={{ color: colors.text }}>Jason Hao · Apache-2.0</span>
+          <span style={{ color: colors.text }}>Jason Hao · MPL-2.0</span>
         </SettingsItem>
 
         <SettingsItem label={t('about.officialStores')} style={{ marginBottom: 0 }}>
@@ -311,7 +311,7 @@ const About: React.FC = () => {
 
         <div style={{ marginTop: 16 }}>
           <a
-            href={`https://translator-publish-page.vercel.app/${localePrefix}/changelog/`}
+            href={`https://transflow-app.vercel.app/${localePrefix}/changelog/`}
             target="_blank"
             rel="noopener noreferrer"
             style={{

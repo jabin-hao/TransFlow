@@ -309,6 +309,7 @@ jobs:
           cat <<'EOF' > build/amo-metadata.json
           {
             "version": {
+              "license": "MPL-2.0",
               "approval_notes": "See SOURCE_BUILD.md in transflow-source.zip (Node 22 + pnpm 11: pnpm install --frozen-lockfile && pnpm build:firefox)."
             }
           }

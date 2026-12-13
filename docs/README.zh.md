@@ -6,18 +6,18 @@
 
 <p align="center">
   <strong>一个面向浏览器的多引擎网页翻译扩展</strong><br />
-  <a href="./README.en.md">English</a> · <a href="https://translator-publish-page.vercel.app/zh/">官网首页</a>
+  <a href="./README.en.md">English</a> · <a href="https://transflow-app.vercel.app/zh/">官网首页</a>
 </p>
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn"><img src="https://img.shields.io/badge/Chrome-Web%20Store-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome 商店" /></a>
   <a href="https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh"><img src="https://img.shields.io/badge/Edge-Add--ons-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Edge 商店" /></a>
   <a href="https://addons.mozilla.org/firefox/addon/transflow/"><img src="https://img.shields.io/badge/Firefox-Add--ons-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Firefox 商店" /></a>
-  <a href="https://translator-publish-page.vercel.app/zh/"><img src="https://img.shields.io/badge/%E5%AE%98%E7%BD%91-%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3-1D6FE8?style=for-the-badge&logo=vercel&logoColor=white" alt="官方网站" /></a>
+  <a href="https://transflow-app.vercel.app/zh/"><img src="https://img.shields.io/badge/%E5%AE%98%E7%BD%91-%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3-1D6FE8?style=for-the-badge&logo=vercel&logoColor=white" alt="官方网站" /></a>
 </p>
 
 <p align="center">
-  <a href="https://translator-publish-page.vercel.app/zh/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-total.json&style=flat-square" alt="总用户数" /></a>
+  <a href="https://transflow-app.vercel.app/zh/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-total.json&style=flat-square" alt="总用户数" /></a>
   <a href="https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-chrome.json&style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome 用户数" /></a>
   <a href="https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-edge.json&style=flat-square&logo=microsoftedge&logoColor=white" alt="Edge 用户数" /></a>
   <a href="https://addons.mozilla.org/firefox/addon/transflow/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjabin-hao%2FTransFlow%2Fmain%2Fstats%2Fbadge-firefox.json&style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Firefox 用户数" /></a>
@@ -274,7 +274,7 @@ pnpm package
 
 ## License
 
-本项目基于 [Apache-2.0](../LICENSE) 开源。
+本项目基于 [MPL-2.0](../LICENSE) 开源。
 
 ---
 

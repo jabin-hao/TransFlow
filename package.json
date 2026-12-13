@@ -4,6 +4,7 @@
   "version": "1.0.3",
   "description": "__MSG_extensionDescription__",
   "author": "haojianbin",
+  "license": "MPL-2.0",
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build && node scripts/sanitize-manifest.mjs build/chrome-mv3-prod",
