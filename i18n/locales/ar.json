@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "اختر بين لوحة الفقرات المتزامنة أو مقارنة الصفحة الكاملة 1:1",
     "paragraphView": "الفقرات",
     "fullPageCompare": "مقارنة الصفحة",
-    "pageNumberLabel": "صفحة {{page}}"
+    "pageNumberLabel": "صفحة {{page}}",
+    "exportPdf": "تصدير PDF مترجم",
+    "exportMarkdown": "تصدير Markdown",
+    "aiLayout": "تخطيط AI",
+    "aiLayoutTooltip": "اكتشاف الأشكال والجداول والمعادلات محليًا عبر WebGPU / WASM (~72 ميجابايت مرة واحدة)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "تعذر تحميل نموذج تخطيط AI؛ تم التراجع للتخطيط القياسي",
+    "aiLayoutConfirmTitle": "تفعيل محرك تخطيط الذكاء الاصطناعي المحلي؟",
+    "aiLayoutConfirmContent": "يتطلب الاستخدام الأول تنزيل نموذج DocLayout-YOLO مفتوح المصدر (حوالي 72 ميجابايت) لمرة واحدة وحفظه في IndexedDB بالمتصفح. تتم جميع العمليات محليًا على وحدة معالجة الرسومات أو المعالج دون رفع ملفات PDF أبدًا.",
+    "aiLayoutConfirmOk": "تنزيل وتفعيل",
+    "aiLayoutConfirmCancel": "إلغاء",
+    "aiLayoutReadyToast": "محرك تخطيط الذكاء الاصطناعي جاهز ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "ترجمة الترجمات المصاحبة",

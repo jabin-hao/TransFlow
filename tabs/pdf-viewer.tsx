@@ -5,7 +5,7 @@ import '~contents/styles/index.css';
 import './pdf-viewer.css';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { App, Button, Input, Segmented, Select, Space, Spin, Switch, Tooltip, Typography } from 'antd';
+import { App, Button, Dropdown, Input, Segmented, Select, Space, Spin, Switch, Tooltip, Typography } from 'antd';
 import type { Locale } from 'antd/es/locale';
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
@@ -28,7 +28,14 @@ import { getProviderOption } from '~lib/constants/customEngines';
 import { TRANSLATE_ENGINES } from '~lib/constants/engines';
 import { buildLanguageSelectOptions, filterLanguageSelectOption } from '~lib/constants/languages';
 import type { PdfSideBySideLayout, PdfTranslateMode } from '~lib/constants/types';
+import {
+  getAiLayoutBackend,
+  initAiLayoutSession,
+  isAiLayoutModelCached,
+  type AiLayoutBackend,
+} from '~lib/pdf/aiLayoutModel';
 import { extractPageParagraphs, type PdfParagraph } from '~lib/pdf/extractParagraphs';
+import { exportTranslatedPdf } from '~lib/pdf/exportPdf';
 import { fetchPdfBytes } from '~lib/pdf/fetchPdf';
 import { speakPdfText, stopPdfSpeech, translatePdfBatch, translatePdfText } from '~lib/pdf/pdfApi';
 import { extractPdfDisplayName } from '~lib/pdf/url';
@@ -54,6 +61,96 @@ const BATCH_CHUNK_SIZE = 12;
 const DEFAULT_PAGE_SIZE: PdfPageSize = { width: 612, height: 792 };
 const SIDE_PANE_RATIO_KEY = 'tf_pdf_side_pane_ratio';
 const DEFAULT_SIDE_PANE_RATIO = 0.48;
+
+const STANDALONE_HEADING_GLOSSARY_ZH_CN: Record<string, string> = {
+  abstract: '摘要',
+  'index terms': '关键词',
+  keywords: '关键词',
+  'key words': '关键词',
+  introduction: '引言',
+  'related work': '相关工作',
+  background: '研究背景',
+  preliminaries: '预备知识',
+  preliminary: '预备知识',
+  methodology: '研究方法',
+  methods: '研究方法',
+  method: '研究方法',
+  experiments: '实验',
+  experiment: '实验',
+  evaluation: '实验评估',
+  results: '实验结果',
+  'results and discussion': '结果与讨论',
+  ablation: '消融实验',
+  'ablation study': '消融实验',
+  'ablation studies': '消融实验',
+  discussion: '讨论',
+  limitations: '局限性',
+  limitation: '局限性',
+  conclusion: '结论',
+  conclusions: '结论',
+  'conclusions and future work': '结论与展望',
+  'future work': '未来展望',
+  acknowledgment: '致谢',
+  acknowledgments: '致谢',
+  acknowledgement: '致谢',
+  acknowledgements: '致谢',
+  references: '参考文献',
+  bibliography: '参考文献',
+  appendix: '附录',
+};
+
+const STANDALONE_HEADING_GLOSSARY_ZH_TW: Record<string, string> = {
+  abstract: '摘要',
+  'index terms': '關鍵詞',
+  keywords: '關鍵詞',
+  'key words': '關鍵詞',
+  introduction: '引言',
+  'related work': '相關工作',
+  background: '研究背景',
+  preliminaries: '預備知識',
+  preliminary: '預備知識',
+  methodology: '研究方法',
+  methods: '研究方法',
+  method: '研究方法',
+  experiments: '實驗',
+  experiment: '實驗',
+  evaluation: '實驗評估',
+  results: '實驗結果',
+  'results and discussion': '結果與討論',
+  ablation: '消融實驗',
+  'ablation study': '消融實驗',
+  'ablation studies': '消融實驗',
+  discussion: '討論',
+  limitations: '局限性',
+  limitation: '局限性',
+  conclusion: '結論',
+  conclusions: '結論',
+  'conclusions and future work': '結論與展望',
+  'future work': '未來展望',
+  acknowledgment: '致謝',
+  acknowledgments: '致謝',
+  acknowledgement: '致謝',
+  acknowledgements: '致謝',
+  references: '參考文獻',
+  bibliography: '參考文獻',
+  appendix: '附錄',
+};
+
+function resolveStandaloneAcademicHeading(text: string, targetLang: string): string | null {
+  const normalizedTarget = targetLang.toLowerCase();
+  const table =
+    normalizedTarget === 'zh-tw' || normalizedTarget === 'zh-hant'
+      ? STANDALONE_HEADING_GLOSSARY_ZH_TW
+      : normalizedTarget.startsWith('zh')
+        ? STANDALONE_HEADING_GLOSSARY_ZH_CN
+        : null;
+  if (!table) {
+    return null;
+  }
+
+  const key = text.trim().replace(/[:：.\s]+$/g, '').toLowerCase();
+  return table[key] || null;
+}
 
 function readStoredRatio(key: string, fallback: number, min: number, max: number): number {
   try {
@@ -118,7 +215,7 @@ function computeFitScale(
 
 const PdfViewerInner: React.FC = () => {
   const { t, i18n: i18nInstance } = useTranslation();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const { themeMode, setThemeMode } = useTheme();
   const { engineSettings, setDefaultEngine } = useEngineSettings();
   const { languageSettings, updateLanguages } = useLanguageSettings();
@@ -149,6 +246,7 @@ const PdfViewerInner: React.FC = () => {
   const [docTitle, setDocTitle] = useState('');
   const [numPages, setNumPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [sidePanePage, setSidePanePage] = useState(1);
   const [pageInput, setPageInput] = useState('1');
   const [scale, setScale] = useState(1.25);
   const [loadingDoc, setLoadingDoc] = useState(false);
@@ -165,6 +263,13 @@ const PdfViewerInner: React.FC = () => {
   const [batchProgress, setBatchProgress] = useState<{ current: number; total: number } | null>(
     null
   );
+  const [aiLayoutEnabled, setAiLayoutEnabled] = useState(false);
+  const [aiLayoutStatus, setAiLayoutStatus] = useState<'idle' | 'downloading' | 'ready' | 'error'>(
+    'idle'
+  );
+  const [aiDownloadPct, setAiDownloadPct] = useState(0);
+  const [aiBackend, setAiBackend] = useState<AiLayoutBackend | null>(null);
+  const [aiLayoutVersion, setAiLayoutVersion] = useState(0);
 
   // Selection translation overlay state (same UX as web pages)
   const [icon, setIcon] = useState<IconState | null>(null);
@@ -221,6 +326,7 @@ const PdfViewerInner: React.FC = () => {
     setTranslatingPageSet({});
     setBatchProgress(null);
     setCurrentPage(1);
+    setSidePanePage(1);
     setPageInput('1');
   }, []);
 
@@ -272,6 +378,86 @@ const PdfViewerInner: React.FC = () => {
     const readerTitle = t('pdfTranslate.readerTitle');
     document.title = docTitle ? `${docTitle} - ${readerTitle}` : readerTitle;
   }, [docTitle, t]);
+
+  useEffect(() => {
+    let active = true;
+    void isAiLayoutModelCached().then((cached) => {
+      if (!active || !cached) {
+        return;
+      }
+      setAiLayoutStatus('downloading');
+      void initAiLayoutSession()
+        .then((backend) => {
+          if (!active) {
+            return;
+          }
+          setAiBackend(backend);
+          setAiLayoutStatus('ready');
+          setAiLayoutEnabled(true);
+          setAiLayoutVersion((v) => v + 1);
+        })
+        .catch(() => {
+          if (active) {
+            setAiLayoutStatus('idle');
+          }
+        });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const startAiLayoutDownload = useCallback(async () => {
+    setAiLayoutStatus('downloading');
+    setAiDownloadPct(0);
+    try {
+      const backend = await initAiLayoutSession((pct) => setAiDownloadPct(pct));
+      const resolvedBackend = backend || getAiLayoutBackend();
+      setAiBackend(resolvedBackend);
+      setAiLayoutStatus('ready');
+      setAiLayoutEnabled(true);
+      setParagraphsByPage({});
+      setTranslationsByPage({});
+      translatingPagesRef.current.clear();
+      setAiLayoutVersion((v) => v + 1);
+      message.success(
+        t('pdfTranslate.aiLayoutReadyToast', {
+          backend: resolvedBackend === 'webgpu' ? 'GPU' : 'CPU',
+        })
+      );
+    } catch (error) {
+      console.error('[PDF AI] Initialization failed:', error);
+      setAiLayoutStatus('error');
+      message.error(t('pdfTranslate.aiLayoutFailed'));
+    }
+  }, [message, t]);
+
+  const handleToggleAiLayout = useCallback(() => {
+    if (aiLayoutStatus === 'downloading') {
+      return;
+    }
+
+    if (aiLayoutStatus === 'ready') {
+      setAiLayoutEnabled((prev) => !prev);
+      setParagraphsByPage({});
+      setTranslationsByPage({});
+      translatingPagesRef.current.clear();
+      setAiLayoutVersion((v) => v + 1);
+      return;
+    }
+
+    modal.confirm({
+      title: t('pdfTranslate.aiLayoutConfirmTitle'),
+      content: t('pdfTranslate.aiLayoutConfirmContent'),
+      okText: t('pdfTranslate.aiLayoutConfirmOk'),
+      cancelText: t('pdfTranslate.aiLayoutConfirmCancel'),
+      centered: true,
+      onOk: () => {
+        void startAiLayoutDownload();
+      },
+    });
+  }, [aiLayoutStatus, modal, startAiLayoutDownload, t]);
 
   const loadPdfFromUrl = useCallback(
     async (srcUrl: string) => {
@@ -431,6 +617,11 @@ const PdfViewerInner: React.FC = () => {
     resultAnchorRef.current = null;
     setResult(null);
     setShouldTranslate(false);
+  }, []);
+
+  const handleMoveResult = useCallback((pos: { x: number; y: number }) => {
+    resultAnchorRef.current = null;
+    setResult((prev) => (prev ? { ...prev, x: pos.x, y: pos.y } : prev));
   }, []);
 
   const showTranslationIcon = useCallback(
@@ -664,9 +855,13 @@ const PdfViewerInner: React.FC = () => {
   const handleParagraphsExtracted = useCallback(
     (pageNumber: number, paragraphs: PdfParagraph[]) => {
       setParagraphsByPage((prev) => {
+        const existing = prev[pageNumber];
+        const prevImageCount = existing?.filter((p) => Boolean(p.imageDataUrl)).length ?? 0;
+        const nextImageCount = paragraphs.filter((p) => Boolean(p.imageDataUrl)).length;
         if (
-          prev[pageNumber]?.length === paragraphs.length &&
-          prev[pageNumber]?.[0]?.text === paragraphs[0]?.text
+          existing?.length === paragraphs.length &&
+          existing?.[0]?.text === paragraphs[0]?.text &&
+          prevImageCount === nextImageCount
         ) {
           return prev;
         }
@@ -727,17 +922,39 @@ const PdfViewerInner: React.FC = () => {
 
       try {
         const paragraphs = await ensurePageParagraphs(pageNumber);
-        if (paragraphs.length === 0) {
+        const translatable = paragraphs.filter((item) => !item.skipTranslate);
+        if (translatable.length === 0) {
           return;
         }
 
         const pageMap: Record<string, string> = {};
-        for (let i = 0; i < paragraphs.length; i += BATCH_CHUNK_SIZE) {
+        const pendingTranslation: PdfParagraph[] = [];
+
+        for (const item of translatable) {
+          const glossaryHit = resolveStandaloneAcademicHeading(item.text, targetLang);
+          if (glossaryHit) {
+            pageMap[item.id] = glossaryHit;
+          } else {
+            pendingTranslation.push(item);
+          }
+        }
+
+        if (Object.keys(pageMap).length > 0) {
+          if (activeDocIdRef.current !== docId) {
+            return;
+          }
+          setTranslationsByPage((prev) => ({
+            ...prev,
+            [pageNumber]: { ...(prev[pageNumber] || {}), ...pageMap },
+          }));
+        }
+
+        for (let i = 0; i < pendingTranslation.length; i += BATCH_CHUNK_SIZE) {
           if (activeDocIdRef.current !== docId) {
             return;
           }
 
-          const chunk = paragraphs.slice(i, i + BATCH_CHUNK_SIZE);
+          const chunk = pendingTranslation.slice(i, i + BATCH_CHUNK_SIZE);
           const { translations } = await translatePdfBatch(
             chunk.map((item) => item.text),
             'auto',
@@ -789,7 +1006,15 @@ const PdfViewerInner: React.FC = () => {
         }
       }
 
-      if (bestRatio > 0 && bestPage !== currentPage) {
+      if (
+        bestRatio > 0 &&
+        bestPage !== currentPage &&
+        !(
+          sideBySideLayout === 'paragraphs' &&
+          pdfTranslateSettings.scrollSync &&
+          scrollSyncSourceRef.current === 'right'
+        )
+      ) {
         setCurrentPage(bestPage);
         setPageInput(String(bestPage));
       }
@@ -808,6 +1033,8 @@ const PdfViewerInner: React.FC = () => {
       isSideBySide,
       pdfTranslateSettings.autoTranslate,
       pdfTranslateSettings.enabled,
+      pdfTranslateSettings.scrollSync,
+      sideBySideLayout,
       translatePage,
     ]
   );
@@ -831,6 +1058,19 @@ const PdfViewerInner: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (pdfTranslateSettings.scrollSync) {
+      setSidePanePage(currentPage);
+      return;
+    }
+
+    if (scrollSyncTimerRef.current !== null) {
+      window.clearTimeout(scrollSyncTimerRef.current);
+      scrollSyncTimerRef.current = null;
+    }
+    scrollSyncSourceRef.current = null;
+  }, [currentPage, pdfTranslateSettings.scrollSync]);
+
   const scrollToPage = useCallback(
     (pageNumber: number) => {
       const clamped = Math.max(1, Math.min(numPages || 1, pageNumber));
@@ -839,17 +1079,23 @@ const PdfViewerInner: React.FC = () => {
       const leftTarget = canvasPaneRef.current?.querySelector(`[data-pdf-page="${clamped}"]`);
       leftTarget?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-      if (isSideBySide && sideBySideLayout === 'page-compare' && sidePaneRef.current) {
+      if (!pdfTranslateSettings.scrollSync) {
+        return;
+      }
+
+      if (sideBySideLayout === 'paragraphs') {
+        setSidePanePage(clamped);
+      } else if (isSideBySide && sideBySideLayout === 'page-compare' && sidePaneRef.current) {
         const rightTarget = sidePaneRef.current.querySelector(
           `[data-pdf-trans-page="${clamped}"]`
         );
         rightTarget?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     },
-    [isSideBySide, numPages, sideBySideLayout]
+    [isSideBySide, numPages, pdfTranslateSettings.scrollSync, sideBySideLayout]
   );
 
-  const markScrollSyncSource = (source: 'left' | 'right') => {
+  const markScrollSyncSource = useCallback((source: 'left' | 'right') => {
     scrollSyncSourceRef.current = source;
     if (scrollSyncTimerRef.current !== null) {
       window.clearTimeout(scrollSyncTimerRef.current);
@@ -857,7 +1103,34 @@ const PdfViewerInner: React.FC = () => {
     scrollSyncTimerRef.current = window.setTimeout(() => {
       scrollSyncSourceRef.current = null;
       scrollSyncTimerRef.current = null;
-    }, 120);
+    }, 150);
+  }, []);
+
+  const getRelativeTop = (container: HTMLElement, el: HTMLElement): number => {
+    return el.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+  };
+
+  const getPageActiveScrollRange = (
+    container: HTMLElement,
+    pageEl: HTMLElement,
+    pageNumber: number,
+    totalPages: number
+  ): { start: number; end: number; span: number } => {
+    const pageTop = getRelativeTop(container, pageEl);
+    const pageBottom = pageTop + pageEl.offsetHeight;
+    const viewportH = container.clientHeight;
+    const maxScroll = Math.max(0, container.scrollHeight - viewportH);
+
+    if (pageNumber < totalPages) {
+      const end = Math.min(maxScroll, pageBottom - viewportH * 0.5 - 8);
+      const start =
+        end > pageTop + 1 ? pageTop : Math.max(0, end - Math.max(1, pageEl.offsetHeight * 0.5));
+      return { start, end, span: Math.max(1, end - start) };
+    }
+
+    const start = Math.min(pageTop, maxScroll);
+    const end = maxScroll;
+    return { start, end, span: Math.max(1, end - start) };
   };
 
   const syncPageAlignedScroll = (
@@ -871,16 +1144,17 @@ const PdfViewerInner: React.FC = () => {
       return;
     }
 
-    let active = srcItems[0];
-    const threshold = src.scrollTop + 24;
-    for (const item of srcItems) {
-      if (item.offsetTop <= threshold) {
-        active = item;
+    let activeIndex = 0;
+    const threshold = src.scrollTop + 2;
+    for (let i = 0; i < srcItems.length; i++) {
+      if (getRelativeTop(src, srcItems[i]) <= threshold) {
+        activeIndex = i;
       } else {
         break;
       }
     }
 
+    const active = srcItems[activeIndex];
     const pageKey = active.getAttribute(srcAttr);
     if (!pageKey) {
       return;
@@ -891,15 +1165,29 @@ const PdfViewerInner: React.FC = () => {
       return;
     }
 
-    const progress = Math.min(
-      1,
-      Math.max(0, (src.scrollTop - active.offsetTop) / Math.max(1, active.offsetHeight))
-    );
+    const activeTop = getRelativeTop(src, active);
+    const dstTop = getRelativeTop(dst, dstItem);
+    let srcSpan: number;
+    let dstSpan: number;
+
+    if (activeIndex + 1 < srcItems.length) {
+      const nextSrc = srcItems[activeIndex + 1];
+      const nextPageKey = nextSrc.getAttribute(srcAttr);
+      const nextDst = nextPageKey
+        ? dst.querySelector<HTMLElement>(`[${dstAttr}="${nextPageKey}"]`)
+        : null;
+      srcSpan = Math.max(1, getRelativeTop(src, nextSrc) - activeTop);
+      dstSpan = nextDst
+        ? Math.max(1, getRelativeTop(dst, nextDst) - dstTop)
+        : Math.max(1, dstItem.offsetHeight);
+    } else {
+      srcSpan = Math.max(1, src.scrollHeight - src.clientHeight - activeTop);
+      dstSpan = Math.max(1, dst.scrollHeight - dst.clientHeight - dstTop);
+    }
+
+    const progress = Math.min(1, Math.max(0, (src.scrollTop - activeTop) / srcSpan));
     const maxDst = Math.max(0, dst.scrollHeight - dst.clientHeight);
-    dst.scrollTop = Math.min(
-      maxDst,
-      Math.max(0, dstItem.offsetTop + progress * dstItem.offsetHeight)
-    );
+    dst.scrollTop = Math.min(maxDst, Math.max(0, dstTop + progress * dstSpan));
   };
 
   const handleCanvasPaneScroll = () => {
@@ -935,8 +1223,8 @@ const PdfViewerInner: React.FC = () => {
     const pageEl = src.querySelector(`[data-pdf-page="${currentPage}"]`) as HTMLElement | null;
     let ratio = 0;
     if (pageEl) {
-      const pageSpan = Math.max(1, pageEl.offsetHeight - src.clientHeight * 0.35);
-      ratio = Math.min(1, Math.max(0, (src.scrollTop - pageEl.offsetTop) / pageSpan));
+      const { start, span } = getPageActiveScrollRange(src, pageEl, currentPage, numPages);
+      ratio = Math.min(1, Math.max(0, (src.scrollTop - start) / span));
     } else {
       const maxSrc = src.scrollHeight - src.clientHeight;
       ratio = maxSrc > 0 ? src.scrollTop / maxSrc : 0;
@@ -980,9 +1268,24 @@ const PdfViewerInner: React.FC = () => {
       return;
     }
 
-    const ratio = src.scrollTop / maxSrc;
-    const pageSpan = Math.max(1, pageEl.offsetHeight - dst.clientHeight * 0.35);
-    dst.scrollTop = pageEl.offsetTop + ratio * pageSpan;
+    const ratio = Math.min(1, Math.max(0, src.scrollTop / maxSrc));
+    const { start, end, span } = getPageActiveScrollRange(dst, pageEl, currentPage, numPages);
+    dst.scrollTop = Math.min(end, Math.max(start, start + ratio * span));
+  };
+
+  const handleExportPdf = () => {
+    const started = exportTranslatedPdf({
+      docTitle: docTitle || 'Document.pdf',
+      numPages,
+      paragraphsByPage,
+      translationsByPage,
+      showOriginal: pdfTranslateSettings.showOriginal,
+      fontSize: pdfTranslateSettings.fontSize,
+      pageLabel: (page) => t('pdfTranslate.pageNumberLabel', { page }),
+    });
+    if (!started) {
+      message.warning(t('pdfTranslate.nothingToExport'));
+    }
   };
 
   const handleExportTranslations = () => {
@@ -996,13 +1299,33 @@ const PdfViewerInner: React.FC = () => {
 
       const lines = paragraphs
         .map((item) => {
+          if (item.skipTranslate) {
+            if (item.kind === 'authors') {
+              return `*${item.text.replace(/\n+/g, ' · ')}*`;
+            }
+            if (item.kind === 'formula') {
+              return `$$\n${item.text}\n$$`;
+            }
+            return item.text;
+          }
+
           const translated = pageTrans[item.id];
           if (!translated) {
             return '';
           }
+
+          const prefix =
+            item.kind === 'title'
+              ? '# '
+              : item.kind === 'heading'
+                ? '### '
+                : item.kind === 'subheading'
+                  ? '#### '
+                  : '';
+
           return pdfTranslateSettings.showOriginal
-            ? `${item.text}\n\n> ${translated}`
-            : translated;
+            ? `${prefix}${translated}\n\n> ${item.text}`
+            : `${prefix}${translated}`;
         })
         .filter(Boolean);
 
@@ -1049,8 +1372,212 @@ const PdfViewerInner: React.FC = () => {
   const currentPageParagraphs = paragraphsByPage[currentPage] || [];
   const currentPageTranslations = translationsByPage[currentPage];
   const isCurrentPageTranslating = Boolean(translatingPageSet[currentPage]);
+  const hasCurrentPageTranslatable = currentPageParagraphs.some((p) => !p.skipTranslate);
   const hasCurrentPageTranslations =
-    Boolean(currentPageTranslations) && Object.keys(currentPageTranslations || {}).length > 0;
+    (!hasCurrentPageTranslatable && currentPageParagraphs.length > 0) ||
+    (Boolean(currentPageTranslations) && Object.keys(currentPageTranslations || {}).length > 0);
+
+  const activeSidePage = pdfTranslateSettings.scrollSync
+    ? currentPage
+    : Math.max(1, Math.min(numPages || 1, sidePanePage));
+
+  useEffect(() => {
+    if (!isSideBySide || sideBySideLayout !== 'paragraphs' || !sidePaneRef.current) {
+      return;
+    }
+
+    if (!pdfTranslateSettings.scrollSync) {
+      sidePaneRef.current.scrollTop = 0;
+      return;
+    }
+
+    if (!canvasPaneRef.current) {
+      return;
+    }
+
+    const rafId = window.requestAnimationFrame(() => {
+      const src = canvasPaneRef.current;
+      const dst = sidePaneRef.current;
+      if (!src || !dst) {
+        return;
+      }
+
+      const maxDst = Math.max(0, dst.scrollHeight - dst.clientHeight);
+      if (maxDst <= 0) {
+        dst.scrollTop = 0;
+        return;
+      }
+
+      const pageEl = src.querySelector(`[data-pdf-page="${activeSidePage}"]`) as HTMLElement | null;
+      let ratio = 0;
+      if (pageEl) {
+        const { start, span } = getPageActiveScrollRange(src, pageEl, activeSidePage, numPages);
+        ratio = Math.min(1, Math.max(0, (src.scrollTop - start) / span));
+      }
+
+      markScrollSyncSource('left');
+      dst.scrollTop = ratio * maxDst;
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [
+    activeSidePage,
+    isSideBySide,
+    markScrollSyncSource,
+    numPages,
+    pdfTranslateSettings.scrollSync,
+    sideBySideLayout,
+  ]);
+  const sidePaneParagraphs = paragraphsByPage[activeSidePage] || [];
+  const sidePaneTranslations = translationsByPage[activeSidePage];
+  const isSidePaneTranslating = Boolean(translatingPageSet[activeSidePage]);
+  const hasSidePaneTranslatable = sidePaneParagraphs.some((p) => !p.skipTranslate);
+  const hasSidePaneTranslations =
+    (!hasSidePaneTranslatable && sidePaneParagraphs.length > 0) ||
+    (Boolean(sidePaneTranslations) && Object.keys(sidePaneTranslations || {}).length > 0);
+
+  const renderAcademicBlock = (
+    paragraph: PdfParagraph,
+    translated: string | undefined,
+    isFirstFootnote: boolean
+  ) => {
+    const showOriginal = pdfTranslateSettings.showOriginal;
+
+    if (paragraph.kind === 'authors') {
+      if (paragraph.authorRows && paragraph.authorRows.length > 0) {
+        return (
+          <div key={paragraph.id} className="tf-paper-authors">
+            {paragraph.authorRows.map((row, rowIndex) => (
+              <div key={rowIndex} className="tf-paper-author-row">
+                {row.map((entry, entryIndex) => (
+                  <div key={entryIndex} className="tf-paper-author-card">
+                    <div className="tf-paper-author-name">{entry.name}</div>
+                    {entry.meta.map((line, metaIndex) => (
+                      <div key={metaIndex} className="tf-paper-author-meta">
+                        {line}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      return (
+        <div key={paragraph.id} className="tf-paper-authors">
+          {paragraph.text.split('\n').map((line, index) => (
+            <div key={index} className="tf-paper-author-line">
+              {line}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    if (paragraph.kind === 'figure' || paragraph.kind === 'table') {
+      if (!paragraph.imageDataUrl) {
+        return null;
+      }
+      return (
+        <div key={paragraph.id} className="tf-paper-visual">
+          <img src={paragraph.imageDataUrl} alt="" className="tf-paper-visual-img" />
+        </div>
+      );
+    }
+
+    if (paragraph.kind === 'formula') {
+      if (paragraph.imageDataUrl) {
+        return (
+          <div key={paragraph.id} className="tf-paper-formula-visual">
+            <img
+              src={paragraph.imageDataUrl}
+              alt={paragraph.text}
+              className="tf-paper-formula-img"
+            />
+          </div>
+        );
+      }
+      return (
+        <div key={paragraph.id} className="tf-paper-formula">
+          {paragraph.text}
+        </div>
+      );
+    }
+
+    const resolvedText = translated || t('content.translating');
+
+    if (paragraph.kind === 'title') {
+      return (
+        <div key={paragraph.id} className="tf-paper-block tf-paper-block-title">
+          {showOriginal && <div className="tf-paper-original centered">{paragraph.text}</div>}
+          <h1 className="tf-paper-title">{resolvedText}</h1>
+        </div>
+      );
+    }
+
+    if (paragraph.kind === 'heading') {
+      return (
+        <div key={paragraph.id} className="tf-paper-block tf-paper-block-heading">
+          {showOriginal && (
+            <div className={`tf-paper-original${paragraph.centered ? ' centered' : ''}`}>
+              {paragraph.text}
+            </div>
+          )}
+          <h2 className={`tf-paper-heading${paragraph.centered ? ' centered' : ''}`}>
+            {resolvedText}
+          </h2>
+        </div>
+      );
+    }
+
+    if (paragraph.kind === 'subheading') {
+      return (
+        <div key={paragraph.id} className="tf-paper-block tf-paper-block-subheading">
+          {showOriginal && <div className="tf-paper-original">{paragraph.text}</div>}
+          <h3 className="tf-paper-subheading">{resolvedText}</h3>
+        </div>
+      );
+    }
+
+    if (paragraph.kind === 'caption') {
+      return (
+        <div key={paragraph.id} className="tf-paper-caption">
+          {showOriginal && <div className="tf-paper-original">{paragraph.text}</div>}
+          <div className="tf-paper-caption-text">{resolvedText}</div>
+        </div>
+      );
+    }
+
+    if (paragraph.kind === 'footnote') {
+      return (
+        <div key={paragraph.id} className="tf-paper-footnote">
+          {isFirstFootnote && <div className="tf-paper-footnote-divider" />}
+          {showOriginal && <div className="tf-paper-original">{paragraph.text}</div>}
+          <div>{resolvedText}</div>
+        </div>
+      );
+    }
+
+    if (paragraph.kind === 'reference') {
+      return (
+        <div key={paragraph.id} className="tf-paper-reference">
+          {showOriginal && <div className="tf-paper-original">{paragraph.text}</div>}
+          <div>{resolvedText}</div>
+        </div>
+      );
+    }
+
+    return (
+      <div key={paragraph.id} className="tf-paper-body-block">
+        {showOriginal && <div className="tf-paper-original">{paragraph.text}</div>}
+        <p className="tf-paper-body">{resolvedText}</p>
+      </div>
+    );
+  };
 
   return (
     <div className="tf-pdf-app">
@@ -1213,6 +1740,22 @@ const PdfViewerInner: React.FC = () => {
                   </Text>
                 </Space>
               </Tooltip>
+              <Tooltip title={t('pdfTranslate.aiLayoutTooltip')}>
+                <Button
+                  size="small"
+                  type={aiLayoutStatus === 'ready' && aiLayoutEnabled ? 'primary' : 'default'}
+                  loading={aiLayoutStatus === 'downloading'}
+                  onClick={() => void handleToggleAiLayout()}
+                >
+                  {aiLayoutStatus === 'downloading'
+                    ? t('pdfTranslate.aiLayoutDownloading', { pct: aiDownloadPct })
+                    : aiLayoutStatus === 'ready' && aiLayoutEnabled
+                      ? aiBackend === 'webgpu'
+                        ? t('pdfTranslate.aiLayoutReadyGpu')
+                        : t('pdfTranslate.aiLayoutReadyCpu')
+                      : t('pdfTranslate.aiLayout')}
+                </Button>
+              </Tooltip>
             </>
           )}
 
@@ -1284,13 +1827,27 @@ const PdfViewerInner: React.FC = () => {
                   : t('pdfTranslate.translateAll')}
               </Button>
 
-              <Tooltip title={t('pdfTranslate.exportTranslatedText')}>
-                <Button
-                  size="small"
-                  icon={<Icon name="export" size={14} />}
-                  onClick={handleExportTranslations}
-                />
-              </Tooltip>
+              <Dropdown
+                trigger={['click']}
+                menu={{
+                  items: [
+                    {
+                      key: 'pdf',
+                      label: t('pdfTranslate.exportPdf'),
+                      onClick: handleExportPdf,
+                    },
+                    {
+                      key: 'markdown',
+                      label: t('pdfTranslate.exportMarkdown'),
+                      onClick: handleExportTranslations,
+                    },
+                  ],
+                }}
+              >
+                <Tooltip title={t('pdfTranslate.exportTranslatedText')}>
+                  <Button size="small" icon={<Icon name="export" size={14} />} />
+                </Tooltip>
+              </Dropdown>
             </>
           )}
 
@@ -1384,6 +1941,8 @@ const PdfViewerInner: React.FC = () => {
                     pageNumber={pageNumber}
                     scale={scale}
                     scrollRootRef={canvasPaneRef}
+                    aiLayoutEnabled={aiLayoutEnabled && aiLayoutStatus === 'ready'}
+                    aiLayoutVersion={aiLayoutVersion}
                     onParagraphsExtracted={handleParagraphsExtracted}
                     onVisibilityChange={handleVisibilityChange}
                     onPageSizeChange={handlePageSizeChange}
@@ -1413,8 +1972,11 @@ const PdfViewerInner: React.FC = () => {
                       const pageParagraphs = paragraphsByPage[pageNumber] || [];
                       const pageTrans = translationsByPage[pageNumber];
                       const isPageBusy = Boolean(translatingPageSet[pageNumber]);
+                      const hasTranslatable = pageParagraphs.some((p) => !p.skipTranslate);
                       const hasPageTrans =
-                        Boolean(pageTrans) && Object.keys(pageTrans || {}).length > 0;
+                        (!hasTranslatable && pageParagraphs.length > 0) ||
+                        (Boolean(pageTrans) && Object.keys(pageTrans || {}).length > 0);
+                      let seenFootnote = false;
 
                       return (
                         <section
@@ -1439,7 +2001,14 @@ const PdfViewerInner: React.FC = () => {
                             </Button>
                           </div>
 
-                          <div className="tf-pdf-compare-sheet-body">
+                          <div
+                            className="tf-pdf-compare-sheet-body tf-paper-document"
+                            style={
+                              {
+                                '--tf-paper-font-size': `${pdfTranslateSettings.fontSize}px`,
+                              } as React.CSSProperties
+                            }
+                          >
                             {isPageBusy && pageParagraphs.length === 0 ? (
                               <div style={{ padding: 24, textAlign: 'center' }}>
                                 <Spin />
@@ -1450,43 +2019,15 @@ const PdfViewerInner: React.FC = () => {
                               <Text type="secondary">{t('pdfTranslate.clickTranslateHint')}</Text>
                             ) : (
                               pageParagraphs.map((paragraph) => {
-                                const translated = pageTrans?.[paragraph.id];
-                                const isHeading = paragraph.fontSize >= 12.5;
-                                const isCenteredHeading =
-                                  isHeading &&
-                                  paragraph.text.length <= 80 &&
-                                  paragraph.column === 'full' &&
-                                  Math.abs(paragraph.box.x + paragraph.box.width / 2 - 0.5) < 0.08;
-
-                                return (
-                                  <div key={paragraph.id} className="tf-pdf-compare-block">
-                                    {pdfTranslateSettings.showOriginal && (
-                                      <div
-                                        style={{
-                                          fontSize: Math.max(11, pdfTranslateSettings.fontSize - 2),
-                                          color: 'var(--tf-pdf-secondary)',
-                                          lineHeight: 1.45,
-                                          marginBottom: translated ? 4 : 0,
-                                          textAlign: isCenteredHeading ? 'center' : undefined,
-                                        }}
-                                      >
-                                        {paragraph.text}
-                                      </div>
-                                    )}
-                                    <div
-                                      style={{
-                                        fontSize: isHeading
-                                          ? Math.min(20, pdfTranslateSettings.fontSize + 2)
-                                          : pdfTranslateSettings.fontSize,
-                                        fontWeight: isHeading ? 600 : 400,
-                                        color: 'var(--tf-pdf-text)',
-                                        lineHeight: 1.65,
-                                        textAlign: isCenteredHeading ? 'center' : undefined,
-                                      }}
-                                    >
-                                      {translated || t('content.translating')}
-                                    </div>
-                                  </div>
+                                const isFirstFootnote =
+                                  paragraph.kind === 'footnote' && !seenFootnote;
+                                if (paragraph.kind === 'footnote') {
+                                  seenFootnote = true;
+                                }
+                                return renderAcademicBlock(
+                                  paragraph,
+                                  pageTrans?.[paragraph.id],
+                                  isFirstFootnote
                                 );
                               })
                             )}
@@ -1506,58 +2047,85 @@ const PdfViewerInner: React.FC = () => {
                           borderBottom: '1px solid var(--tf-pdf-border)',
                         }}
                       >
-                        <Text strong>
-                          {t('pdfTranslate.pageSummary', { current: currentPage, total: numPages })}
-                        </Text>
+                        <Space size={6} align="center">
+                          <Text strong>
+                            {t('pdfTranslate.pageSummary', {
+                              current: activeSidePage,
+                              total: numPages,
+                            })}
+                          </Text>
+                          {!pdfTranslateSettings.scrollSync && numPages > 1 && (
+                            <>
+                              <Tooltip title={t('pdfTranslate.prevPage')}>
+                                <Button
+                                  size="small"
+                                  disabled={activeSidePage <= 1}
+                                  onClick={() =>
+                                    setSidePanePage((prev) => Math.max(1, prev - 1))
+                                  }
+                                >
+                                  ‹
+                                </Button>
+                              </Tooltip>
+                              <Tooltip title={t('pdfTranslate.nextPage')}>
+                                <Button
+                                  size="small"
+                                  disabled={activeSidePage >= numPages}
+                                  onClick={() =>
+                                    setSidePanePage((prev) => Math.min(numPages || 1, prev + 1))
+                                  }
+                                >
+                                  ›
+                                </Button>
+                              </Tooltip>
+                            </>
+                          )}
+                        </Space>
                         <Button
                           type="link"
                           size="small"
-                          loading={isCurrentPageTranslating}
-                          onClick={() => void translatePage(currentPage, hasCurrentPageTranslations)}
+                          loading={isSidePaneTranslating}
+                          onClick={() => void translatePage(activeSidePage, hasSidePaneTranslations)}
                         >
-                          {hasCurrentPageTranslations
+                          {hasSidePaneTranslations
                             ? t('pdfTranslate.retranslate')
                             : t('pdfTranslate.translatePage')}
                         </Button>
                       </div>
 
-                      {isCurrentPageTranslating && currentPageParagraphs.length === 0 ? (
+                      {isSidePaneTranslating && sidePaneParagraphs.length === 0 ? (
                         <div style={{ padding: 24, textAlign: 'center' }}>
                           <Spin />
                         </div>
-                      ) : currentPageParagraphs.length === 0 ? (
+                      ) : sidePaneParagraphs.length === 0 ? (
                         <Text type="secondary">{t('pdfTranslate.noTextExtracted')}</Text>
-                      ) : !hasCurrentPageTranslations && !isCurrentPageTranslating ? (
+                      ) : !hasSidePaneTranslations && !isSidePaneTranslating ? (
                         <Text type="secondary">{t('pdfTranslate.clickTranslateHint')}</Text>
                       ) : (
-                        currentPageParagraphs.map((paragraph) => {
-                          const translated = currentPageTranslations?.[paragraph.id];
-                          return (
-                            <div key={paragraph.id} className="tf-pdf-side-card">
-                              {pdfTranslateSettings.showOriginal && (
-                                <div
-                                  style={{
-                                    fontSize: Math.max(12, pdfTranslateSettings.fontSize - 1),
-                                    color: 'var(--tf-pdf-secondary)',
-                                    lineHeight: 1.5,
-                                    marginBottom: translated ? 8 : 0,
-                                  }}
-                                >
-                                  {paragraph.text}
-                                </div>
-                              )}
-                              <div
-                                style={{
-                                  fontSize: pdfTranslateSettings.fontSize,
-                                  color: 'var(--tf-pdf-text)',
-                                  lineHeight: 1.65,
-                                }}
-                              >
-                                {translated || t('content.translating')}
-                              </div>
-                            </div>
-                          );
-                        })
+                        <div
+                          className="tf-paper-document"
+                          style={
+                            {
+                              '--tf-paper-font-size': `${pdfTranslateSettings.fontSize}px`,
+                            } as React.CSSProperties
+                          }
+                        >
+                          {(() => {
+                            let seenFootnote = false;
+                            return sidePaneParagraphs.map((paragraph) => {
+                              const isFirstFootnote =
+                                paragraph.kind === 'footnote' && !seenFootnote;
+                              if (paragraph.kind === 'footnote') {
+                                seenFootnote = true;
+                              }
+                              return renderAcademicBlock(
+                                paragraph,
+                                sidePaneTranslations?.[paragraph.id],
+                                isFirstFootnote
+                              );
+                            });
+                          })()}
+                        </div>
                       )}
                     </>
                   )}
@@ -1594,6 +2162,7 @@ const PdfViewerInner: React.FC = () => {
           callTTSAPI={speakPdfText}
           stopTTSAPI={stopPdfSpeech}
           setShouldTranslate={setShouldTranslate}
+          onPositionChange={handleMoveResult}
         />
       )}
     </div>

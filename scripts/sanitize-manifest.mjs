@@ -66,6 +66,11 @@ if (Array.isArray(manifest.web_accessible_resources)) {
   }
 }
 
+manifest.content_security_policy = {
+  ...(manifest.content_security_policy || {}),
+  extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
+};
+
 fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 console.log(`Sanitized ${manifestPath} (removed ${removedCount} phantom resource entries)`);
 
@@ -111,4 +116,22 @@ if (fs.existsSync(pdfjsRootDir)) {
   }
 
   console.log(`Copied PDF.js worker and font assets into ${pdfjsDestDir}`);
+}
+
+const ortDistDir = path.resolve(process.cwd(), 'node_modules/onnxruntime-web/dist');
+const ortDestDir = path.join(targetDir, 'ort');
+
+if (fs.existsSync(ortDistDir)) {
+  fs.mkdirSync(ortDestDir, { recursive: true });
+  let copiedOrtFiles = 0;
+
+  for (const fileName of fs.readdirSync(ortDistDir)) {
+    if (!/^ort-wasm.*\.(?:wasm|mjs)$/i.test(fileName)) {
+      continue;
+    }
+    fs.copyFileSync(path.join(ortDistDir, fileName), path.join(ortDestDir, fileName));
+    copiedOrtFiles++;
+  }
+
+  console.log(`Copied ${copiedOrtFiles} ONNX Runtime Web assets into ${ortDestDir}`);
 }

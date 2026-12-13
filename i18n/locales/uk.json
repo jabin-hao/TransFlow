@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Оберіть синхронізовану панель абзаців або посторінкове порівняння 1:1",
     "paragraphView": "Абзаци",
     "fullPageCompare": "Порівняння сторінок",
-    "pageNumberLabel": "Сторінка {{page}}"
+    "pageNumberLabel": "Сторінка {{page}}",
+    "exportPdf": "Експортувати перекладений PDF",
+    "exportMarkdown": "Експортувати Markdown",
+    "aiLayout": "AI-верстка",
+    "aiLayoutTooltip": "Розпізнавання рисунків, таблиць і формул локальною моделлю WebGPU / WASM (~72 МБ один раз, у кеші)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "Не вдалося завантажити AI-модель верстки; використано стандартну верстку",
+    "aiLayoutConfirmTitle": "Увімкнути локальний ШІ-рушій верстки?",
+    "aiLayoutConfirmContent": "Під час першого використання завантажується відкрита модель DocLayout-YOLO (~72 МБ) і кешується в IndexedDB браузера. Усі обчислення виконуються локально на вашому GPU/CPU — ваші PDF-файли ніколи не передаються на сервер.",
+    "aiLayoutConfirmOk": "Завантажити й увімкнути",
+    "aiLayoutConfirmCancel": "Скасувати",
+    "aiLayoutReadyToast": "ШІ-рушій верстки готовий ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Переклад субтитрів",

@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Senkronize paragraf paneli veya bire bir tam sayfa karşılaştırması arasında seçim yapın",
     "paragraphView": "Paragraflar",
     "fullPageCompare": "Tam sayfa karşılaştırma",
-    "pageNumberLabel": "Sayfa {{page}}"
+    "pageNumberLabel": "Sayfa {{page}}",
+    "exportPdf": "Çevrilmiş PDF Dışa Aktar",
+    "exportMarkdown": "Markdown Dışa Aktar",
+    "aiLayout": "AI Düzen",
+    "aiLayoutTooltip": "Yerel WebGPU / WASM modeliyle şekil, tablo ve formülleri algıla (~72MB bir kez, önbelleğe alınır)",
+    "aiLayoutDownloading": "AI %{{pct}}",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "AI düzen modeli yüklenemedi; standart düzen kullanılıyor",
+    "aiLayoutConfirmTitle": "Yerel Yapay Zeka Düzen Motoru Etkinleştirilsin mi?",
+    "aiLayoutConfirmContent": "İlk kullanımda açık kaynaklı DocLayout-YOLO modeli (~72 MB) bir kez indirilir ve tarayıcının IndexedDB önbelleğinde kalıcı olarak saklanır. Tüm çıkarımlar yerel GPU/CPU üzerinde çalışır; PDF dosyalarınız asla yüklenmez.",
+    "aiLayoutConfirmOk": "İndir ve Etkinleştir",
+    "aiLayoutConfirmCancel": "İptal",
+    "aiLayoutReadyToast": "Yapay zeka düzen motoru hazır ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Altyazı Çevirisi",

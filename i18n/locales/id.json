@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Pilih panel paragraf tersinkronisasi atau perbandingan satu halaman penuh 1:1",
     "paragraphView": "Paragraf",
     "fullPageCompare": "Bandingkan halaman",
-    "pageNumberLabel": "Halaman {{page}}"
+    "pageNumberLabel": "Halaman {{page}}",
+    "exportPdf": "Ekspor PDF Terjemahan",
+    "exportMarkdown": "Ekspor Markdown",
+    "aiLayout": "Tata Letak AI",
+    "aiLayoutTooltip": "Deteksi gambar, tabel, dan rumus dengan model WebGPU / WASM lokal (~72MB sekali, disimpan di cache)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "Gagal memuat model tata letak AI; menggunakan tata letak standar",
+    "aiLayoutConfirmTitle": "Aktifkan Mesin Tata Letak AI Lokal?",
+    "aiLayoutConfirmContent": "Penggunaan pertama mengunduh model sumber terbuka DocLayout-YOLO (~72 MB) sekali saja dan menyimpannya di IndexedDB browser. Semua inferensi berjalan lokal di GPU/CPU Anda—file PDF Anda tidak pernah diunggah.",
+    "aiLayoutConfirmOk": "Unduh & Aktifkan",
+    "aiLayoutConfirmCancel": "Batal",
+    "aiLayoutReadyToast": "Mesin tata letak AI siap ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Terjemahan Takarir",

@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Wählen Sie zwischen synchronisiertem Absatzbereich oder 1:1-Ganzseitenvergleich",
     "paragraphView": "Absätze",
     "fullPageCompare": "Ganzseitenvergleich",
-    "pageNumberLabel": "Seite {{page}}"
+    "pageNumberLabel": "Seite {{page}}",
+    "exportPdf": "Übersetztes PDF exportieren",
+    "exportMarkdown": "Markdown exportieren",
+    "aiLayout": "KI-Layout",
+    "aiLayoutTooltip": "Abbildungen, Tabellen und Formeln lokal per WebGPU / WASM erkennen (~72 MB einmalig, zwischengespeichert)",
+    "aiLayoutDownloading": "KI {{pct}}%",
+    "aiLayoutReadyGpu": "KI (GPU)",
+    "aiLayoutReadyCpu": "KI (CPU)",
+    "aiLayoutFailed": "KI-Layoutmodell konnte nicht geladen werden; Standard-Layout wird verwendet",
+    "aiLayoutConfirmTitle": "Lokale KI-Layout-Engine aktivieren?",
+    "aiLayoutConfirmContent": "Bei der ersten Nutzung wird das Open-Source-Modell DocLayout-YOLO (~72 MB) einmalig heruntergeladen und dauerhaft in IndexedDB gespeichert. Die gesamte Berechnung erfolgt lokal auf Ihrer GPU/CPU – Ihre PDFs werden niemals hochgeladen.",
+    "aiLayoutConfirmOk": "Herunterladen & aktivieren",
+    "aiLayoutConfirmCancel": "Abbrechen",
+    "aiLayoutReadyToast": "KI-Layout-Engine bereit ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Untertitelübersetzung",

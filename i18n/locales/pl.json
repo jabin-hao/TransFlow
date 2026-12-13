@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Wybierz zsynchronizowany panel akapitów lub porównanie całych stron 1:1",
     "paragraphView": "Akapity",
     "fullPageCompare": "Porównanie stron",
-    "pageNumberLabel": "Strona {{page}}"
+    "pageNumberLabel": "Strona {{page}}",
+    "exportPdf": "Eksportuj przetłumaczony PDF",
+    "exportMarkdown": "Eksportuj Markdown",
+    "aiLayout": "Układ AI",
+    "aiLayoutTooltip": "Wykrywaj rysunki, tabele i wzory lokalnym modelem WebGPU / WASM (~72 MB raz, pamięć podręczna)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "Nie udało się załadować modelu układu AI; użyto układu standardowego",
+    "aiLayoutConfirmTitle": "Włączyć lokalny silnik układu AI?",
+    "aiLayoutConfirmContent": "Pierwsze użycie pobiera otwartoźródłowy model DocLayout-YOLO (~72 MB) i zapisuje go na stałe w IndexedDB przeglądarki. Całe wnioskowanie odbywa się lokalnie na GPU/CPU — Twoje pliki PDF nigdy nie są przesyłane.",
+    "aiLayoutConfirmOk": "Pobierz i włącz",
+    "aiLayoutConfirmCancel": "Anuluj",
+    "aiLayoutReadyToast": "Silnik układu AI gotowy ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Tłumaczenie napisów",

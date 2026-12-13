@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "เลือกระหว่างแผงย่อหน้าแบบซิงค์หรือการเปรียบเทียบทั้งหน้าแบบ 1:1",
     "paragraphView": "ย่อหน้า",
     "fullPageCompare": "เทียบทั้งหน้า",
-    "pageNumberLabel": "หน้า {{page}}"
+    "pageNumberLabel": "หน้า {{page}}",
+    "exportPdf": "ส่งออก PDF ที่แปลแล้ว",
+    "exportMarkdown": "ส่งออก Markdown",
+    "aiLayout": "จัดหน้า AI",
+    "aiLayoutTooltip": "ตรวจจับรูปภาพ ตาราง และสูตรด้วยโมเดล WebGPU / WASM ในเครื่อง (~72MB ครั้งเดียว แคชอัตโนมัติ)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "โหลดโมเดลจัดหน้า AI ไม่สำเร็จ กำลังใช้การจัดหน้ามาตรฐาน",
+    "aiLayoutConfirmTitle": "เปิดใช้เอนจินจัดหน้า AI ในเครื่องหรือไม่?",
+    "aiLayoutConfirmContent": "การใช้งานครั้งแรกต้องดาวน์โหลดโมเดลโอเพนซอร์ส DocLayout-YOLO (~72 MB) และแคชถาวรใน IndexedDB ของเบราว์เซอร์ การประมวลผลทั้งหมดทำงานบน GPU/CPU ในเครื่อง 100% โดยไม่อัปโหลดไฟล์ PDF ของคุณ",
+    "aiLayoutConfirmOk": "ดาวน์โหลดและเปิดใช้งาน",
+    "aiLayoutConfirmCancel": "ยกเลิก",
+    "aiLayoutReadyToast": "เอนจินจัดหน้า AI พร้อมใช้งานแล้ว ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "การแปลคำบรรยาย",

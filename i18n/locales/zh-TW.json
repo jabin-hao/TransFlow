@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "選擇右側同步段落譯文面板，或逐頁 1:1 整頁翻譯對照",
     "paragraphView": "翻譯段落",
     "fullPageCompare": "整頁對照",
-    "pageNumberLabel": "第 {{page}} 頁"
+    "pageNumberLabel": "第 {{page}} 頁",
+    "exportPdf": "匯出譯文 PDF",
+    "exportMarkdown": "匯出 Markdown",
+    "aiLayout": "AI 排版",
+    "aiLayoutTooltip": "使用本機 WebGPU / WASM 版面模型精準辨識圖表與公式（首次約 72MB，自動快取離線使用）",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "AI 版面模型載入失敗，已自動退回規則排版",
+    "aiLayoutConfirmTitle": "啟用本機 AI 論文排版引擎？",
+    "aiLayoutConfirmContent": "首次使用需下載 DocLayout-YOLO 開源版面分析模型（約 72 MB），下載後將永久快取於瀏覽器本機 IndexedDB 中，無需重複下載。所有推論皆在您的裝置本機（GPU / CPU）完成，PDF 檔案絕不會上傳至任何伺服器。",
+    "aiLayoutConfirmOk": "下載並啟用",
+    "aiLayoutConfirmCancel": "暫不啟用",
+    "aiLayoutReadyToast": "AI 排版引擎已就緒（{{backend}} 加速）"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "字幕翻譯",

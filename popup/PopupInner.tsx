@@ -124,12 +124,20 @@ const PopupInner: React.FC = () => {
   const [isPageTranslating, setIsPageTranslating] = useState(false);
   const [siteKey, setSiteKey] = useState('');
   const [activeTabUrl, setActiveTabUrl] = useState('');
+  const [activeTabTitle, setActiveTabTitle] = useState('');
+  const [fileAccessAllowed, setFileAccessAllowed] = useState(false);
 
   const engine = engineSettings.default;
   const cacheEnabled = cacheSettings.enabled;
   const pageTargetLang = languageSettings.pageTarget;
   const textTargetLang = languageSettings.textTarget;
   const inputTargetLang = languageSettings.inputTarget;
+
+  const isDirectPdfTab = isPdfTabUrl(activeTabUrl);
+  const isLocalPdfByTitle = !activeTabUrl && /\.pdf$/i.test(activeTabTitle.trim());
+  const canDirectLoadLocalFile = !activeTabUrl.startsWith('file://') || fileAccessAllowed;
+  const showOpenPdfReaderButton =
+    pdfTranslateSettings.enabled && (isDirectPdfTab || isLocalPdfByTitle);
 
   const alwaysTranslateCurrentSite = useMemo(
     () => isAlwaysTranslatedSite(domainSettings, siteKey),
@@ -153,6 +161,7 @@ const PopupInner: React.FC = () => {
 
   useEffect(() => {
     getActiveTab().then((tab) => {
+      setActiveTabTitle(tab?.title || '');
       const url = tab?.url;
       if (!url) {
         return;
@@ -164,6 +173,10 @@ const PopupInner: React.FC = () => {
       } catch (error) {
         console.error('[Popup] URL parse failed:', error);
       }
+    });
+
+    chrome.extension?.isAllowedFileSchemeAccess?.((allowed) => {
+      setFileAccessAllowed(Boolean(allowed));
     });
   }, []);
 
@@ -608,12 +621,16 @@ const PopupInner: React.FC = () => {
           )}
 
           <div style={{ paddingTop: 4 }}>
-            {pdfTranslateSettings.enabled && isPdfTabUrl(activeTabUrl) ? (
+            {showOpenPdfReaderButton ? (
               <Button
                 type="primary"
                 icon={<Icon name="book" size={16} />}
                 onClick={() => {
-                  void chrome.tabs.create({ url: buildPdfViewerUrl(activeTabUrl) });
+                  const targetUrl =
+                    isDirectPdfTab && canDirectLoadLocalFile
+                      ? buildPdfViewerUrl(activeTabUrl)
+                      : buildPdfViewerUrl();
+                  void chrome.tabs.create({ url: targetUrl });
                 }}
                 block
                 style={{ borderRadius: 8, height: 32, fontWeight: 500 }}

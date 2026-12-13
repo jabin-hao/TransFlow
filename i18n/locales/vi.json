@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Chọn bảng đoạn văn đồng bộ hoặc đối chiếu từng trang tỷ lệ 1:1",
     "paragraphView": "Đoạn văn",
     "fullPageCompare": "Đối chiếu toàn trang",
-    "pageNumberLabel": "Trang {{page}}"
+    "pageNumberLabel": "Trang {{page}}",
+    "exportPdf": "Xuất PDF đã dịch",
+    "exportMarkdown": "Xuất Markdown",
+    "aiLayout": "Bố cục AI",
+    "aiLayoutTooltip": "Nhận diện hình, bảng và công thức bằng mô hình WebGPU / WASM cục bộ (~72MB một lần, tự lưu bộ nhớ đệm)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "Không thể tải mô hình bố cục AI; đang dùng bố cục mặc định",
+    "aiLayoutConfirmTitle": "Bật công cụ bố cục AI cục bộ?",
+    "aiLayoutConfirmContent": "Lần đầu sử dụng sẽ tải xuống mô hình mã nguồn mở DocLayout-YOLO (~72 MB) và lưu vĩnh viễn vào IndexedDB của trình duyệt. Mọi suy luận chạy hoàn toàn cục bộ trên GPU/CPU — tệp PDF của bạn không bao giờ được tải lên.",
+    "aiLayoutConfirmOk": "Tải xuống & Bật",
+    "aiLayoutConfirmCancel": "Hủy",
+    "aiLayoutReadyToast": "Công cụ bố cục AI đã sẵn sàng ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Dịch phụ đề",

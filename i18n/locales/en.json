@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Choose between a synced paragraph panel or full-page 1:1 side-by-side comparison",
     "paragraphView": "Paragraphs",
     "fullPageCompare": "Full-page compare",
-    "pageNumberLabel": "Page {{page}}"
+    "pageNumberLabel": "Page {{page}}",
+    "exportPdf": "Export Translated PDF",
+    "exportMarkdown": "Export Markdown",
+    "aiLayout": "AI Layout",
+    "aiLayoutTooltip": "Detect figures, tables, and formulas with local WebGPU / WASM model (~72MB once, cached locally)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "Failed to load AI layout model; using heuristic layout",
+    "aiLayoutConfirmTitle": "Enable Local AI Layout Engine?",
+    "aiLayoutConfirmContent": "First-time use downloads the open-source DocLayout-YOLO model (~72 MB), cached permanently in your browser IndexedDB for offline reuse. All inference runs 100% locally on your GPU/CPU—your PDF files are never uploaded.",
+    "aiLayoutConfirmOk": "Download & Enable",
+    "aiLayoutConfirmCancel": "Cancel",
+    "aiLayoutReadyToast": "AI layout engine ready ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Subtitle Translation",

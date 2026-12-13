@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Choisissez entre un panneau de paragraphes synchronisé ou une comparaison page par page 1:1",
     "paragraphView": "Paragraphes",
     "fullPageCompare": "Comparaison pleine page",
-    "pageNumberLabel": "Page {{page}}"
+    "pageNumberLabel": "Page {{page}}",
+    "exportPdf": "Exporter en PDF traduit",
+    "exportMarkdown": "Exporter en Markdown",
+    "aiLayout": "Mise en page IA",
+    "aiLayoutTooltip": "Détecter figures, tableaux et formules via WebGPU / WASM local (~72 Mo une fois, mis en cache)",
+    "aiLayoutDownloading": "IA {{pct}}%",
+    "aiLayoutReadyGpu": "IA (GPU)",
+    "aiLayoutReadyCpu": "IA (CPU)",
+    "aiLayoutFailed": "Échec du chargement du modèle IA, retour à la mise en page standard",
+    "aiLayoutConfirmTitle": "Activer le moteur de mise en page IA local ?",
+    "aiLayoutConfirmContent": "La première utilisation télécharge le modèle open-source DocLayout-YOLO (~72 Mo), mis en cache de façon permanente dans IndexedDB. Toute l'inférence s'exécute localement sur votre GPU/CPU : vos PDF ne sont jamais envoyés.",
+    "aiLayoutConfirmOk": "Télécharger et activer",
+    "aiLayoutConfirmCancel": "Annuler",
+    "aiLayoutReadyToast": "Moteur de mise en page IA prêt ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Traduction des sous-titres",

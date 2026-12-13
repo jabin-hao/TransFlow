@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "동기화된 문단 번역 패널 또는 페이지별 1:1 전체 대조 보기를 선택합니다",
     "paragraphView": "문단 번역",
     "fullPageCompare": "전체 페이지 대조",
-    "pageNumberLabel": "{{page}}페이지"
+    "pageNumberLabel": "{{page}}페이지",
+    "exportPdf": "번역된 PDF 내보내기",
+    "exportMarkdown": "Markdown 내보내기",
+    "aiLayout": "AI 레이아웃",
+    "aiLayoutTooltip": "로컬 WebGPU / WASM 모델로 그림·표·수식 정밀 감지 (최초 약 72MB, 로컬 캐시)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "AI 레이아웃 모델 로드 실패, 기본 레이아웃으로 전환됨",
+    "aiLayoutConfirmTitle": "로컬 AI 레이아웃 엔진을 활성화할까요?",
+    "aiLayoutConfirmContent": "처음 사용할 때 오픈소스 DocLayout-YOLO 모델(약 72 MB)을 한 번 다운로드하여 브라우저 IndexedDB에 영구 캐시합니다. 모든 추론은 기기의 GPU/CPU에서 로컬로 실행되며 PDF 파일은 절대 업로드되지 않습니다.",
+    "aiLayoutConfirmOk": "다운로드 및 활성화",
+    "aiLayoutConfirmCancel": "취소",
+    "aiLayoutReadyToast": "AI 레이아웃 엔진 준비 완료 ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "자막 번역",

@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "同期段落パネル、またはページごとの 1:1 対訳比較を選択します",
     "paragraphView": "段落訳",
     "fullPageCompare": "ページ全体対照",
-    "pageNumberLabel": "第 {{page}} ページ"
+    "pageNumberLabel": "第 {{page}} ページ",
+    "exportPdf": "翻訳版 PDF を出力",
+    "exportMarkdown": "Markdown を出力",
+    "aiLayout": "AI レイアウト",
+    "aiLayoutTooltip": "ローカル WebGPU / WASM モデルで図表・数式を高精度検出（初回約 72MB、ローカルキャッシュ）",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "AI レイアウトモデルの読み込みに失敗しました",
+    "aiLayoutConfirmTitle": "ローカル AI レイアウトエンジンを有効にしますか？",
+    "aiLayoutConfirmContent": "初回利用時はオープンソースの DocLayout-YOLO モデル（約 72 MB）をダウンロードし、ブラウザの IndexedDB にキャッシュします。推論はすべて端末の GPU / CPU 上で完結し、PDF が外部に送信されることはありません。",
+    "aiLayoutConfirmOk": "ダウンロードして有効化",
+    "aiLayoutConfirmCancel": "キャンセル",
+    "aiLayoutReadyToast": "AI レイアウトエンジンの準備が完了しました（{{backend}}）"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "字幕翻訳",

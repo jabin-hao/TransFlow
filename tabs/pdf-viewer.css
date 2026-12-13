@@ -272,6 +272,214 @@ body,
   border-bottom: none;
 }
 
+/* Scholarly paper document flow */
+.tf-paper-document {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: var(--tf-paper-font-size, 14px);
+  color: var(--tf-pdf-text);
+}
+
+.tf-paper-original {
+  font-size: max(11px, calc(var(--tf-paper-font-size, 14px) - 2px));
+  line-height: 1.5;
+  color: var(--tf-pdf-secondary);
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--tf-pdf-border);
+  margin-bottom: 5px;
+  opacity: 0.92;
+}
+
+.tf-paper-original.centered {
+  padding-inline-start: 0;
+  border-inline-start: none;
+  text-align: center;
+}
+
+.tf-paper-block-title {
+  padding: 6px 0 4px;
+}
+
+.tf-paper-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(18px, calc(var(--tf-paper-font-size, 14px) * 1.42), 24px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--tf-pdf-text);
+  letter-spacing: -0.01em;
+}
+
+.tf-paper-authors {
+  margin: 2px 0 10px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--tf-pdf-accent-soft);
+  border: 1px solid var(--tf-pdf-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tf-paper-author-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px 22px;
+}
+
+.tf-paper-author-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 110px;
+  max-width: 100%;
+}
+
+.tf-paper-author-name {
+  font-weight: 600;
+  font-size: max(12px, calc(var(--tf-paper-font-size, 14px) - 1.5px));
+  line-height: 1.4;
+  color: var(--tf-pdf-text);
+}
+
+.tf-paper-author-meta {
+  font-size: max(11px, calc(var(--tf-paper-font-size, 14px) - 2.5px));
+  line-height: 1.4;
+  color: var(--tf-pdf-secondary);
+  word-break: break-word;
+}
+
+.tf-paper-author-line {
+  text-align: center;
+  font-size: max(11.5px, calc(var(--tf-paper-font-size, 14px) - 2px));
+  line-height: 1.55;
+  color: var(--tf-pdf-secondary);
+}
+
+.tf-paper-author-line + .tf-paper-author-line {
+  margin-top: 2px;
+}
+
+.tf-paper-block-heading {
+  margin-top: 10px;
+}
+
+.tf-paper-heading {
+  margin: 0;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--tf-pdf-border);
+  font-size: clamp(15px, calc(var(--tf-paper-font-size, 14px) * 1.18), 20px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--tf-pdf-text);
+}
+
+.tf-paper-heading.centered {
+  text-align: center;
+}
+
+.tf-paper-block-subheading {
+  margin-top: 6px;
+}
+
+.tf-paper-subheading {
+  margin: 0;
+  font-size: clamp(14px, calc(var(--tf-paper-font-size, 14px) * 1.07), 18px);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--tf-pdf-text);
+}
+
+.tf-paper-body-block {
+  padding: 2px 0;
+}
+
+.tf-paper-body {
+  margin: 0;
+  font-size: var(--tf-paper-font-size, 14px);
+  line-height: 1.75;
+  color: var(--tf-pdf-text);
+  text-align: start;
+}
+
+.tf-paper-caption {
+  margin: 4px 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--tf-pdf-surface);
+  border: 1px solid var(--tf-pdf-border);
+  border-inline-start: 3px solid #2563eb;
+}
+
+.tf-paper-caption-text {
+  font-size: max(12.5px, calc(var(--tf-paper-font-size, 14px) - 1px));
+  line-height: 1.6;
+  color: var(--tf-pdf-text);
+}
+
+.tf-paper-formula {
+  margin: 4px 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--tf-pdf-accent-soft);
+  border: 1px solid var(--tf-pdf-border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: max(12.5px, calc(var(--tf-paper-font-size, 14px) - 0.5px));
+  line-height: 1.55;
+  text-align: center;
+  color: var(--tf-pdf-text);
+  overflow-x: auto;
+}
+
+.tf-paper-visual,
+.tf-paper-formula-visual {
+  margin: 6px 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--tf-pdf-border);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.tf-paper-visual-img,
+.tf-paper-formula-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.tf-paper-formula-img {
+  max-height: 140px;
+}
+
+.tf-paper-footnote {
+  font-size: max(11.5px, calc(var(--tf-paper-font-size, 14px) - 2px));
+  line-height: 1.55;
+  color: var(--tf-pdf-secondary);
+}
+
+.tf-paper-footnote-divider {
+  width: 36%;
+  height: 1px;
+  background: var(--tf-pdf-border);
+  margin: 8px 0 10px;
+}
+
+.tf-paper-reference {
+  font-size: max(12px, calc(var(--tf-paper-font-size, 14px) - 1.5px));
+  line-height: 1.6;
+  color: var(--tf-pdf-text);
+  padding-inline-start: 16px;
+  text-indent: -16px;
+}
+
 .tf-pdf-drop-landing {
   flex: 1;
   display: flex;

@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "सिंक्रनाइज़्ड पैराग्राफ पैनल या 1:1 पूर्ण-पृष्ठ तुलना में से चुनें",
     "paragraphView": "पैराग्राफ",
     "fullPageCompare": "पूर्ण पृष्ठ तुलना",
-    "pageNumberLabel": "पृष्ठ {{page}}"
+    "pageNumberLabel": "पृष्ठ {{page}}",
+    "exportPdf": "अनुवादित PDF निर्यात करें",
+    "exportMarkdown": "Markdown निर्यात करें",
+    "aiLayout": "AI लेआउट",
+    "aiLayoutTooltip": "स्थानीय WebGPU / WASM मॉडल से चित्र, तालिका और सूत्र सटीक पहचानें (~72MB एक बार, कैश्ड)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "AI लेआउट मॉडल लोड करने में विफल; मानक लेआउट उपयोग हो रहा है",
+    "aiLayoutConfirmTitle": "स्थानीय AI लेआउट इंजन सक्षम करें?",
+    "aiLayoutConfirmContent": "पहली बार उपयोग करने पर ओपन-सोर्स DocLayout-YOLO मॉडल (~72 MB) एक बार डाउनलोड होकर ब्राउज़र के IndexedDB में कैश हो जाता है। सभी प्रोसेसिंग आपके GPU/CPU पर स्थानीय रूप से होती है—आपकी PDF फ़ाइलें कभी अपलोड नहीं की जातीं।",
+    "aiLayoutConfirmOk": "डाउनलोड करें और सक्षम करें",
+    "aiLayoutConfirmCancel": "रद्द करें",
+    "aiLayoutReadyToast": "AI लेआउट इंजन तैयार है ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "सबटाइटल अनुवाद",

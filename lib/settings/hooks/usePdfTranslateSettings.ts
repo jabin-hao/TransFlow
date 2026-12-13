@@ -6,6 +6,7 @@ import type {
   PdfSideBySideLayout,
   PdfTranslateMode,
 } from '../../constants/types';
+import { DEFAULT_SETTINGS } from '../constants';
 import { useSettingsModule } from './useSettingsModule';
 
 export function normalizePdfTranslateMode(mode?: string): PdfTranslateMode {
@@ -22,6 +23,7 @@ export function usePdfTranslateSettings() {
 
   const pdfTranslateSettings = useMemo(
     () => ({
+      ...DEFAULT_SETTINGS.pdfTranslate,
       ...moduleSettings,
       translateMode: normalizePdfTranslateMode(moduleSettings?.translateMode),
       sideBySideLayout: normalizePdfSideBySideLayout(moduleSettings?.sideBySideLayout),

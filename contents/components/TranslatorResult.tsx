@@ -19,6 +19,21 @@ import {
 } from '~lib/settings/settings';
 import { useTranslatorSpeech } from '../hooks/useTranslatorSpeech';
 
+type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+
+const RESIZE_DIRECTIONS: ResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
+const RESIZE_CURSOR_MAP: Record<ResizeDirection, string> = {
+  n: 'n-resize',
+  s: 's-resize',
+  e: 'e-resize',
+  w: 'w-resize',
+  ne: 'ne-resize',
+  nw: 'nw-resize',
+  se: 'se-resize',
+  sw: 'sw-resize',
+};
+
 const getEngineDisplayName = (
   engine: string,
   customEngineNames?: Record<string, string>
@@ -87,6 +102,7 @@ interface TranslatorResultProps {
   ) => Promise<{ success: boolean; audioData?: ArrayBuffer; error?: string }>;
   stopTTSAPI: () => Promise<void>;
   setShouldTranslate?: (should: boolean) => void;
+  onPositionChange?: (pos: { x: number; y: number }) => void;
 }
 
 const TranslatorResult: React.FC<TranslatorResultProps> = ({
@@ -105,6 +121,7 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
   callTTSAPI,
   stopTTSAPI,
   setShouldTranslate,
+  onPositionChange,
 }) => {
   const { t, i18n } = useTranslation();
   const { languageSettings } = useLanguageSettings();
@@ -118,6 +135,9 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
   const [loading, setLoading] = useState(false);
   const [usedEngine, setUsedEngine] = useState(engine);
   const [isFavorited, setIsFavorited] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+  const [customSize, setCustomSize] = useState<{ width: number; height: number } | null>(null);
 
   const textRef = useRef(originalText || text);
   const lastTargetLangRef = useRef<string | undefined>(propTargetLang);
@@ -125,6 +145,8 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
   const isLanguageSwitchingRef = useRef(false);
   const translationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastAutoReadKeyRef = useRef<string>('');
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+  const resizeCleanupRef = useRef<(() => void) | null>(null);
 
   const isRenderable = useMemo(
     () =>
@@ -299,12 +321,204 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
 
   useEffect(() => {
     return () => {
+      dragCleanupRef.current?.();
+      resizeCleanupRef.current?.();
       stopSpeaking().catch(() => {});
       if (translationTimeoutRef.current) {
         clearTimeout(translationTimeoutRef.current);
       }
     };
   }, [stopSpeaking]);
+
+  const handleDragStart = useCallback(
+    (event: React.PointerEvent<HTMLElement>) => {
+      if (event.button !== 0 || !onPositionChange) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          '.translator-result-resize-handle, .translator-result-text, button, a, input, textarea, select, [role="button"]'
+        )
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      dragCleanupRef.current?.();
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const cardWidth = rect.width || 360;
+      const cardHeight = rect.height || 160;
+      const startClientX = event.clientX;
+      const startClientY = event.clientY;
+      const startX = x;
+      const startY = y;
+
+      const prevUserSelect = document.body.style.userSelect;
+      const prevCursor = document.body.style.cursor;
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'grabbing';
+      setIsDragging(true);
+
+      const handlePointerMove = (moveEvent: PointerEvent) => {
+        const rawX = startX + (moveEvent.clientX - startClientX);
+        const rawY = startY + (moveEvent.clientY - startClientY);
+        const maxX = Math.max(8, window.innerWidth - cardWidth - 8);
+        const maxY = Math.max(8, window.innerHeight - cardHeight - 8);
+        const nextX = Math.min(maxX, Math.max(8, rawX));
+        const nextY = Math.min(maxY, Math.max(8, rawY));
+        onPositionChange({ x: Math.round(nextX), y: Math.round(nextY) });
+      };
+
+      const absorbMouseUp = (mouseUpEvent: MouseEvent) => {
+        mouseUpEvent.stopPropagation();
+      };
+
+      let cleaned = false;
+      const finishDrag = (immediate = false) => {
+        if (cleaned) {
+          return;
+        }
+        cleaned = true;
+        window.removeEventListener('pointermove', handlePointerMove);
+        window.removeEventListener('pointerup', handlePointerEnd);
+        window.removeEventListener('pointercancel', handlePointerEnd);
+        if (immediate) {
+          window.removeEventListener('mouseup', absorbMouseUp, true);
+        } else {
+          window.setTimeout(() => {
+            window.removeEventListener('mouseup', absorbMouseUp, true);
+          }, 0);
+        }
+        document.body.style.userSelect = prevUserSelect;
+        document.body.style.cursor = prevCursor;
+        setIsDragging(false);
+        dragCleanupRef.current = null;
+      };
+
+      const handlePointerEnd = () => {
+        finishDrag(false);
+      };
+
+      window.addEventListener('pointermove', handlePointerMove);
+      window.addEventListener('pointerup', handlePointerEnd);
+      window.addEventListener('pointercancel', handlePointerEnd);
+      window.addEventListener('mouseup', absorbMouseUp, true);
+
+      dragCleanupRef.current = () => {
+        finishDrag(true);
+      };
+    },
+    [onPositionChange, x, y]
+  );
+
+  const handleResizeStart = useCallback(
+    (direction: ResizeDirection, event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.button !== 0) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      resizeCleanupRef.current?.();
+
+      const cardEl = event.currentTarget.closest<HTMLElement>('[data-translator-result]');
+      const rect = cardEl?.getBoundingClientRect();
+      const startW = rect?.width || customSize?.width || 360;
+      const startH = rect?.height || customSize?.height || 180;
+      const startX = x;
+      const startY = y;
+      const startClientX = event.clientX;
+      const startClientY = event.clientY;
+
+      const minW = 260;
+      const minH = 130;
+
+      const prevUserSelect = document.body.style.userSelect;
+      const prevCursor = document.body.style.cursor;
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = RESIZE_CURSOR_MAP[direction];
+      setIsResizing(true);
+
+      const handlePointerMove = (moveEvent: PointerEvent) => {
+        const dx = moveEvent.clientX - startClientX;
+        const dy = moveEvent.clientY - startClientY;
+
+        let nextW = startW;
+        let nextH = startH;
+        let nextX = startX;
+        let nextY = startY;
+
+        if (direction.includes('e')) {
+          const maxW = Math.max(minW, window.innerWidth - startX - 8);
+          nextW = Math.min(maxW, Math.max(minW, startW + dx));
+        } else if (direction.includes('w')) {
+          const maxW = Math.max(minW, startX + startW - 8);
+          nextW = Math.min(maxW, Math.max(minW, startW - dx));
+          nextX = startX + (startW - nextW);
+        }
+
+        if (direction.includes('s')) {
+          const maxH = Math.max(minH, window.innerHeight - startY - 8);
+          nextH = Math.min(maxH, Math.max(minH, startH + dy));
+        } else if (direction.includes('n')) {
+          const maxH = Math.max(minH, startY + startH - 8);
+          nextH = Math.min(maxH, Math.max(minH, startH - dy));
+          nextY = startY + (startH - nextH);
+        }
+
+        setCustomSize({ width: Math.round(nextW), height: Math.round(nextH) });
+        if (nextX !== startX || nextY !== startY) {
+          onPositionChange?.({ x: Math.round(nextX), y: Math.round(nextY) });
+        }
+      };
+
+      const absorbMouseUp = (mouseUpEvent: MouseEvent) => {
+        mouseUpEvent.stopPropagation();
+      };
+
+      let cleaned = false;
+      const finishResize = (immediate = false) => {
+        if (cleaned) {
+          return;
+        }
+        cleaned = true;
+        window.removeEventListener('pointermove', handlePointerMove);
+        window.removeEventListener('pointerup', handlePointerEnd);
+        window.removeEventListener('pointercancel', handlePointerEnd);
+        if (immediate) {
+          window.removeEventListener('mouseup', absorbMouseUp, true);
+        } else {
+          window.setTimeout(() => {
+            window.removeEventListener('mouseup', absorbMouseUp, true);
+          }, 0);
+        }
+        document.body.style.userSelect = prevUserSelect;
+        document.body.style.cursor = prevCursor;
+        setIsResizing(false);
+        resizeCleanupRef.current = null;
+      };
+
+      const handlePointerEnd = () => {
+        finishResize(false);
+      };
+
+      window.addEventListener('pointermove', handlePointerMove);
+      window.addEventListener('pointerup', handlePointerEnd);
+      window.addEventListener('pointercancel', handlePointerEnd);
+      window.addEventListener('mouseup', absorbMouseUp, true);
+
+      resizeCleanupRef.current = () => {
+        finishResize(true);
+      };
+    },
+    [customSize, onPositionChange, x, y]
+  );
 
   const handleLangClick = useCallback(
     async (event: React.MouseEvent, lang: string) => {
@@ -444,13 +658,15 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
   return (
     <Card
       data-translator-result
-      className="translator-result-card"
+      className={`translator-result-card${isDragging ? ' is-dragging' : ''}${isResizing ? ' is-resizing' : ''}${customSize ? ' is-resized' : ''}`}
       style={{
         left: `${x}px`,
         top: `${y}px`,
         position: 'fixed',
-        maxWidth: 'min(90vw, 480px)',
-        minWidth: '320px',
+        width: customSize ? `${customSize.width}px` : undefined,
+        height: customSize ? `${customSize.height}px` : undefined,
+        maxWidth: customSize ? 'none' : 'min(90vw, 480px)',
+        minWidth: '260px',
         zIndex: 2147483647,
         fontSize: '14px',
         lineHeight: 1.4,
@@ -459,13 +675,35 @@ const TranslatorResult: React.FC<TranslatorResultProps> = ({
         transform: 'none',
         margin: 0,
       }}
-      styles={{ body: { padding: '12px 16px' } }}
+      styles={{
+        body: {
+          padding: '6px 16px 12px',
+          height: customSize ? '100%' : undefined,
+          display: customSize ? 'flex' : undefined,
+          flexDirection: customSize ? 'column' : undefined,
+        },
+      }}
       variant="outlined"
+      onPointerDown={handleDragStart}
       onMouseDown={(event) => event.stopPropagation()}
       onMouseUp={(event) => event.stopPropagation()}
       onClick={(event) => event.stopPropagation()}
     >
+      {RESIZE_DIRECTIONS.map((dir) => (
+        <div
+          key={dir}
+          className={`translator-result-resize-handle translator-result-resize-${dir}`}
+          aria-hidden="true"
+          onPointerDown={(event) => handleResizeStart(dir, event)}
+        />
+      ))}
       <div className="translator-result-content">
+        <div
+          className={`translator-result-drag-handle${isDragging ? ' dragging' : ''}`}
+          aria-hidden="true"
+        >
+          <span className="translator-result-drag-pill" />
+        </div>
         <div className="translator-result-text">
           {loading ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Выберите панель абзацев с синхронизацией или постраничное сравнение 1:1",
     "paragraphView": "Абзацы",
     "fullPageCompare": "Постранично",
-    "pageNumberLabel": "Страница {{page}}"
+    "pageNumberLabel": "Страница {{page}}",
+    "exportPdf": "Экспорт переведённого PDF",
+    "exportMarkdown": "Экспорт Markdown",
+    "aiLayout": "ИИ-вёрстка",
+    "aiLayoutTooltip": "Распознавание рисунков, таблиц и формул локальной моделью WebGPU / WASM (~72 МБ один раз, кэшируется)",
+    "aiLayoutDownloading": "ИИ {{pct}}%",
+    "aiLayoutReadyGpu": "ИИ (GPU)",
+    "aiLayoutReadyCpu": "ИИ (CPU)",
+    "aiLayoutFailed": "Не удалось загрузить ИИ-модель вёрстки; используется стандартная вёрстка",
+    "aiLayoutConfirmTitle": "Включить локальный ИИ-движок вёрстки?",
+    "aiLayoutConfirmContent": "При первом запуске загружается модель с открытым кодом DocLayout-YOLO (~72 МБ) и сохраняется в IndexedDB браузера. Все вычисления выполняются локально на вашем GPU/CPU — ваши PDF никуда не отправляются.",
+    "aiLayoutConfirmOk": "Скачать и включить",
+    "aiLayoutConfirmCancel": "Отмена",
+    "aiLayoutReadyToast": "ИИ-движок вёрстки готов ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Перевод субтитров",

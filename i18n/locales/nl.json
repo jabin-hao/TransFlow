@@ -369,7 +369,20 @@
     "sideBySideStyleDesc": "Kies tussen een gesynchroniseerd alineapaneel of 1:1 paginavergelijking",
     "paragraphView": "Alineas",
     "fullPageCompare": "Paginavergelijking",
-    "pageNumberLabel": "Pagina {{page}}"
+    "pageNumberLabel": "Pagina {{page}}",
+    "exportPdf": "Vertaalde PDF exporteren",
+    "exportMarkdown": "Markdown exporteren",
+    "aiLayout": "AI-lay-out",
+    "aiLayoutTooltip": "Detecteer figuren, tabellen en formules met lokaal WebGPU / WASM-model (~72 MB eenmalig, gecachet)",
+    "aiLayoutDownloading": "AI {{pct}}%",
+    "aiLayoutReadyGpu": "AI (GPU)",
+    "aiLayoutReadyCpu": "AI (CPU)",
+    "aiLayoutFailed": "Laden van AI-lay-outmodel mislukt; standaardlay-out wordt gebruikt",
+    "aiLayoutConfirmTitle": "Lokale AI-lay-outengine inschakelen?",
+    "aiLayoutConfirmContent": "Bij het eerste gebruik wordt het opensourcemodel DocLayout-YOLO (~72 MB) eenmalig gedownload en opgeslagen in IndexedDB. Alle inferentie draait lokaal op uw GPU/CPU; uw PDF-bestanden worden nooit geüpload.",
+    "aiLayoutConfirmOk": "Downloaden & inschakelen",
+    "aiLayoutConfirmCancel": "Annuleren",
+    "aiLayoutReadyToast": "AI-lay-outengine gereed ({{backend}})"
   },
   "subtitleTranslate": {
     "subtitleTranslation": "Ondertitelvertaling",
