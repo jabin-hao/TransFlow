@@ -32,8 +32,6 @@ export type TriggerMode = 'auto' | 'hotkey';
  * 页面翻译模式
  */
 export type PageTranslateMode = 'translated' | 'compare';
-export type PdfTranslateMode = 'selection' | 'side-by-side';
-export type PdfSideBySideLayout = 'paragraphs' | 'page-compare';
 
 /**
  * 自定义引擎类型
@@ -257,19 +255,6 @@ export interface PageTranslateSettings {
 }
 
 /**
- * PDF 翻译设置
- */
-export interface PdfTranslateSettings {
-  enabled: boolean;
-  translateMode: PdfTranslateMode;
-  sideBySideLayout: PdfSideBySideLayout;
-  showOriginal: boolean;
-  autoTranslate: boolean;
-  fontSize: number;
-  scrollSync: boolean;
-}
-
-/**
  * 语音设置
  */
 export interface SpeechSettings {
@@ -334,7 +319,6 @@ export interface GlobalSettings {
   textTranslate: TextTranslateSettings;
   inputTranslate: InputTranslateSettings;
   pageTranslate: PageTranslateSettings;
-  pdfTranslate: PdfTranslateSettings;
   speech: SpeechSettings;
   languages: LanguageSettings;
   shortcuts: ShortcutSettings;

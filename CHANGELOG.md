@@ -1,3 +1,19 @@
+## [1.0.4] - 2026-12-13
+
+### 🚀 Features
+
+- Support dragging the floating translation popup (`TranslatorResult`) anywhere on screen and manually resizing its width and height from all 8 edges and corners with viewport boundary clamping and internal scrollable text
+- Add automated Chrome Web Store, Microsoft Edge Add-ons, and Firefox Add-ons user count synchronization to README and official website badges
+
+### 🎨 Improvements
+
+- Update official website links to `transflow-app.vercel.app` and align `MPL-2.0` license metadata across About, `package.json`, and store submission workflows
+- Improve selection translation fallback accuracy and DeepL translation stability
+
+### 🐛 Bug Fixes
+
+- Prevent content-script CSS from leaking into host pages and breaking dark themes, enforced by an automated build-time check in `sanitize-manifest.mjs`
+
 ## [1.0.3] - 2026-12-09
 
 ### 🚀 Features

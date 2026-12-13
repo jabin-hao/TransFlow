@@ -85,6 +85,7 @@ interface AppContentProps {
   handleTranslation: () => void;
   setShouldTranslate: (should: boolean) => void;
   onCloseResult: () => void;
+  onMoveResult: (pos: { x: number; y: number }) => void;
 }
 
 const AppContent = ({
@@ -100,6 +101,7 @@ const AppContent = ({
   handleTranslation,
   setShouldTranslate,
   onCloseResult,
+  onMoveResult,
 }: AppContentProps) => {
   const handleTranslationComplete = useCallback(() => {}, []);
 
@@ -130,6 +132,7 @@ const AppContent = ({
           callTTSAPI={callTTSAPI}
           stopTTSAPI={stopTTSAPI}
           setShouldTranslate={setShouldTranslate}
+          onPositionChange={onMoveResult}
         />
       )}
       <InputTranslateHandler
@@ -238,6 +241,11 @@ const ContentScript = () => {
     resultAnchorRef.current = null;
     setResult(null);
     setShouldTranslate(false);
+  }, []);
+
+  const handleMoveResult = useCallback((pos: { x: number; y: number }) => {
+    resultAnchorRef.current = null;
+    setResult((prev) => (prev ? { ...prev, x: pos.x, y: pos.y } : prev));
   }, []);
 
   const showTranslationIcon = useCallback(
@@ -541,6 +549,7 @@ const ContentScript = () => {
               handleTranslation={triggerTranslation}
               setShouldTranslate={setShouldTranslate}
               onCloseResult={handleCloseResult}
+              onMoveResult={handleMoveResult}
             />
           </App>
         </I18nextProvider>

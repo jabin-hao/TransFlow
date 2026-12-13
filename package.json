@@ -1,7 +1,7 @@
 {
   "name": "transflow",
   "displayName": "__MSG_extensionName__",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "__MSG_extensionDescription__",
   "author": "haojianbin",
   "license": "MPL-2.0",
@@ -31,7 +31,6 @@
     "antd": "^6.2.3",
     "i18next": "^25.3.2",
     "immer": "^10.1.1",
-    "pdfjs-dist": "4.10.38",
     "plasmo": "0.90.5",
     "react": "19.2.4",
     "react-dom": "19.2.4",

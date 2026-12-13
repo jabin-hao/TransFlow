@@ -86,29 +86,3 @@ if (fs.existsSync(localesSrcDir)) {
 
   console.log(`Copied ${copiedLocales} i18n locale bundles into ${localesDestDir}`);
 }
-
-const pdfjsRootDir = path.resolve(process.cwd(), 'node_modules/pdfjs-dist');
-const pdfjsDestDir = path.join(targetDir, 'pdfjs');
-
-if (fs.existsSync(pdfjsRootDir)) {
-  fs.mkdirSync(pdfjsDestDir, { recursive: true });
-
-  const workerCandidates = [
-    path.join(pdfjsRootDir, 'build/pdf.worker.min.mjs'),
-    path.join(pdfjsRootDir, 'legacy/build/pdf.worker.min.mjs'),
-  ];
-  const workerSrc = workerCandidates.find((candidate) => fs.existsSync(candidate));
-  if (workerSrc) {
-    fs.copyFileSync(workerSrc, path.join(pdfjsDestDir, 'pdf.worker.min.mjs'));
-  }
-
-  for (const assetDir of ['cmaps', 'standard_fonts']) {
-    const srcDir = path.join(pdfjsRootDir, assetDir);
-    const destDir = path.join(pdfjsDestDir, assetDir);
-    if (fs.existsSync(srcDir)) {
-      fs.cpSync(srcDir, destDir, { recursive: true, force: true });
-    }
-  }
-
-  console.log(`Copied PDF.js worker and font assets into ${pdfjsDestDir}`);
-}

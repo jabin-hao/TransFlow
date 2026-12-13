@@ -16,9 +16,42 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: 'v1.0.4',
+    date: '2026-12-13',
+    latest: true,
+    releaseUrl: 'https://github.com/jabin-hao/TransFlow/releases/tag/v1.0.4',
+    zh: {
+      title: '划词弹窗自由拖拽缩放 · 商店用户统计 · 宿主主题隔离',
+      features: [
+        '划词翻译弹出框新增顶部拖拽把手与八方向边框/角落手动调整尺寸，支持长译文内部独立滚动及视口边界防溢出限制。',
+        '新增 Chrome / Edge / Firefox 三端扩展商店用户数自动同步工作流，在仓库与官网展示实时累计安装量。',
+      ],
+      improvements: [
+        '官网域名全面升级为 transflow-app.vercel.app，并将软件许可证标识统一更正为 MPL-2.0。',
+        '优化划词翻译引擎回退与 DeepL 翻译稳定性。',
+      ],
+      fixes: [
+        '修复内容脚本样式泄漏到宿主网页导致深色主题被破坏的问题，并在构建脚本 sanitize-manifest.mjs 中加入自动化防泄漏检查。',
+      ],
+    },
+    en: {
+      title: 'Draggable & Resizable Popup · Store Stats · Host Theme Isolation',
+      features: [
+        'Added a top drag handle and 8-direction edge/corner manual resizing to the floating selection translation popup, with viewport boundary clamping and internal scrollable text.',
+        'Added automated user count synchronization across Chrome Web Store, Microsoft Edge Add-ons, and Firefox Add-ons for repository and website badges.',
+      ],
+      improvements: [
+        'Updated official website links to transflow-app.vercel.app and aligned MPL-2.0 license metadata across About, package.json, and release workflows.',
+        'Improved selection translation routing and DeepL translation reliability.',
+      ],
+      fixes: [
+        'Fixed content-script styles leaking into host webpages and breaking dark themes, guarded by an automated manifest CSS check in sanitize-manifest.mjs.',
+      ],
+    },
+  },
+  {
     version: 'v1.0.3',
     date: '2026-12-09',
-    latest: true,
     releaseUrl: 'https://github.com/jabin-hao/TransFlow/releases/tag/v1.0.3',
     zh: {
       title: '20 国语言全栈国际化 · 滚动跟随 · 主题滚动条',

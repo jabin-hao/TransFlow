@@ -123,7 +123,6 @@ const sourceDirs = [
   'options',
   'popup',
   'scripts',
-  'tabs',
 ];
 
 const sourceEntries = [];
