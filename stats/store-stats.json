@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-24T08:04:02.256Z",
-  "totalUsers": 39,
+  "updatedAt": "2026-12-24T19:43:56.260Z",
+  "totalUsers": 35,
   "stores": {
     "chrome": {
       "users": 21,
@@ -11,7 +11,7 @@
       "url": "https://microsoftedge.microsoft.com/addons/detail/ipankmalhplljfamhajnppdplhjkapbh"
     },
     "firefox": {
-      "users": 4,
+      "users": 0,
       "url": "https://addons.mozilla.org/firefox/addon/transflow/"
     }
   }
