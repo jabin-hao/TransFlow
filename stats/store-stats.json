@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2027-01-02T08:41:08.741Z",
-  "totalUsers": 57,
+  "updatedAt": "2027-01-02T19:11:41.336Z",
+  "totalUsers": 59,
   "stores": {
     "chrome": {
-      "users": 26,
+      "users": 28,
       "url": "https://chromewebstore.google.com/detail/transflow-multi-engine-we/acpaanppcbiahihaijlomhmjegfahbnn"
     },
     "edge": {
